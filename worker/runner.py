@@ -257,6 +257,7 @@ def run_in_worker(
     argv: Sequence[str],
     files: Mapping[str, bytes] | None = None,
     limits: WorkerLimits | None = None,
+    image_id_override: str | None = None,
 ) -> WorkerResult:
     if not argv:
         raise ValueError("argv must be non-empty")
@@ -264,8 +265,8 @@ def run_in_worker(
     files_map = dict(files or {})
     tar_bytes, bundle_hash = build_input_tar_bytes(files_map, effective_limits)
     lock = load_image_lock()
-    image_id = lock["image_id"]
-    rootfs_digest = lock["rootfs_digest"]
+    image_id = image_id_override or lock["image_id"]
+    rootfs_digest = lock["rootfs_digest"] if image_id == lock["image_id"] else f"override:{image_id}"
 
     cmd = _build_launcher_command(
         argv=list(argv),

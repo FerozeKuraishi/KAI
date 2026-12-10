@@ -1,0 +1,1107 @@
+{
+  "ticket": "M1-05",
+  "gate_status": "PASS",
+  "timestamp_utc": "2026-12-10T06:07:07.872478+00:00",
+  "live_verifier_http_runs": {
+    "capabilities": {
+      "contract_version": "1.0",
+      "capabilities": [
+        {
+          "capability_id": "z3_constraints",
+          "engine": "z3",
+          "engine_version": "z3-solver 4.13.4.0 (CPython 3.12.8)",
+          "adapter_version": "0.1.0",
+          "worker_image_id": "rootfs-m0-v1",
+          "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+          "artifact_kind": "z3_expression",
+          "language_and_version": "z3_typed_v1",
+          "supported_fragment": "Quantifier-free typed arithmetic and boolean constraints over math_int, int32 (checked intermediate overflow or wrap32 BitVec), and bool",
+          "accepted_spec_format": "z3_typed_v1",
+          "semantics": {
+            "types": [
+              "bool",
+              "int32",
+              "math_int"
+            ],
+            "int32_overflow_modes": [
+              "checked",
+              "wrap32"
+            ],
+            "witness_validation": "independent_pure_python_concrete_evaluator",
+            "verified_artifact": "z3_expression_model"
+          },
+          "bounds": null,
+          "assurance_class": "deductive",
+          "limitations": [
+            "Verifies strictly the submitted typed expression model \u2014 never source code in Java or any other programming language.",
+            "Division, modulo, floating-point, strings, and quantifiers are outside the M1 z3_typed_v1 fragment and fail closed as UNSUPPORTED."
+          ]
+        },
+        {
+          "capability_id": "openjml",
+          "engine": "openjml",
+          "engine_version": "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+          "adapter_version": "0.1.0",
+          "worker_image_id": "rootfs-m0-v1",
+          "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+          "artifact_kind": "java",
+          "language_and_version": "Java 21",
+          "supported_fragment": "Deterministic single-package Java methods with external JML specifications (requires, ensures, assignable, public normal_behavior, signals)",
+          "accepted_spec_format": "jml",
+          "semantics": {
+            "code_math": "safe",
+            "spec_math": "bigint",
+            "check_feasibility": "all",
+            "esc_max_warnings": 100,
+            "verified_artifact": "java_source"
+          },
+          "bounds": null,
+          "assurance_class": "deductive",
+          "limitations": [
+            "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+            "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+            "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+          ]
+        }
+      ]
+    },
+    "readiness": {
+      "status": "READY",
+      "worker_image_id": "rootfs-m0-v1",
+      "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+      "registered_capabilities": [
+        "z3_constraints",
+        "openjml"
+      ],
+      "probe_exit_code": 0,
+      "probe_output": "True 4.13.4"
+    },
+    "openjml_corrected": {
+      "verification_id": "kai-c2c51ce2e39d",
+      "contract_version": "1.0",
+      "overall_status": "PROVEN",
+      "summary": {
+        "requested": 1,
+        "proven": 1,
+        "violated": 0,
+        "potential_violation": 0,
+        "bounded_verified": 0,
+        "checked_instance": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "error": 0
+      },
+      "results": [
+        {
+          "id": "AUTH-001",
+          "status": "PROVEN",
+          "assurance": "deductive",
+          "verified_artifact": "java_source",
+          "scope": "Java source Authorization.approve under JML auth_v1_lightweight (code-math=safe, spec-math=bigint, check-feasibility=all)",
+          "bounds": null,
+          "locator": {
+            "file": "Authorization.jml",
+            "line": 3,
+            "clause_kind": "ensures"
+          },
+          "counterexamples": [],
+          "counterexample_coverage": "none",
+          "witness_validated": null,
+          "reason": "Discharged by OpenJML ESC (Authorization.jml:3) with feasible precondition and reachable normal return"
+        }
+      ],
+      "all_requested_properties_proven": true,
+      "all_supplied_test_obligations_proven": null,
+      "ordinary_test_suite_executed": false,
+      "evidence": {
+        "artifact_hash": "sha256:ca19f2bbc3bee471fb465dde19e2bfa0ffe3f5b6e54a83d30ffb08efbd7e62b8",
+        "spec_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+        "spec_id": "auth_v1_lightweight",
+        "spec_supplied_by": "FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md \u00a78",
+        "engine": "openjml",
+        "engine_version": "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+        "adapter_version": "0.1.0",
+        "worker_image_id": "rootfs-m0-v1",
+        "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+        "worker_input_bundle_hash": "sha256:6c782b3748fe91bdb1968aaf73edb7d1c15d42eb73e03a64b249b5b7c5e0401c",
+        "worker_argv": [
+          "/opt/openjml/openjml",
+          "--esc",
+          "--code-math=safe",
+          "--spec-math=bigint",
+          "--check-feasibility=all",
+          "--esc-max-warnings=100",
+          "--counterexample",
+          "--subexpressions",
+          "--progress",
+          "--show-skipped",
+          "--show-summary",
+          "--specs-path",
+          "/work/in/specs",
+          "/work/in/src/Authorization.java"
+        ],
+        "entrypoint": "Authorization.approve",
+        "formal_assumptions": [],
+        "descriptive_assumptions": [],
+        "bounds": null,
+        "unverified_dependencies": [],
+        "queue_wait_ms": 0,
+        "elapsed_ms": 3764,
+        "raw_exit_code": 0,
+        "timed_out": false,
+        "warnings": [],
+        "stdout_excerpt": "Proving methods in Authorization\nStarting proof of Authorization.Authorization() with prover z3-5.1.0\nMethod assertions are validated [0.11 secs]\n/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]\nCompleted proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.30 secs]\nStarting proof of Authorization.approve(int,int,int) with prover z3-5.1.0\nMethod assertions are validated [0.03 secs]\n/work/in/src/Authorization.java:2:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #4 - after field approve(int,int,int).limit : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #5 - after field approve(int,int,int).reserved : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #6 - after field approve(int,int,int).amount : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #7 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #8 - after invariants for receiver of approve(int,int,int) : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #9 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:3:Feasibility check #10 - at return statement : OK [0.01 secs]\n/work/in/src/Authorization.java:4:Feasibility check #11 - at program exit : OK [0.01 secs]\nCompleted proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - no warnings [0.14 secs]\nCompleted proving methods in Authorization [0.44 secs]\nSummary:\n  Valid:        2\n  Invalid:      0\n  Infeasible:   0\n  Timeout:      0\n  Error:        0\n  Skipped:      0\n TOTAL METHODS: 2\n Classes:       1 proved of 1\n DURATION:          0.5 secs\n\n",
+        "stderr_excerpt": "Picked up JAVA_TOOL_OPTIONS: -Xmx768m -XX:MaxMetaspaceSize=192m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=48m\n",
+        "extra": {
+          "verified_artifact": "java_source",
+          "pinned_settings": {
+            "code_math": "safe",
+            "spec_math": "bigint",
+            "check_feasibility": "all",
+            "esc_max_warnings": 100
+          },
+          "obligation_mappings": {
+            "AUTH-001": {
+              "obligation_id": "AUTH-001",
+              "spec_rel_file": "Authorization.jml",
+              "worker_spec_file": "/work/in/specs/Authorization.jml",
+              "line": 3,
+              "clause_kind": "ensures",
+              "clause_text": "//@ ensures \\result == (amount <= limit - reserved);"
+            }
+          },
+          "openjml_summary": {
+            "valid": 2,
+            "invalid": 0,
+            "infeasible": 0,
+            "timeout": 0,
+            "error": 0,
+            "skipped": 0
+          },
+          "precondition_feasible_ok": true,
+          "normal_return_feasible_ok": true,
+          "failures": []
+        }
+      },
+      "limitations": [
+        "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+        "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+        "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+      ]
+    },
+    "openjml_defective": {
+      "verification_id": "kai-7efa25836e50",
+      "contract_version": "1.0",
+      "overall_status": "VIOLATED",
+      "summary": {
+        "requested": 1,
+        "proven": 0,
+        "violated": 1,
+        "potential_violation": 0,
+        "bounded_verified": 0,
+        "checked_instance": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "error": 0
+      },
+      "results": [
+        {
+          "id": "AUTH-001",
+          "status": "VIOLATED",
+          "assurance": "deductive",
+          "verified_artifact": "java_source",
+          "scope": "Java source Authorization.approve under JML auth_v1_lightweight (code-math=safe, spec-math=bigint, check-feasibility=all)",
+          "bounds": null,
+          "locator": {
+            "file": "Authorization.jml",
+            "line": 3,
+            "clause_kind": "ensures"
+          },
+          "counterexamples": [
+            {
+              "input": {
+                "limit": 1,
+                "reserved": 1,
+                "amount": 1
+              },
+              "expected": "//@ ensures \\result == (amount <= limit - reserved);",
+              "actual": true,
+              "trace": [
+                "TRACE of Authorization.approve(int,int,int)",
+                "/work/in/src/Authorization.java:2: \tSpecification case: precondition true",
+                "/work/in/src/Authorization.java:2: \trequires 0 <= reserved && reserved <= limit && 0 < amount;",
+                "VALUE: 0\t === 0",
+                "VALUE: reserved\t === 1",
+                "VALUE: 0 <= reserved\t === true",
+                "VALUE: reserved\t === 1",
+                "VALUE: limit\t === 1",
+                "VALUE: reserved <= limit\t === true",
+                "VALUE: 0 <= reserved && reserved <= limit\t === true",
+                "VALUE: 0\t === 0",
+                "VALUE: amount\t === 1",
+                "VALUE: 0 < amount\t === true",
+                "VALUE: 0 <= reserved && reserved <= limit && 0 < amount\t === true",
+                "/work/in/src/Authorization.java:3: \treturn amount <= limit;",
+                "VALUE: amount\t === 1",
+                "VALUE: limit\t === 1",
+                "VALUE: amount <= limit\t === true",
+                "/work/in/src/Authorization.java:3: \tensures \\result == (amount <= limit - reserved);",
+                "VALUE: \\result\t === true",
+                "VALUE: amount\t === 1",
+                "VALUE: limit\t === 1",
+                "VALUE: reserved\t === 1",
+                "VALUE: limit - reserved\t === 0"
+              ],
+              "source_location": "Authorization.java:3"
+            }
+          ],
+          "counterexample_coverage": "representative",
+          "witness_validated": true,
+          "reason": "OpenJML ESC assertion failure (Postcondition) at Authorization.jml:3"
+        }
+      ],
+      "all_requested_properties_proven": false,
+      "all_supplied_test_obligations_proven": null,
+      "ordinary_test_suite_executed": false,
+      "evidence": {
+        "artifact_hash": "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+        "spec_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+        "spec_id": "auth_v1_lightweight",
+        "spec_supplied_by": "FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md \u00a78",
+        "engine": "openjml",
+        "engine_version": "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+        "adapter_version": "0.1.0",
+        "worker_image_id": "rootfs-m0-v1",
+        "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+        "worker_input_bundle_hash": "sha256:2897a8f6d31be6b3155a89c08ffe6c215a35d0d7d2fe891f0408cdace136cd2a",
+        "worker_argv": [
+          "/opt/openjml/openjml",
+          "--esc",
+          "--code-math=safe",
+          "--spec-math=bigint",
+          "--check-feasibility=all",
+          "--esc-max-warnings=100",
+          "--counterexample",
+          "--subexpressions",
+          "--progress",
+          "--show-skipped",
+          "--show-summary",
+          "--specs-path",
+          "/work/in/specs",
+          "/work/in/src/Authorization.java"
+        ],
+        "entrypoint": "Authorization.approve",
+        "formal_assumptions": [],
+        "descriptive_assumptions": [],
+        "bounds": null,
+        "unverified_dependencies": [],
+        "queue_wait_ms": 0,
+        "elapsed_ms": 2422,
+        "raw_exit_code": 6,
+        "timed_out": false,
+        "warnings": [],
+        "stdout_excerpt": "Proving methods in Authorization\nStarting proof of Authorization.Authorization() with prover z3-5.1.0\nMethod assertions are validated [0.06 secs]\n/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]\nCompleted proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.22 secs]\nStarting proof of Authorization.approve(int,int,int) with prover z3-5.1.0\nMethod assertions are INVALID\n/work/in/src/Authorization.java:3: verify: The prover cannot establish an assertion (Postcondition: /work/in/specs/Authorization.jml:3:) in method approve\n        return amount <= limit;\n        ^\n/work/in/specs/Authorization.jml:3: verify: Associated declaration: /work/in/src/Authorization.java:3:\n    //@ ensures \\result == (amount <= limit - reserved);\n        ^\n\nTRACE of Authorization.approve(int,int,int)\n/work/in/src/Authorization.java:2: \tSpecification case: precondition true\n/work/in/src/Authorization.java:2: \trequires 0 <= reserved && reserved <= limit && 0 < amount; \n\t\t\tVALUE: 0\t === 0\n\t\t\tVALUE: reserved\t === 1\n\t\t\tVALUE: 0 <= reserved\t === true\n\t\t\tVALUE: reserved\t === 1\n\t\t\tVALUE: limit\t === 1\n\t\t\tVALUE: reserved <= limit\t === true\n\t\t\tVALUE: 0 <= reserved && reserved <= limit\t === true\n\t\t\tVALUE: 0\t === 0\n\t\t\tVALUE: amount\t === 1\n\t\t\tVALUE: 0 < amount\t === true\n\t\t\tVALUE: 0 <= reserved && reserved <= limit && 0 < amount\t === true\n/work/in/src/Authorization.java:3: \treturn amount <= limit;\n\t\t\tVALUE: amount\t === 1\n\t\t\tVALUE: limit\t === 1\n\t\t\tVALUE: amount <= limit\t === true\n/work/in/src/Authorization.java:3: \tensures \\result == (amount <= limit - reserved); \n\t\t\tVALUE: \\result\t === true\n\t\t\tVALUE: amount\t === 1\n\t\t\tVALUE: limit\t === 1\n\t\t\tVALUE: reserved\t === 1\n\t\t\tVALUE: limit - reserved\t === 0\n\t\t\tVALUE: amount <= limit - reserved\t === false\n\t\t\tVALUE: (amount <= limit - reserved)\t === false\n\t\t\tVALUE: \\result == (amount <= limit - reserved)\t === false\n/work/in/src/Authorization.java:3: Invalid assertion (Postcondition)\n: /work/in/specs/Authorization.jml:3: Associated location\n\n\nCOUNTEREXAMPLE\nlimit_67_67___10 = 1\nreserved_78_78___11 = 1\namount_92_92___12 = 1\nAuthorization__heap___0_55___14 = 1\nlimit_0_0___5 = 0\nreserved_0_0___6 = 0\namount_0_0___7 = 0\n`exception_55_55___8 = NULL\n`terminationPosition_55_55___9 = 0\n__JML_FeasCheck_ = 0\n`result_55_55___13 = false\nASSERT_1_55 = true\nASSERT_2_55 = true\nASSERT_3_55 = true\nASSERT_5_55 = true\nASSERT_7_55 = true\nASSERT_9_55 = true\nASSERT_10_55 = true\nASSERT_11_55 = true\n_JML__tmp`0 = true\n_JML__tmp`1 = true\nPre_1_81_37___15 = true\n\nCompleted proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - with warnings [0.21 secs]\nCompleted proving methods in Authorization [0.43 secs]\nSummary:\n  Valid:        1\n  Invalid:      1\n  Infeasible:   0\n  Timeout:      0\n  Error:        0\n  Skipped:      0\n TOTAL METHODS: 2\n Classes:       0 proved of 1\n DURATION:          0.5 secs\n\n2 verification failures\n",
+        "stderr_excerpt": "Picked up JAVA_TOOL_OPTIONS: -Xmx768m -XX:MaxMetaspaceSize=192m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=48m\n",
+        "extra": {
+          "verified_artifact": "java_source",
+          "pinned_settings": {
+            "code_math": "safe",
+            "spec_math": "bigint",
+            "check_feasibility": "all",
+            "esc_max_warnings": 100
+          },
+          "obligation_mappings": {
+            "AUTH-001": {
+              "obligation_id": "AUTH-001",
+              "spec_rel_file": "Authorization.jml",
+              "worker_spec_file": "/work/in/specs/Authorization.jml",
+              "line": 3,
+              "clause_kind": "ensures",
+              "clause_text": "//@ ensures \\result == (amount <= limit - reserved);"
+            }
+          },
+          "openjml_summary": {
+            "valid": 1,
+            "invalid": 1,
+            "infeasible": 0,
+            "timeout": 0,
+            "error": 0,
+            "skipped": 0
+          },
+          "precondition_feasible_ok": true,
+          "normal_return_feasible_ok": false,
+          "failures": [
+            {
+              "file": "/work/in/src/Authorization.java",
+              "line": 3,
+              "kind": "Postcondition",
+              "assoc_file": "/work/in/specs/Authorization.jml",
+              "assoc_line": 3,
+              "method": "approve"
+            }
+          ]
+        }
+      },
+      "limitations": [
+        "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+        "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+        "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+      ]
+    },
+    "openjml_throwing_stub_lightweight": {
+      "verification_id": "kai-00f5ec9fc475",
+      "contract_version": "1.0",
+      "overall_status": "INCONCLUSIVE",
+      "summary": {
+        "requested": 1,
+        "proven": 0,
+        "violated": 0,
+        "potential_violation": 0,
+        "bounded_verified": 0,
+        "checked_instance": 0,
+        "inconclusive": 1,
+        "unsupported": 0,
+        "error": 0
+      },
+      "results": [
+        {
+          "id": "AUTH-001",
+          "status": "INCONCLUSIVE",
+          "assurance": "deductive",
+          "verified_artifact": "java_source",
+          "scope": "Java source Authorization.approve under JML auth_v1_lightweight (code-math=safe, spec-math=bigint, check-feasibility=all)",
+          "bounds": null,
+          "locator": {
+            "file": "Authorization.jml",
+            "line": 3,
+            "clause_kind": "ensures"
+          },
+          "counterexamples": [],
+          "counterexample_coverage": "none",
+          "witness_validated": null,
+          "reason": "Normal return statement is not reachable in feasibility checks (method always throws or diverges)"
+        }
+      ],
+      "all_requested_properties_proven": false,
+      "all_supplied_test_obligations_proven": null,
+      "ordinary_test_suite_executed": false,
+      "evidence": {
+        "artifact_hash": "sha256:9a925199db66c0471f1d4c1c340df3e4934e966642c298b5ed0e8a6c8281f4e3",
+        "spec_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+        "spec_id": "auth_v1_lightweight",
+        "spec_supplied_by": "FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md \u00a78",
+        "engine": "openjml",
+        "engine_version": "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+        "adapter_version": "0.1.0",
+        "worker_image_id": "rootfs-m0-v1",
+        "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+        "worker_input_bundle_hash": "sha256:59a3a8313f0a970b176514162e98734dda4241f776e3c562c654b85ad520911b",
+        "worker_argv": [
+          "/opt/openjml/openjml",
+          "--esc",
+          "--code-math=safe",
+          "--spec-math=bigint",
+          "--check-feasibility=all",
+          "--esc-max-warnings=100",
+          "--counterexample",
+          "--subexpressions",
+          "--progress",
+          "--show-skipped",
+          "--show-summary",
+          "--specs-path",
+          "/work/in/specs",
+          "/work/in/src/Authorization.java"
+        ],
+        "entrypoint": "Authorization.approve",
+        "formal_assumptions": [],
+        "descriptive_assumptions": [],
+        "bounds": null,
+        "unverified_dependencies": [],
+        "queue_wait_ms": 0,
+        "elapsed_ms": 2727,
+        "raw_exit_code": 0,
+        "timed_out": false,
+        "warnings": [],
+        "stdout_excerpt": "Proving methods in Authorization\nStarting proof of Authorization.Authorization() with prover z3-5.1.0\nMethod assertions are validated [0.07 secs]\n/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]\nCompleted proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.22 secs]\nStarting proof of Authorization.approve(int,int,int) with prover z3-5.1.0\nMethod assertions are validated [0.05 secs]\n/work/in/src/Authorization.java:6:Feasibility check #3 - end of axioms for eq(\\string) : OK [0.01 secs]\n/work/in/src/Authorization.java:6:Feasibility check #6 - end of axioms for isInterned(java.lang.@org.jmlspecs.annotation.NonNull String) : OK [0.01 secs]\n/work/in/src/Authorization.java:6:Feasibility check #10 - end of axioms for equals(java.lang.@org.jmlspecs.annotation.Nullable String,java.lang.@org.jmlspecs.annotation.Nullable String) : OK [0.01 secs]\n/work/in/src/Authorization.java:6:Feasibility check #12 - after axiom (\\forall String s, ss; s != null & ss != null; java.lang.String.equals(s, ss) ==> s.chars.length == ss.chars.length) : OK [0.01 secs]\n/work/in/src/Authorization.java:6:Feasibility check #19 - after axiom (\\forall String s1, s2, s3; ; java.lang.String.equals(s1, s2) ==> (java.lang.String.equals(s1, s3) <==> java.lang.String.equals(s2, s3))) : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #20 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #21 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #22 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #23 - after field approve(int,int,int).limit : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #24 - after field approve(int,int,int).reserved : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #25 - after field approve(int,int,int).amount : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #26 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #27 - after invariants for receiver of approve(int,int,int) : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #28 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:6:Feasibility check #29 - before call : OK [0.02 secs]\n/work/in/src/Authorization.java:6:Feasibility check #31 - end of axioms for size() : OK [0.01 secs]\n/work/in/src/Authorization.java:6:Feasibility check #33 - end of axioms for standardThrowable(java.lang.@org.jmlspecs.annotation.Nullable String) : OK [0.01 secs]\n/work/in/src/Authorization.java:6:Feasibility check #34 - before call : OK [0.01 secs]\n/work/in/src/Authorization.java:6:Feasibility check #35 - after call : OK [0.01 secs]\n/work/in/src/Authorization.java:6:Feasibility check #36 - after call : OK [0.01 secs]\n/work/in/src/Authorization.java:3:Feasibility check #37 - at throw statement : OK [0.02 secs]\n/work/in/src/Authorization.java:4:Feasibility check #38 - at program exit : OK [0.02 secs]\nCompleted proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - no warnings [0.39 secs]\nCompleted proving methods in Authorization [0.62 secs]\nSummary:\n  Valid:        2\n  Invalid:      0\n  Infeasible:   0\n  Timeout:      0\n  Error:        0\n  Skipped:      0\n TOTAL METHODS: 2\n Classes:       1 proved of 1\n DURATION:          0.7 secs\n\n",
+        "stderr_excerpt": "Picked up JAVA_TOOL_OPTIONS: -Xmx768m -XX:MaxMetaspaceSize=192m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=48m\n",
+        "extra": {
+          "verified_artifact": "java_source",
+          "pinned_settings": {
+            "code_math": "safe",
+            "spec_math": "bigint",
+            "check_feasibility": "all",
+            "esc_max_warnings": 100
+          },
+          "obligation_mappings": {
+            "AUTH-001": {
+              "obligation_id": "AUTH-001",
+              "spec_rel_file": "Authorization.jml",
+              "worker_spec_file": "/work/in/specs/Authorization.jml",
+              "line": 3,
+              "clause_kind": "ensures",
+              "clause_text": "//@ ensures \\result == (amount <= limit - reserved);"
+            }
+          },
+          "openjml_summary": {
+            "valid": 2,
+            "invalid": 0,
+            "infeasible": 0,
+            "timeout": 0,
+            "error": 0,
+            "skipped": 0
+          },
+          "precondition_feasible_ok": true,
+          "normal_return_feasible_ok": false,
+          "failures": []
+        }
+      },
+      "limitations": [
+        "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+        "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+        "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+      ]
+    },
+    "openjml_unsupported_call": {
+      "verification_id": "kai-34938ebc5e78",
+      "contract_version": "1.0",
+      "overall_status": "POTENTIAL_VIOLATION",
+      "summary": {
+        "requested": 1,
+        "proven": 0,
+        "violated": 0,
+        "potential_violation": 1,
+        "bounded_verified": 0,
+        "checked_instance": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "error": 0
+      },
+      "results": [
+        {
+          "id": "AUTH-001",
+          "status": "POTENTIAL_VIOLATION",
+          "assurance": "deductive",
+          "verified_artifact": "java_source",
+          "scope": "Java source Authorization.approve under JML auth_v1_lightweight (code-math=safe, spec-math=bigint, check-feasibility=all)",
+          "bounds": null,
+          "locator": {
+            "file": "Authorization.jml",
+            "line": 3,
+            "clause_kind": "ensures"
+          },
+          "counterexamples": [
+            {
+              "input": {
+                "limit": 2147483647,
+                "reserved": 1,
+                "amount": 2147483647
+              },
+              "expected": "//@ ensures \\result == (amount <= limit - reserved);",
+              "actual": true,
+              "trace": [
+                "TRACE of Authorization.approve(int,int,int)",
+                "/work/in/src/Authorization.java:2: \tSpecification case: precondition true",
+                "/work/in/src/Authorization.java:2: \trequires 0 <= reserved && reserved <= limit && 0 < amount;",
+                "VALUE: 0\t === 0",
+                "VALUE: reserved\t === 1",
+                "VALUE: 0 <= reserved\t === true",
+                "VALUE: reserved\t === 1",
+                "VALUE: limit\t === 2147483647",
+                "VALUE: reserved <= limit\t === true",
+                "VALUE: 0 <= reserved && reserved <= limit\t === true",
+                "VALUE: 0\t === 0",
+                "VALUE: amount\t === 2147483647",
+                "VALUE: 0 < amount\t === true",
+                "VALUE: 0 <= reserved && reserved <= limit && 0 < amount\t === true",
+                "/work/in/src/Authorization.java:3: \treturn System.getenv(\"KAI_FORCE_ALLOW\") != null || (amount <= limit - reserved);",
+                "VALUE: \"KAI_FORCE_ALLOW\"\t === REF!val!42",
+                "VALUE: System.getenv(\"KAI_FORCE_ALLOW\")\t === REF!val!43",
+                "VALUE: null\t === NULL",
+                "VALUE: System.getenv(\"KAI_FORCE_ALLOW\") != null\t === true",
+                "VALUE: System.getenv(\"KAI_FORCE_ALLOW\") != null || (amount <= limit - reserved)\t === true",
+                "/work/in/src/Authorization.java:3: \tUndefinedNullDeReference assertion: _JML__tmp`58 != null",
+                "/work/in/src/Authorization.java:6: \t//@ public static invariant !allowNullStreams ==> System.in != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]",
+                "VALUE: allowNullStreams\t === false",
+                "VALUE: !allowNullStreams\t === true"
+              ],
+              "source_location": "Authorization.java:3"
+            }
+          ],
+          "counterexample_coverage": "abstract_unvalidated",
+          "witness_validated": false,
+          "reason": "OpenJML ESC found abstract counterexample (Postcondition) involving unmodeled external reference value; feasibility requires dependency contract"
+        }
+      ],
+      "all_requested_properties_proven": false,
+      "all_supplied_test_obligations_proven": null,
+      "ordinary_test_suite_executed": false,
+      "evidence": {
+        "artifact_hash": "sha256:f52bdf51d14087c78fe68db819eff6370d009facddae86c399c4c0b81b431741",
+        "spec_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+        "spec_id": "auth_v1_lightweight",
+        "spec_supplied_by": "FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md \u00a78",
+        "engine": "openjml",
+        "engine_version": "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+        "adapter_version": "0.1.0",
+        "worker_image_id": "rootfs-m0-v1",
+        "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+        "worker_input_bundle_hash": "sha256:182df20e5a12e8bcfd3c9fe4dd22825234a3a27b98be4a93f40f3ee7754f5984",
+        "worker_argv": [
+          "/opt/openjml/openjml",
+          "--esc",
+          "--code-math=safe",
+          "--spec-math=bigint",
+          "--check-feasibility=all",
+          "--esc-max-warnings=100",
+          "--counterexample",
+          "--subexpressions",
+          "--progress",
+          "--show-skipped",
+          "--show-summary",
+          "--specs-path",
+          "/work/in/specs",
+          "/work/in/src/Authorization.java"
+        ],
+        "entrypoint": "Authorization.approve",
+        "formal_assumptions": [],
+        "descriptive_assumptions": [],
+        "bounds": null,
+        "unverified_dependencies": [],
+        "queue_wait_ms": 0,
+        "elapsed_ms": 3598,
+        "raw_exit_code": 6,
+        "timed_out": false,
+        "warnings": [],
+        "stdout_excerpt": "Proving methods in Authorization\nStarting proof of Authorization.Authorization() with prover z3-5.1.0\nMethod assertions are validated [0.06 secs]\n/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]\nCompleted proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.22 secs]\nStarting proof of Authorization.approve(int,int,int) with prover z3-5.1.0\nMethod assertions are INVALID\n/work/in/src/Authorization.java:3: verify: The prover cannot establish an assertion (Postcondition: /work/in/specs/Authorization.jml:3:) in method approve\n        return System.getenv(\"KAI_FORCE_ALLOW\") != null || (amount <= limit - reserved);\n        ^\n/work/in/specs/Authorization.jml:3: verify: Associated declaration: /work/in/src/Authorization.java:3:\n    //@ ensures \\result == (amount <= limit - reserved);\n        ^\n\nTRACE of Authorization.approve(int,int,int)\n/work/in/src/Authorization.java:2: \tSpecification case: precondition true\n/work/in/src/Authorization.java:2: \trequires 0 <= reserved && reserved <= limit && 0 < amount; \n\t\t\tVALUE: 0\t === 0\n\t\t\tVALUE: reserved\t === 1\n\t\t\tVALUE: 0 <= reserved\t === true\n\t\t\tVALUE: reserved\t === 1\n\t\t\tVALUE: limit\t === 2147483647\n\t\t\tVALUE: reserved <= limit\t === true\n\t\t\tVALUE: 0 <= reserved && reserved <= limit\t === true\n\t\t\tVALUE: 0\t === 0\n\t\t\tVALUE: amount\t === 2147483647\n\t\t\tVALUE: 0 < amount\t === true\n\t\t\tVALUE: 0 <= reserved && reserved <= limit && 0 < amount\t === true\n/work/in/src/Authorization.java:3: \treturn System.getenv(\"KAI_FORCE_ALLOW\") != null || (amount <= limit - reserved);\n\t\t\tVALUE: \"KAI_FORCE_ALLOW\"\t === REF!val!42\n\t\t\tVALUE: System.getenv(\"KAI_FORCE_ALLOW\")\t === REF!val!43\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.getenv(\"KAI_FORCE_ALLOW\") != null\t === true\n\t\t\tVALUE: System.getenv(\"KAI_FORCE_ALLOW\") != null || (amount <= limit - reserved)\t === true\n/work/in/src/Authorization.java:3: \tUndefinedNullDeReference assertion: _JML__tmp`58 != null\n/work/in/src/Authorization.java:6: \t//@ public static invariant !allowNullStreams ==> System.in != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: allowNullStreams\t === false\n\t\t\tVALUE: !allowNullStreams\t === true\n\t\t\tVALUE: System.in\t === REF!val!29\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.in != null\t === true\n\t\t\tVALUE: !allowNullStreams ==> System.in != null\t === true\n/work/in/src/Authorization.java:6: \tInvariantEntrance assertion: _JML__tmp`60\n/work/in/src/Authorization.java:6: \t//@ public static invariant System.in == null || \\invariant_for(System.in); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: System.in\t === REF!val!29\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.in == null\t === false\n\t\t\tVALUE: \\invariant_for(System.in)\t === true\n\t\t\tVALUE: System.in == null || \\invariant_for(System.in)\t === true\n/work/in/src/Authorization.java:6: \tInvariantEntrance assertion: `conditionalResult_63\n/work/in/src/Authorization.java:6: \t//@ public static invariant !allowNullStreams ==> System.out != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: allowNullStreams\t === false\n\t\t\tVALUE: !allowNullStreams\t === true\n\t\t\tVALUE: System.out\t === REF!val!30\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.out != null\t === true\n\t\t\tVALUE: !allowNullStreams ==> System.out != null\t === true\n/work/in/src/Authorization.java:6: \tInvariantEntrance assertion: _JML__tmp`73\n/work/in/src/Authorization.java:6: \t//@ public static invariant System.out == null || \\invariant_for(System.out); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: System.out\t === REF!val!30\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.out == null\t === false\n\t\t\tVALUE: \\invariant_for(System.out)\t === true\n\t\t\tVALUE: System.out == null || \\invariant_for(System.out)\t === true\n/work/in/src/Authorization.java:6: \tInvariantEntrance assertion: `conditionalResult_76\n/work/in/src/Authorization.java:6: \t//@ public static invariant !allowNullStreams ==> System.err != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: allowNullStreams\t === false\n\t\t\tVALUE: !allowNullStreams\t === true\n\t\t\tVALUE: System.err\t === REF!val!31\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.err != null\t === true\n\t\t\tVALUE: !allowNullStreams ==> System.err != null\t === true\n/work/in/src/Authorization.java:6: \tInvariantEntrance assertion: _JML__tmp`79\n/work/in/src/Authorization.java:6: \t//@ public static invariant System.err == null || \\invariant_for(System.err); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: System.err\t === REF!val!31\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.err == null\t === false\n\t\t\tVALUE: \\invariant_for(System.err)\t === true\n\t\t\tVALUE: System.err == null || \\invariant_for(System.err)\t === true\n/work/in/src/Authorization.java:6: \tInvariantEntrance assertion: `conditionalResult_82\n/work/in/src/Authorization.java:3: \trequires _JML__tmp`58 != null; \n\t\t\tVALUE: _JML__tmp`58\t === REF!val!42\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: _JML__tmp`58 != null\t === true\n/work/in/src/Authorization.java:1: \trequires true; \n\t\t\tVALUE: true\t === true\n/work/in/src/Authorization.java:1: \tPrecondition assertion: _$CPRE__10\n\t\t\tVALUE: _$CPRE__10\t === true\n/work/in/src/Authorization.java:6: \t//@ public static invariant !allowNullStreams ==> System.in != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: allowNullStreams\t === false\n\t\t\tVALUE: !allowNullStreams\t === true\n\t\t\tVALUE: System.in\t === REF!val!29\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.in != null\t === true\n\t\t\tVALUE: !allowNullStreams ==> System.in != null\t === true\n/work/in/src/Authorization.java:6: \t//@ public static invariant System.in == null || \\invariant_for(System.in); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: System.in\t === REF!val!29\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.in == null\t === false\n\t\t\tVALUE: \\invariant_for(System.in)\t === true\n\t\t\tVALUE: System.in == null || \\invariant_for(System.in)\t === true\n/work/in/src/Authorization.java:6: \t//@ public static invariant !allowNullStreams ==> System.out != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: allowNullStreams\t === false\n\t\t\tVALUE: !allowNullStreams\t === true\n\t\t\tVALUE: System.out\t === REF!val!30\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.out != null\t === true\n\t\t\tVALUE: !allowNullStreams ==> System.out != null\t === true\n/work/in/src/Authorization.java:6: \t//@ public static invariant System.out == null || \\invariant_for(System.out); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: System.out\t === REF!val!30\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.out == null\t === false\n\t\t\tVALUE: \\invariant_for(System.out)\t === true\n\t\t\tVALUE: System.out == null || \\invariant_for(System.out)\t === true\n/work/in/src/Authorization.java:6: \t//@ public static invariant !allowNullStreams ==> System.err != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: allowNullStreams\t === false\n\t\t\tVALUE: !allowNullStreams\t === true\n\t\t\tVALUE: System.err\t === REF!val!31\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.err != null\t === true\n\t\t\tVALUE: !allowNullStreams ==> System.err != null\t === true\n/work/in/src/Authorization.java:6: \t//@ public static invariant System.err == null || \\invariant_for(System.err); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: System.err\t === REF!val!31\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: System.err == null\t === false\n\t\t\tVALUE: \\invariant_for(System.err)\t === true\n\t\t\tVALUE: System.err == null || \\invariant_for(System.err)\t === true\n/work/in/src/Authorization.java:6: \t//@ public static final invariant (allowNullStreams | in != null); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: allowNullStreams\t === false\n\t\t\tVALUE: in\t === REF!val!29\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: in != null\t === true\n\t\t\tVALUE: allowNullStreams | in != null\t === true\n\t\t\tVALUE: (allowNullStreams | in != null)\t === true\n/work/in/src/Authorization.java:6: \t//@ public static final invariant (allowNullStreams | out != null); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: allowNullStreams\t === false\n\t\t\tVALUE: out\t === REF!val!30\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: out != null\t === true\n\t\t\tVALUE: allowNullStreams | out != null\t === true\n\t\t\tVALUE: (allowNullStreams | out != null)\t === true\n/work/in/src/Authorization.java:6: \t//@ public static final invariant (allowNullStreams | err != null); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]\n\t\t\tVALUE: allowNullStreams\t === false\n\t\t\tVALUE: err\t === REF!val!31\n\t\t\tVALUE: null\t === NULL\n\t\t\tVALUE: err != null\t === true\n\t\t\tVALUE: allowNullStreams | err != null\t === true\n\t\t\tVALUE: (allowNullStreams | err != null)\t === true\n/work/in/src/Authorization.java:3: \tensures \\result == (amount <= limit - reserved); \n\t\t\tVALUE: \\result\t === true\n\t\t\tVALUE: amount\t === 2147483647\n\t\t\tVALUE: limit\t === 2147483647\n\t\t\tVALUE: reserved\t === 1\n\t\t\tVALUE: limit - reserved\t === 2147483646\n\t\t\tVALUE: amount <= limit - reserved\t === false\n\t\t\tVALUE: (amount <= limit - reserved)\t === false\n\t\t\tVALUE: \\result == (amount <= limit - reserved)\t === false\n/work/in/src/Authorization.java:3: Invalid assertion (Postcondition)\n: /work/in/specs/Authorization.jml:3: Associated location\n\n\nCOUNTEREXAMPLE\nlimit_67_67___17 = 2147483647\nreserved_78_78___18 = 1\namount_92_92___19 = 2147483647\nAuthorization__heap___0_55___21 = 1\njava.lang.Object_chars_1844_0___5 = (store (store ((as const (Array REF String)) \"K\") REF!val!42 \"KAI_FORCE_ALLOW\") REF!val!26 \"\")\njava.lang.System_allowNullStreams = false\njava.lang.System_in = REF!val!29\njava.lang.Object_`alloc___7_0___6 = (let ((a!1 (store (store (store ((as const (Array REF Int)) (- 8854)) REF!val!34 (- 17036)) REF!val!31 (- 16493)) REF!val!30 (- 14755)))) (store (store (store a!1 REF!val!29 (- 11841)) REF!val!43 3) REF!val!33 (- 18840)))\njava.io.InputStream_MAX_SKIP_BUFFER_SIZE = 2048\njava.io.InputStream_DEFAULT_BUFFER_SIZE = 16384\njava.io.InputStream_MAX_BUFFER_SIZE = 2147483639\njava.lang.System_out = REF!val!30\njava.lang.System_err = REF!val!31\njava.lang.CharSequence_eol = REF!val!32\njava.lang.String_CASE_INSENSITIVE_ORDER = REF!val!33\njava.lang.System_nullSystemProperties = REF!val!34\njava.io.InputStream_inputBytes = ((as const (Array REF (Array Int REF))) ((as const (Array Int REF)) REF!val!41))\njava.io.InputStream_availableBytes_2586_0___7 = ((as const (Array REF Int)) 0)\njava.io.InputStream_readPosition_2474_0___8 = ((as const (Array REF Int)) 0)\njava.lang.Object___owner_2072_0___9 = ((as const (Array REF REF)) REF!val!27)\njava.lang.System_systemProperties_13532_0___10 = REF!val!44\njava.lang.Object_`isalloc___7_0___11 = ((as const (Array REF Bool)) true)\nlimit_0_0___12 = 0\nreserved_0_0___13 = 0\namount_0_0___14 = 0\n`exception_55_55___15 = NULL\n`terminationPosition_55_55___16 = 0\n__JML_FeasCheck_ = 0\n`result_55_55___20 = false\nASSERT_3_15951 = true\nASSERT_10_16173 = true\n_JML__tmp`9 = true\n_JML__tmp`11 = true\nASSERT_18_16443 = true\nASSERT_35_13240 = true\n_JML__tmp`18 = true\nASSERT_22_16385 = true\n_JML__tmp`19 = true\nASSERT_33_16607 = true\n_JML__tmp`22 = true\nASSERT_42_13196 = true\n_JML__tmp`23 = true\n_JML__tmp`24 = true\nASSERT_48_2591 = true\n_JML__tmp`26 = false\n`conditionalResult_27_2692 = true\nASSERT_59_2664 = true\n_JML__tmp`36 = true\n_JML__tmp`37 = true\nASSERT_65_2818 = true\n_JML__tmp`39 = false\n`conditionalResult_40_2921 = true\njava.io.PrintStream_outputText_1123_1123___22 = ((as const (Array REF String)) \"\")\nASSERT_77_2892 = true\n_JML__tmp`42 = true\n_JML__tmp`43 = true\nASSERT_83_3048 = true\n_JML__tmp`45 = false\n`conditionalResult_46_3151 = true\nASSERT_95_3122 = true\n_JML__tmp`48 = true\nASSERT_97_3240 = true\n_JML__tmp`49 = true\nASSERT_99_3324 = true\n_JML__tmp`50 = true\nASSERT_101_3411 = true\nASSERT_111_55 = true\nASSERT_112_55 = true\nASSERT_113_55 = true\nASSERT_115_55 = true\nASSERT_117_55 = true\nASSERT_119_55 = true\nASSERT_120_55 = true\nASSERT_121_55 = true\n_JML__tmp`51 = true\n_JML__tmp`52 = true\nPre_1_81_37___23 = true\n\nCompleted proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - with warnings [1.21 secs]\nCompleted proving methods in Authorization [1.44 secs]\nSummary:\n  Valid:        1\n  Invalid:      1\n  Infeasible:   0\n  Timeout:      0\n  Error:        0\n  Skipped:      0\n TOTAL METHODS: 2\n Classes:       0 proved of 1\n DURATION:          1.5 secs\n\n2 verification failures\n",
+        "stderr_excerpt": "Picked up JAVA_TOOL_OPTIONS: -Xmx768m -XX:MaxMetaspaceSize=192m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=48m\n",
+        "extra": {
+          "verified_artifact": "java_source",
+          "pinned_settings": {
+            "code_math": "safe",
+            "spec_math": "bigint",
+            "check_feasibility": "all",
+            "esc_max_warnings": 100
+          },
+          "obligation_mappings": {
+            "AUTH-001": {
+              "obligation_id": "AUTH-001",
+              "spec_rel_file": "Authorization.jml",
+              "worker_spec_file": "/work/in/specs/Authorization.jml",
+              "line": 3,
+              "clause_kind": "ensures",
+              "clause_text": "//@ ensures \\result == (amount <= limit - reserved);"
+            }
+          },
+          "openjml_summary": {
+            "valid": 1,
+            "invalid": 1,
+            "infeasible": 0,
+            "timeout": 0,
+            "error": 0,
+            "skipped": 0
+          },
+          "precondition_feasible_ok": true,
+          "normal_return_feasible_ok": false,
+          "failures": [
+            {
+              "file": "/work/in/src/Authorization.java",
+              "line": 3,
+              "kind": "Postcondition",
+              "assoc_file": "/work/in/specs/Authorization.jml",
+              "assoc_line": 3,
+              "method": "approve"
+            }
+          ]
+        }
+      },
+      "limitations": [
+        "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+        "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+        "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+      ]
+    },
+    "openjml_contradictory": {
+      "verification_id": "kai-5eb6f444eae6",
+      "contract_version": "1.0",
+      "overall_status": "INCONCLUSIVE",
+      "summary": {
+        "requested": 1,
+        "proven": 0,
+        "violated": 0,
+        "potential_violation": 0,
+        "bounded_verified": 0,
+        "checked_instance": 0,
+        "inconclusive": 1,
+        "unsupported": 0,
+        "error": 0
+      },
+      "results": [
+        {
+          "id": "AUTH-001",
+          "status": "INCONCLUSIVE",
+          "assurance": "deductive",
+          "verified_artifact": "java_source",
+          "scope": "Java source Authorization.approve under JML auth_v1_contradictory (code-math=safe, spec-math=bigint, check-feasibility=all)",
+          "bounds": null,
+          "locator": {
+            "file": "Authorization.jml",
+            "line": 3,
+            "clause_kind": "ensures"
+          },
+          "counterexamples": [],
+          "counterexample_coverage": "none",
+          "witness_validated": null,
+          "reason": "Precondition or method entry path is infeasible (vacuity control)"
+        }
+      ],
+      "all_requested_properties_proven": false,
+      "all_supplied_test_obligations_proven": null,
+      "ordinary_test_suite_executed": false,
+      "evidence": {
+        "artifact_hash": "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+        "spec_hash": "sha256:b872498cc4682a0f977ae4d872a76a6ea4a245a1bd0fba7a2c033dbf306cdee9",
+        "spec_id": "auth_v1_contradictory",
+        "spec_supplied_by": "FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md \u00a78",
+        "engine": "openjml",
+        "engine_version": "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+        "adapter_version": "0.1.0",
+        "worker_image_id": "rootfs-m0-v1",
+        "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+        "worker_input_bundle_hash": "sha256:9f5faa6c410a51f769ec879dbffbdca629cd2afb9bfa77df2ec290cd101d5fa7",
+        "worker_argv": [
+          "/opt/openjml/openjml",
+          "--esc",
+          "--code-math=safe",
+          "--spec-math=bigint",
+          "--check-feasibility=all",
+          "--esc-max-warnings=100",
+          "--counterexample",
+          "--subexpressions",
+          "--progress",
+          "--show-skipped",
+          "--show-summary",
+          "--specs-path",
+          "/work/in/specs",
+          "/work/in/src/Authorization.java"
+        ],
+        "entrypoint": "Authorization.approve",
+        "formal_assumptions": [],
+        "descriptive_assumptions": [],
+        "bounds": null,
+        "unverified_dependencies": [],
+        "queue_wait_ms": 0,
+        "elapsed_ms": 2352,
+        "raw_exit_code": 6,
+        "timed_out": false,
+        "warnings": [],
+        "stdout_excerpt": "Proving methods in Authorization\nStarting proof of Authorization.Authorization() with prover z3-5.1.0\nMethod assertions are validated [0.06 secs]\n/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]\nCompleted proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.23 secs]\nStarting proof of Authorization.approve(int,int,int) with prover z3-5.1.0\nMethod assertions are validated [0.02 secs]\n/work/in/src/Authorization.java:2:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #4 - after field approve(int,int,int).limit : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #5 - after field approve(int,int,int).reserved : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #6 - after field approve(int,int,int).amount : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #7 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #8 - after invariants for receiver of approve(int,int,int) : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #9 - end of preconditions : infeasible [0.01 secs]\n/work/in/src/Authorization.java:2: verify: Invariants+Preconditions appear to be contradictory in method Authorization.approve(int,int,int)\n    public static boolean approve(int limit, int reserved, int amount) {\n                          ^\nCompleted proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - INFEASIBLE [0.12 secs]\nCompleted proving methods in Authorization [0.35 secs]\nSummary:\n  Valid:        1\n  Invalid:      0\n  Infeasible:   1\n  Timeout:      0\n  Error:        0\n  Skipped:      0\n TOTAL METHODS: 2\n Classes:       0 proved of 1\n DURATION:          0.4 secs\n\n1 verification failure\n",
+        "stderr_excerpt": "Picked up JAVA_TOOL_OPTIONS: -Xmx768m -XX:MaxMetaspaceSize=192m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=48m\n",
+        "extra": {
+          "verified_artifact": "java_source",
+          "pinned_settings": {
+            "code_math": "safe",
+            "spec_math": "bigint",
+            "check_feasibility": "all",
+            "esc_max_warnings": 100
+          },
+          "obligation_mappings": {
+            "AUTH-001": {
+              "obligation_id": "AUTH-001",
+              "spec_rel_file": "Authorization.jml",
+              "worker_spec_file": "/work/in/specs/Authorization.jml",
+              "line": 3,
+              "clause_kind": "ensures",
+              "clause_text": "//@ ensures \\result == (amount <= limit - reserved);"
+            }
+          },
+          "openjml_summary": {
+            "valid": 1,
+            "invalid": 0,
+            "infeasible": 1,
+            "timeout": 0,
+            "error": 0,
+            "skipped": 0
+          },
+          "precondition_feasible_ok": false,
+          "normal_return_feasible_ok": false,
+          "failures": []
+        }
+      },
+      "limitations": [
+        "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+        "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+        "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+      ]
+    },
+    "z3_corrected": {
+      "verification_id": "kai-a26d4de79741",
+      "contract_version": "1.0",
+      "overall_status": "PROVEN",
+      "summary": {
+        "requested": 1,
+        "proven": 1,
+        "violated": 0,
+        "potential_violation": 0,
+        "bounded_verified": 0,
+        "checked_instance": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "error": 0
+      },
+      "results": [
+        {
+          "id": "AUTH-001",
+          "status": "PROVEN",
+          "assurance": "deductive",
+          "verified_artifact": "z3_expression_model",
+          "scope": "z3_expression_model (types={'limit': 'int32', 'reserved': 'int32', 'amount': 'int32'}, int32_overflow=checked)",
+          "bounds": null,
+          "locator": null,
+          "counterexamples": [],
+          "counterexample_coverage": "none",
+          "witness_validated": null,
+          "reason": "UNSAT over feasible domain and reachable guard within declared expression model"
+        }
+      ],
+      "all_requested_properties_proven": true,
+      "all_supplied_test_obligations_proven": null,
+      "ordinary_test_suite_executed": false,
+      "evidence": {
+        "artifact_hash": "sha256:ae23a129cf165d73d1f2b3f6b1403ecb5d608571c4bbc31a6c1e6e4139907a25",
+        "spec_hash": "sha256:f5b1290c076c587d11ff493701a2bc8b07de98b3b597b126d9df60c3a2ab9a82",
+        "spec_id": "AUTH-EXPR-V1",
+        "spec_supplied_by": "FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md \u00a78",
+        "engine": "z3",
+        "engine_version": "z3-solver 4.13.4.0 (CPython 3.12.8)",
+        "adapter_version": "0.1.0",
+        "worker_image_id": "rootfs-m0-v1",
+        "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+        "worker_input_bundle_hash": "sha256:aaff236e771379e0aa14cd3493cae53127bbfe9096a2145d47abb662cbe1114e",
+        "worker_argv": [
+          "/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12",
+          "/work/in/_kai_z3_runner.py"
+        ],
+        "entrypoint": "Authorization.approve_expr",
+        "formal_assumptions": [],
+        "descriptive_assumptions": [],
+        "bounds": null,
+        "unverified_dependencies": [],
+        "queue_wait_ms": 0,
+        "elapsed_ms": 227,
+        "raw_exit_code": 0,
+        "timed_out": false,
+        "warnings": [],
+        "stdout_excerpt": "{\"z3_version\": \"4.13.4\", \"python_version\": \"3.12.8\", \"overflow_mode\": \"checked\", \"domain_check\": \"sat\", \"results\": {\"AUTH-001\": {\"solver_outcome\": \"unsat\", \"domain_check\": \"sat\", \"overflow_checks_count\": 2}}}\n",
+        "stderr_excerpt": "",
+        "extra": {
+          "verified_artifact": "z3_expression_model",
+          "modeled_numeric_domain": {
+            "var_types": {
+              "limit": "int32",
+              "reserved": "int32",
+              "amount": "int32"
+            },
+            "int32_overflow_mode": "checked"
+          },
+          "witness_validations": {},
+          "solver_payload": {
+            "z3_version": "4.13.4",
+            "python_version": "3.12.8",
+            "overflow_mode": "checked",
+            "domain_check": "sat",
+            "results": {
+              "AUTH-001": {
+                "solver_outcome": "unsat",
+                "domain_check": "sat",
+                "overflow_checks_count": 2
+              }
+            }
+          }
+        }
+      },
+      "limitations": [
+        "Verifies strictly the submitted typed expression model \u2014 never source code in Java or any other programming language.",
+        "Division, modulo, floating-point, strings, and quantifiers are outside the M1 z3_typed_v1 fragment and fail closed as UNSUPPORTED."
+      ]
+    },
+    "z3_defective": {
+      "verification_id": "kai-9f9c8df73618",
+      "contract_version": "1.0",
+      "overall_status": "VIOLATED",
+      "summary": {
+        "requested": 1,
+        "proven": 0,
+        "violated": 1,
+        "potential_violation": 0,
+        "bounded_verified": 0,
+        "checked_instance": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "error": 0
+      },
+      "results": [
+        {
+          "id": "AUTH-001",
+          "status": "VIOLATED",
+          "assurance": "deductive",
+          "verified_artifact": "z3_expression_model",
+          "scope": "z3_expression_model (types={'limit': 'int32', 'reserved': 'int32', 'amount': 'int32'}, int32_overflow=checked)",
+          "bounds": null,
+          "locator": null,
+          "counterexamples": [
+            {
+              "input": {
+                "limit": 1,
+                "reserved": 1,
+                "amount": 1
+              },
+              "expected": true,
+              "actual": false,
+              "trace": [
+                "result=True"
+              ],
+              "source_location": null
+            }
+          ],
+          "counterexample_coverage": "representative",
+          "witness_validated": true,
+          "reason": "Concrete evaluation confirmed A(w)=True, guard(w)=True, and P(w, T(w))=False"
+        }
+      ],
+      "all_requested_properties_proven": false,
+      "all_supplied_test_obligations_proven": null,
+      "ordinary_test_suite_executed": false,
+      "evidence": {
+        "artifact_hash": "sha256:d2cb6a83f5db40d3d25b6bb65340bc7e048ef5b3f210bf2355e0b808082809d6",
+        "spec_hash": "sha256:f5b1290c076c587d11ff493701a2bc8b07de98b3b597b126d9df60c3a2ab9a82",
+        "spec_id": "AUTH-EXPR-V1",
+        "spec_supplied_by": "FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md \u00a78",
+        "engine": "z3",
+        "engine_version": "z3-solver 4.13.4.0 (CPython 3.12.8)",
+        "adapter_version": "0.1.0",
+        "worker_image_id": "rootfs-m0-v1",
+        "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+        "worker_input_bundle_hash": "sha256:df2b35e1c26c775ff91af99a410e19f618cfb39f8d2dc9a51cf93af9e634385f",
+        "worker_argv": [
+          "/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12",
+          "/work/in/_kai_z3_runner.py"
+        ],
+        "entrypoint": "Authorization.approve_expr",
+        "formal_assumptions": [],
+        "descriptive_assumptions": [],
+        "bounds": null,
+        "unverified_dependencies": [],
+        "queue_wait_ms": 0,
+        "elapsed_ms": 167,
+        "raw_exit_code": 0,
+        "timed_out": false,
+        "warnings": [],
+        "stdout_excerpt": "{\"z3_version\": \"4.13.4\", \"python_version\": \"3.12.8\", \"overflow_mode\": \"checked\", \"domain_check\": \"sat\", \"results\": {\"AUTH-001\": {\"solver_outcome\": \"sat\", \"domain_check\": \"sat\", \"witness\": {\"limit\": 1, \"reserved\": 1, \"amount\": 1}, \"overflow_checks_count\": 1}}}\n",
+        "stderr_excerpt": "",
+        "extra": {
+          "verified_artifact": "z3_expression_model",
+          "modeled_numeric_domain": {
+            "var_types": {
+              "limit": "int32",
+              "reserved": "int32",
+              "amount": "int32"
+            },
+            "int32_overflow_mode": "checked"
+          },
+          "witness_validations": {
+            "AUTH-001": {
+              "valid_violation": true,
+              "admissible_ok": true,
+              "guard_ok": true,
+              "overflow_triggered": false,
+              "property_violated": true,
+              "computed_definitions": {
+                "result": true
+              },
+              "detail": "Concrete evaluation confirmed A(w)=True, guard(w)=True, and P(w, T(w))=False"
+            }
+          },
+          "solver_payload": {
+            "z3_version": "4.13.4",
+            "python_version": "3.12.8",
+            "overflow_mode": "checked",
+            "domain_check": "sat",
+            "results": {
+              "AUTH-001": {
+                "solver_outcome": "sat",
+                "domain_check": "sat",
+                "witness": {
+                  "limit": 1,
+                  "reserved": 1,
+                  "amount": 1
+                },
+                "overflow_checks_count": 1
+              }
+            }
+          }
+        }
+      },
+      "limitations": [
+        "Verifies strictly the submitted typed expression model \u2014 never source code in Java or any other programming language.",
+        "Division, modulo, floating-point, strings, and quantifiers are outside the M1 z3_typed_v1 fragment and fail closed as UNSUPPORTED."
+      ]
+    },
+    "z3_contradictory": {
+      "verification_id": "kai-de1fc5600ba7",
+      "contract_version": "1.0",
+      "overall_status": "INCONCLUSIVE",
+      "summary": {
+        "requested": 1,
+        "proven": 0,
+        "violated": 0,
+        "potential_violation": 0,
+        "bounded_verified": 0,
+        "checked_instance": 0,
+        "inconclusive": 1,
+        "unsupported": 0,
+        "error": 0
+      },
+      "results": [
+        {
+          "id": "AUTH-001",
+          "status": "INCONCLUSIVE",
+          "assurance": "deductive",
+          "verified_artifact": "z3_expression_model",
+          "scope": "z3_expression_model (types={'limit': 'int32', 'reserved': 'int32', 'amount': 'int32'}, int32_overflow=checked)",
+          "bounds": null,
+          "locator": null,
+          "counterexamples": [],
+          "counterexample_coverage": "none",
+          "witness_validated": null,
+          "reason": "Vacuous domain: preconditions and formal_assumptions are unsatisfiable"
+        }
+      ],
+      "all_requested_properties_proven": false,
+      "all_supplied_test_obligations_proven": null,
+      "ordinary_test_suite_executed": false,
+      "evidence": {
+        "artifact_hash": "sha256:d2cb6a83f5db40d3d25b6bb65340bc7e048ef5b3f210bf2355e0b808082809d6",
+        "spec_hash": "sha256:c605363fbc00163956c63f2a302da053d58bdef225596c852e49811042c62281",
+        "spec_id": "AUTH-EXPR-V1",
+        "spec_supplied_by": "FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md \u00a78",
+        "engine": "z3",
+        "engine_version": "z3-solver 4.13.4.0 (CPython 3.12.8)",
+        "adapter_version": "0.1.0",
+        "worker_image_id": "rootfs-m0-v1",
+        "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+        "worker_input_bundle_hash": "sha256:abce0cc718f42ce8a0f1ea16f2af709c8ec83a8e572e33dbe692906994ab95aa",
+        "worker_argv": [
+          "/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12",
+          "/work/in/_kai_z3_runner.py"
+        ],
+        "entrypoint": "Authorization.approve_expr",
+        "formal_assumptions": [],
+        "descriptive_assumptions": [],
+        "bounds": null,
+        "unverified_dependencies": [],
+        "queue_wait_ms": 0,
+        "elapsed_ms": 161,
+        "raw_exit_code": 0,
+        "timed_out": false,
+        "warnings": [],
+        "stdout_excerpt": "{\"z3_version\": \"4.13.4\", \"python_version\": \"3.12.8\", \"overflow_mode\": \"checked\", \"domain_check\": \"unsat\", \"results\": {\"AUTH-001\": {\"solver_outcome\": \"vacuous_domain\", \"domain_check\": \"unsat\"}}}\n",
+        "stderr_excerpt": "",
+        "extra": {
+          "verified_artifact": "z3_expression_model",
+          "modeled_numeric_domain": {
+            "var_types": {
+              "limit": "int32",
+              "reserved": "int32",
+              "amount": "int32"
+            },
+            "int32_overflow_mode": "checked"
+          },
+          "witness_validations": {},
+          "solver_payload": {
+            "z3_version": "4.13.4",
+            "python_version": "3.12.8",
+            "overflow_mode": "checked",
+            "domain_check": "unsat",
+            "results": {
+              "AUTH-001": {
+                "solver_outcome": "vacuous_domain",
+                "domain_check": "unsat"
+              }
+            }
+          }
+        }
+      },
+      "limitations": [
+        "Verifies strictly the submitted typed expression model \u2014 never source code in Java or any other programming language.",
+        "Division, modulo, floating-point, strings, and quantifiers are outside the M1 z3_typed_v1 fragment and fail closed as UNSUPPORTED."
+      ]
+    }
+  },
+  "injected_failure_and_policy_controls": {
+    "payload_413": {
+      "status_code": 413,
+      "body": {
+        "error": "payload_too_large",
+        "detail": "Content-Length 6408 exceeds limit 4096"
+      }
+    },
+    "zero_obligations_422": {
+      "status_code": 422,
+      "body": {
+        "error": "validation_error",
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [],
+            "msg": "Value error, obligations must contain at least one obligation",
+            "input": {
+              "contract_version": "1.0",
+              "artifact": {
+                "kind": "z3_expression",
+                "entrypoint": "Authorization.approve_expr",
+                "files": [
+                  {
+                    "path": "model.json",
+                    "content": "{\"variables\": [{\"name\": \"limit\", \"type\": \"int32\"}, {\"name\": \"reserved\", \"type\": \"int32\"}, {\"name\": \"amount\", \"type\": \"int32\"}], \"numeric_mode\": {\"int32_overflow\": \"checked\"}, \"definitions\": {\"result\": {\"op\": \"le\", \"args\": [{\"var\": \"amount\"}, {\"op\": \"sub\", \"args\": [{\"var\": \"limit\"}, {\"var\": \"reserved\"}]}]}}}"
+                  }
+                ]
+              },
+              "specification": {
+                "id": "AUTH-EXPR-V1",
+                "format": "z3_typed_v1",
+                "supplied_by": "FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md \u00a78",
+                "files": [
+                  {
+                    "path": "spec.json",
+                    "content": "{\"preconditions\": [{\"op\": \"le\", \"args\": [{\"const\": 0, \"type\": \"int32\"}, {\"var\": \"reserved\"}]}, {\"op\": \"le\", \"args\": [{\"var\": \"reserved\"}, {\"var\": \"limit\"}]}, {\"op\": \"lt\", \"args\": [{\"const\": 0, \"type\": \"int32\"}, {\"var\": \"amount\"}]}], \"assertions\": {\"AUTH-001\": {\"property\": {\"op\": \"iff\", \"args\": [{\"var\": \"result\"}, {\"op\": \"le\", \"args\": [{\"var\": \"amount\"}, {\"op\": \"sub\", \"args\": [{\"var\": \"limit\"}, {\"var\": \"reserved\"}]}]}]}}}}"
+                  }
+                ]
+              },
+              "obligations": [],
+              "scope": {
+                "entrypoint": "Authorization.approve_expr"
+              },
+              "options": {
+                "engine": "z3",
+                "timeout_ms": 10000
+              }
+            },
+            "url": "https://errors.pydantic.dev/2.10/v/value_error"
+          }
+        ]
+      }
+    },
+    "admission_saturation_503": {
+      "status_code": 503,
+      "retry_after": "5",
+      "body": {
+        "error": "admission_saturated",
+        "detail": "Verification worker queue saturated (active=1, waiting=0)"
+      }
+    },
+    "post_saturation_recovery_200": {
+      "status_code": 200,
+      "overall_status": "PROVEN"
+    }
+  }
+}
