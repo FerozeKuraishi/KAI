@@ -1,0 +1,116 @@
+{
+  "case_name": "10_overflow_unchecked_safe_math",
+  "contract_id": "overflow_v1",
+  "contract_hash": "sha256:0f206181f1253d47a9811660753b73be82e7810477786b07f2197abd436d9d83",
+  "source_id": "overflow_unchecked",
+  "source_hash": "sha256:f915c95b1cf75dec169b4ed9d9b2532211d958adf8c97d1d9af86b80e7f927fb",
+  "input_bundle_hash": "sha256:4ecbb1b8edff92f62824c54205c14eb7898effe90edbc7d78260cac70861c8f5",
+  "argv": [
+    "/opt/openjml/openjml",
+    "--esc",
+    "--code-math=safe",
+    "--spec-math=bigint",
+    "--check-feasibility=all",
+    "--esc-max-warnings=100",
+    "--counterexample",
+    "--subexpressions",
+    "--progress",
+    "--show-skipped",
+    "--show-summary",
+    "--specs-path",
+    "/work/in/specs",
+    "/work/in/src/OverflowProbe.java"
+  ],
+  "exit_code": 6,
+  "timed_out": false,
+  "elapsed_ms": 3390,
+  "parsed_diagnostics": {
+    "provers": [
+      {
+        "method": "OverflowProbe.OverflowProbe()",
+        "prover": "z3-5.1.0"
+      },
+      {
+        "method": "OverflowProbe.addNonNegative(int,int)",
+        "prover": "z3-5.1.0"
+      }
+    ],
+    "summary": {
+      "valid": 1,
+      "invalid": 1,
+      "infeasible": 0,
+      "timeout": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "failures": [
+      {
+        "file": "/work/in/src/OverflowProbe.java",
+        "line": 3,
+        "kind": "ArithmeticOperationRange",
+        "assoc_file": null,
+        "assoc_line": null,
+        "method": "addNonNegative:"
+      },
+      {
+        "file": "/work/in/src/OverflowProbe.java",
+        "line": 3,
+        "kind": "Postcondition",
+        "assoc_file": "/work/in/specs/OverflowProbe.jml",
+        "assoc_line": 3,
+        "method": "addNonNegative"
+      }
+    ],
+    "feasibility_checks_count": 10,
+    "precondition_feasible_ok": true,
+    "normal_return_feasible_ok": true,
+    "infeasible_flagged": false,
+    "warning_limit_saturated": false,
+    "esc_max_warnings": 100,
+    "has_engine_warning_or_skip": false,
+    "target_method_validated": false,
+    "counterexample_inputs": {
+      "a": 2147483647,
+      "b": 1
+    }
+  },
+  "obligation_verdicts": {
+    "OVF-001": {
+      "status": "VIOLATED",
+      "reason": "OpenJML assertion failure (Postcondition) at /work/in/specs/OverflowProbe.jml:3",
+      "witness": {
+        "a": 2147483647,
+        "b": 1
+      },
+      "witness_validated": true,
+      "failure_diagnostic": {
+        "file": "/work/in/src/OverflowProbe.java",
+        "line": 3,
+        "kind": "Postcondition",
+        "assoc_file": "/work/in/specs/OverflowProbe.jml",
+        "assoc_line": 3,
+        "method": "addNonNegative"
+      },
+      "mapping": {
+        "obligation_id": "OVF-001",
+        "spec_file": "/work/in/specs/OverflowProbe.jml",
+        "spec_line": 3,
+        "source_span": "line 3",
+        "clause_kind": "ensures",
+        "assertion_text": "ensures \\result == a + b;"
+      }
+    },
+    "OVF-002": {
+      "status": "INCONCLUSIVE",
+      "reason": "Sibling assertion failed in same OpenJML method VC (ESC assert-then-assume prevents independent positive proof of sibling clauses)",
+      "mapping": {
+        "obligation_id": "OVF-002",
+        "spec_file": "/work/in/specs/OverflowProbe.jml",
+        "spec_line": 4,
+        "source_span": "line 4",
+        "clause_kind": "ensures",
+        "assertion_text": "ensures \\result >= a;"
+      }
+    }
+  }
+}

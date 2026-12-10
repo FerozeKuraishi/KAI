@@ -1,0 +1,99 @@
+Proving methods in Authorization
+Starting proof of Authorization.Authorization() with prover z3-5.1.0
+Method assertions are validated [0.06 secs]
+/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.23 secs]
+Starting proof of Authorization.approve(int,int,int) with prover z3-5.1.0
+Method assertions are INVALID
+/work/in/src/Authorization.java:3: verify: The prover cannot establish an assertion (Postcondition: /work/in/specs/Authorization.jml:4:) in method approve
+        return amount <= limit;
+        ^
+/work/in/specs/Authorization.jml:4: verify: Associated declaration: /work/in/src/Authorization.java:3:
+    //@ ensures \result == (amount <= limit - reserved);
+        ^
+
+TRACE of Authorization.approve(int,int,int)
+/work/in/src/Authorization.java:2: 	Specification case: precondition true
+/work/in/src/Authorization.java:2: 	requires 0 <= reserved && reserved <= limit && 0 < amount; 
+			VALUE: 0	 === 0
+			VALUE: reserved	 === 1
+			VALUE: 0 <= reserved	 === true
+			VALUE: reserved	 === 1
+			VALUE: limit	 === 1
+			VALUE: reserved <= limit	 === true
+			VALUE: 0 <= reserved && reserved <= limit	 === true
+			VALUE: 0	 === 0
+			VALUE: amount	 === 1
+			VALUE: 0 < amount	 === true
+			VALUE: 0 <= reserved && reserved <= limit && 0 < amount	 === true
+/work/in/src/Authorization.java:3: 	return amount <= limit;
+			VALUE: amount	 === 1
+			VALUE: limit	 === 1
+			VALUE: amount <= limit	 === true
+/work/in/src/Authorization.java:3: 	ensures \result ==> (amount <= limit); 
+			VALUE: \result	 === true
+			VALUE: amount	 === 1
+			VALUE: limit	 === 1
+			VALUE: amount <= limit	 === true
+			VALUE: (amount <= limit)	 === true
+			VALUE: \result ==> (amount <= limit)	 === true
+/work/in/src/Authorization.java:6: 	ensures \result == (amount <= limit - reserved); 
+			VALUE: \result	 === true
+			VALUE: amount	 === 1
+			VALUE: limit	 === 1
+			VALUE: reserved	 === 1
+			VALUE: limit - reserved	 === 0
+			VALUE: amount <= limit - reserved	 === false
+			VALUE: (amount <= limit - reserved)	 === false
+			VALUE: \result == (amount <= limit - reserved)	 === false
+/work/in/src/Authorization.java:3: Invalid assertion (Postcondition)
+: /work/in/specs/Authorization.jml:4: Associated location
+
+
+COUNTEREXAMPLE
+limit_67_67___10 = 1
+reserved_78_78___11 = 1
+amount_92_92___12 = 1
+Authorization__heap___0_55___14 = 1
+limit_0_0___5 = 0
+reserved_0_0___6 = 0
+amount_0_0___7 = 0
+`exception_55_55___8 = NULL
+`terminationPosition_55_55___9 = 0
+__JML_FeasCheck_ = 0
+`result_55_55___13 = false
+ASSERT_1_55 = true
+ASSERT_2_55 = true
+ASSERT_3_55 = true
+ASSERT_5_55 = true
+ASSERT_7_55 = true
+ASSERT_9_55 = true
+ASSERT_10_55 = true
+ASSERT_11_55 = true
+_JML__tmp`0 = true
+_JML__tmp`1 = true
+Pre_1_81_37___15 = true
+
+Completed proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - with warnings [0.22 secs]
+Completed proving methods in Authorization [0.45 secs]
+Summary:
+  Valid:        1
+  Invalid:      1
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       0 proved of 1
+ DURATION:          0.5 secs
+
+2 verification failures

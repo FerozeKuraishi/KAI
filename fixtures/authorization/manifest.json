@@ -1,0 +1,193 @@
+{
+  "schema_version": "kai-fixture-manifest-v1",
+  "hash_format": "KAI-BUNDLE-V1",
+  "primary_approved_contract_id": "auth_v1_lightweight",
+  "primary_approved_contract_digest": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+  "contracts": {
+    "auth_v1_contradictory": {
+      "bundle_path": "fixtures/authorization/contracts/auth_v1_contradictory",
+      "bundle_hash": "sha256:b872498cc4682a0f977ae4d872a76a6ea4a245a1bd0fba7a2c033dbf306cdee9",
+      "files": [
+        "Authorization.jml"
+      ],
+      "supplied_by": "M0-01 vacuity negative control",
+      "approval_status": "negative_control",
+      "entrypoint": "Authorization.approve(int,int,int)",
+      "property_ids": [
+        "AUTH-001"
+      ],
+      "notes": "Contradictory precondition (0 < amount && amount <= 0); must never produce PROVEN."
+    },
+    "auth_v1_lightweight": {
+      "bundle_path": "fixtures/authorization/contracts/auth_v1_lightweight",
+      "bundle_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+      "files": [
+        "Authorization.jml"
+      ],
+      "supplied_by": "FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md \u00a78 (independent project specification)",
+      "approval_status": "approved_primary_m0_contract",
+      "entrypoint": "Authorization.approve(int,int,int)",
+      "property_ids": [
+        "AUTH-001"
+      ],
+      "notes": "Original \u00a78 lightweight JML contract preserving literal \\result and \\nothing; constrains normal returns."
+    },
+    "auth_v1_normal_behavior": {
+      "bundle_path": "fixtures/authorization/contracts/auth_v1_normal_behavior",
+      "bundle_hash": "sha256:33f4a05ff5f8ca9d45266475700084c69c3789316414173125c09cfc3c75fdb4",
+      "files": [
+        "Authorization.jml"
+      ],
+      "supplied_by": "M0-01 exception-semantics experiment derived from \u00a78",
+      "approval_status": "experimental_pending_spec_owner_approval",
+      "entrypoint": "Authorization.approve(int,int,int)",
+      "property_ids": [
+        "AUTH-001"
+      ],
+      "notes": "Explicit public normal_behavior contract prohibiting unchecked exception exits (signals (Exception) false)."
+    },
+    "auth_v1_two_postconditions": {
+      "bundle_path": "fixtures/authorization/contracts/auth_v1_two_postconditions",
+      "bundle_hash": "sha256:908cef26c9116c2f9aa2a341679e0d3cd3280d5179430e323e9736cc29e9f39f",
+      "files": [
+        "Authorization.jml"
+      ],
+      "supplied_by": "M0-03 multi-obligation assertion mapping control",
+      "approval_status": "diagnostic_mapping_control",
+      "entrypoint": "Authorization.approve(int,int,int)",
+      "property_ids": [
+        "AUTH-002",
+        "AUTH-001"
+      ],
+      "notes": "Two ensures clauses: line 3 (\\result ==> amount <= limit) holds on defective body while line 4 (\\result == (amount <= limit - reserved)) fails."
+    },
+    "overflow_v1": {
+      "bundle_path": "fixtures/authorization/contracts/overflow_v1",
+      "bundle_hash": "sha256:0f206181f1253d47a9811660753b73be82e7810477786b07f2197abd436d9d83",
+      "files": [
+        "OverflowProbe.jml"
+      ],
+      "supplied_by": "M0-03 arithmetic-mode overflow boundary control",
+      "approval_status": "arithmetic_control",
+      "entrypoint": "OverflowProbe.addNonNegative(int,int)",
+      "property_ids": [
+        "OVF-001",
+        "OVF-002"
+      ],
+      "notes": "Unbounded non-negative int addition overflows 32-bit signed int when a + b > Integer.MAX_VALUE."
+    },
+    "overflow_v1_bounded": {
+      "bundle_path": "fixtures/authorization/contracts/overflow_v1_bounded",
+      "bundle_hash": "sha256:007a357cd9cd2d5ec6dc07c90fb688ec09deb80684b3b1d720160fab963b917a",
+      "files": [
+        "OverflowProbe.jml"
+      ],
+      "supplied_by": "M0-03 arithmetic-mode bounded addition control",
+      "approval_status": "arithmetic_control",
+      "entrypoint": "OverflowProbe.addNonNegative(int,int)",
+      "property_ids": [
+        "OVF-001",
+        "OVF-002"
+      ],
+      "notes": "Precondition bounds a <= 2147483647 - b so 32-bit signed int addition cannot overflow."
+    }
+  },
+  "sources": {
+    "corrected": {
+      "bundle_path": "fixtures/authorization/sources/corrected",
+      "bundle_hash": "sha256:ca19f2bbc3bee471fb465dde19e2bfa0ffe3f5b6e54a83d30ffb08efbd7e62b8",
+      "files": [
+        "Authorization.java"
+      ]
+    },
+    "defective": {
+      "bundle_path": "fixtures/authorization/sources/defective",
+      "bundle_hash": "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+      "files": [
+        "Authorization.java"
+      ]
+    },
+    "overflow_unchecked": {
+      "bundle_path": "fixtures/authorization/sources/overflow_unchecked",
+      "bundle_hash": "sha256:f915c95b1cf75dec169b4ed9d9b2532211d958adf8c97d1d9af86b80e7f927fb",
+      "files": [
+        "OverflowProbe.java"
+      ]
+    },
+    "throwing_stub": {
+      "bundle_path": "fixtures/authorization/sources/throwing_stub",
+      "bundle_hash": "sha256:9a925199db66c0471f1d4c1c340df3e4934e966642c298b5ed0e8a6c8281f4e3",
+      "files": [
+        "Authorization.java"
+      ]
+    },
+    "unsupported_call": {
+      "bundle_path": "fixtures/authorization/sources/unsupported_call",
+      "bundle_hash": "sha256:f52bdf51d14087c78fe68db819eff6370d009facddae86c399c4c0b81b431741",
+      "files": [
+        "Authorization.java"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "case_id": "auth_corrected_lightweight",
+      "contract": "auth_v1_lightweight",
+      "source": "corrected",
+      "expected_z3_expression_outcome": "UNSAT (PROVEN on expression model)",
+      "expected_openjml_outcome": "PROVEN (normal-return postcondition & assignable \\nothing discharged)",
+      "label_role": "expectation_not_evidence"
+    },
+    {
+      "case_id": "auth_defective_lightweight",
+      "contract": "auth_v1_lightweight",
+      "source": "defective",
+      "expected_z3_expression_outcome": "SAT with counterexample witness (VIOLATED on expression model)",
+      "expected_openjml_outcome": "VIOLATED or failed postcondition proof (never PROVEN)",
+      "label_role": "expectation_not_evidence"
+    },
+    {
+      "case_id": "auth_contradictory_vacuity",
+      "contract": "auth_v1_contradictory",
+      "source": "defective",
+      "expected_z3_expression_outcome": "INCONCLUSIVE / vacuous domain UNSAT (never PROVEN)",
+      "expected_openjml_outcome": "INCONCLUSIVE due to infeasible precondition check (never PROVEN)",
+      "label_role": "expectation_not_evidence"
+    },
+    {
+      "case_id": "auth_unsupported_call",
+      "contract": "auth_v1_lightweight",
+      "source": "unsupported_call",
+      "expected_openjml_outcome": "Non-pass (frame/postcondition or unmodeled library call failure; never PROVEN)",
+      "label_role": "expectation_not_evidence"
+    },
+    {
+      "case_id": "auth_throwing_stub_lightweight",
+      "contract": "auth_v1_lightweight",
+      "source": "throwing_stub",
+      "expected_openjml_outcome": "Empirical probe of lightweight JML exception semantics + normal-return reachability check",
+      "label_role": "expectation_not_evidence"
+    },
+    {
+      "case_id": "auth_throwing_stub_normal_behavior",
+      "contract": "auth_v1_normal_behavior",
+      "source": "throwing_stub",
+      "expected_openjml_outcome": "VIOLATED / ExceptionalPostcondition failure under public normal_behavior",
+      "label_role": "expectation_not_evidence"
+    },
+    {
+      "case_id": "auth_two_postconditions_defective",
+      "contract": "auth_v1_two_postconditions",
+      "source": "defective",
+      "expected_openjml_outcome": "Clause 1 (amount <= limit) valid, Clause 2 (amount <= limit - reserved) violated",
+      "label_role": "expectation_not_evidence"
+    },
+    {
+      "case_id": "overflow_unchecked_vs_bounded",
+      "contract": "overflow_v1",
+      "source": "overflow_unchecked",
+      "expected_openjml_outcome": "Arithmetic overflow detected under --code-math=safe and wrap mismatch under --code-math=java",
+      "label_role": "expectation_not_evidence"
+    }
+  ]
+}

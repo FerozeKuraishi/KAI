@@ -1,0 +1,130 @@
+Proving methods in OverflowProbe
+Starting proof of OverflowProbe.OverflowProbe() with prover z3-5.1.0
+Method assertions are validated [0.06 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #5 - after invariants for receiver of OverflowProbe() : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #7 - before call : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #8 - after call : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of OverflowProbe.OverflowProbe() with prover z3-5.1.0 - no warnings [0.22 secs]
+Starting proof of OverflowProbe.addNonNegative(int,int) with prover z3-5.1.0
+Method assertions are INVALID
+/work/in/src/OverflowProbe.java:3: verify: The prover cannot establish an assertion (ArithmeticOperationRange) in method addNonNegative: overflow in int sum
+        return a + b;
+                 ^
+
+TRACE of OverflowProbe.addNonNegative(int,int)
+/work/in/src/OverflowProbe.java:2: 	Specification case: precondition true
+/work/in/src/OverflowProbe.java:2: 	requires 0 <= a && 0 <= b; 
+			VALUE: 0	 === 0
+			VALUE: a	 === 2147483647
+			VALUE: 0 <= a	 === true
+			VALUE: 0	 === 0
+			VALUE: b	 === 1
+			VALUE: 0 <= b	 === true
+			VALUE: 0 <= a && 0 <= b	 === true
+/work/in/src/OverflowProbe.java:3: 	return a + b;
+			VALUE: a	 === 2147483647
+			VALUE: b	 === 1
+			VALUE: a + b	 === (- 2147483648)
+/work/in/src/OverflowProbe.java:3: 	ArithmeticOperationRange assertion: _JML__tmp`8 || (!(0 < _JML__tmp`5 && 0 < _JML__tmp`6) || _JML__tmp`5 <= 2147483647 - _JML__tmp`6)
+			VALUE: !(0 < _JML__tmp`5 && 0 < _JML__tmp`6) || _JML__tmp`5 <= 2147483647 - _JML__tmp`6	 === false
+/work/in/src/OverflowProbe.java:3: Invalid assertion (ArithmeticOperationRange)
+
+
+COUNTEREXAMPLE
+a_70_70___8 = 2147483647
+b_77_77___9 = 1
+OverflowProbe__heap___0_51___11 = 1
+a_0_0___4 = 0
+b_0_0___5 = 0
+`exception_51_51___6 = NULL
+`terminationPosition_51_51___7 = 0
+__JML_FeasCheck_ = 0
+`result_51_51___10 = 0
+ASSERT_1_51 = true
+ASSERT_2_51 = true
+ASSERT_3_51 = true
+ASSERT_5_51 = true
+ASSERT_7_51 = true
+ASSERT_8_51 = true
+ASSERT_9_51 = true
+_JML__tmp`0 = true
+_JML__tmp`1 = true
+Pre_1_53_37___12 = true
+
+/work/in/src/OverflowProbe.java:3: verify: The prover cannot establish an assertion (Postcondition: /work/in/specs/OverflowProbe.jml:3:) in method addNonNegative
+        return a + b;
+        ^
+/work/in/specs/OverflowProbe.jml:3: verify: Associated declaration: /work/in/src/OverflowProbe.java:3:
+    //@ ensures \result == a + b;
+        ^
+
+TRACE of OverflowProbe.addNonNegative(int,int)
+/work/in/src/OverflowProbe.java:2: 	Specification case: precondition true
+/work/in/src/OverflowProbe.java:2: 	requires 0 <= a && 0 <= b; 
+			VALUE: 0	 === 0
+			VALUE: a	 === 2147483647
+			VALUE: 0 <= a	 === true
+			VALUE: 0	 === 0
+			VALUE: b	 === 1
+			VALUE: 0 <= b	 === true
+			VALUE: 0 <= a && 0 <= b	 === true
+/work/in/src/OverflowProbe.java:3: 	return a + b;
+			VALUE: a	 === 2147483647
+			VALUE: b	 === 1
+			VALUE: a + b	 === (- 2147483648)
+/work/in/src/OverflowProbe.java:3: 	ArithmeticOperationRange assertion: _JML__tmp`8 || (!(0 < _JML__tmp`5 && 0 < _JML__tmp`6) || _JML__tmp`5 <= 2147483647 - _JML__tmp`6)
+			VALUE: !(0 < _JML__tmp`5 && 0 < _JML__tmp`6) || _JML__tmp`5 <= 2147483647 - _JML__tmp`6	 === false
+/work/in/src/OverflowProbe.java:3: 	ArithmeticOperationRange assertion: _JML__tmp`10 || (!(_JML__tmp`5 < 0 && _JML__tmp`6 < 0) || -2147483648 - _JML__tmp`6 <= _JML__tmp`5)
+			VALUE: !(_JML__tmp`5 < 0 && _JML__tmp`6 < 0) || -2147483648 - _JML__tmp`6 <= _JML__tmp`5	 === true
+/work/in/src/OverflowProbe.java:2: 	ensures \result == a + b; 
+			VALUE: \result	 === (- 2147483648)
+			VALUE: a	 === 2147483647
+			VALUE: b	 === 1
+			VALUE: a + b	 === 2147483648
+			VALUE: \result == a + b	 === false
+/work/in/src/OverflowProbe.java:3: Invalid assertion (Postcondition)
+: /work/in/specs/OverflowProbe.jml:3: Associated location
+
+
+COUNTEREXAMPLE
+a_70_70___8 = 2147483647
+b_77_77___9 = 1
+OverflowProbe__heap___0_51___11 = 1
+a_0_0___4 = 0
+b_0_0___5 = 0
+`exception_51_51___6 = NULL
+`terminationPosition_51_51___7 = 0
+__JML_FeasCheck_ = 0
+`result_51_51___10 = 0
+ASSERT_1_51 = true
+ASSERT_2_51 = true
+ASSERT_3_51 = true
+ASSERT_5_51 = true
+ASSERT_7_51 = true
+ASSERT_8_51 = true
+ASSERT_9_51 = true
+_JML__tmp`0 = true
+_JML__tmp`1 = true
+Pre_1_53_37___12 = true
+
+Completed proof of OverflowProbe.addNonNegative(int,int) with prover z3-5.1.0 - with warnings [0.32 secs]
+Completed proving methods in OverflowProbe [0.54 secs]
+Summary:
+  Valid:        1
+  Invalid:      1
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       0 proved of 1
+ DURATION:          0.6 secs
+
+3 verification failures

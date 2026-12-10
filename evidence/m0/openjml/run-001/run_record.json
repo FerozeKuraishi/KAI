@@ -1,0 +1,1147 @@
+{
+  "ticket": "M0-03",
+  "run_id": "run-001",
+  "timestamp_utc": "2026-12-10T01:15:06.808033+00:00",
+  "verified_artifact_scope": "java_source_via_openjml_esc",
+  "image_lock": {
+    "image_id": "rootfs-m0-v1",
+    "rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+    "base_rootfs": {
+      "artifact": "ubuntu-noble-oci-amd64-root.tar.gz",
+      "distro": "Ubuntu 24.04 LTS (Noble)",
+      "sha256": "sha256:9e5212c621bea2295dc0d73a237e48ef578e337214dbaee1142cc132d2450841"
+    },
+    "tools": {
+      "python": "3.12.8",
+      "z3_solver": "4.13.4.0",
+      "openjml": {
+        "version": "21.0.30",
+        "artifact": "openjml-ubuntu-24.04-21.0.30.zip",
+        "sha256": "sha256:e1abe989d7e14c0d2b50e67fa15199e880fc83b67249e78594541b8e4d271c9a"
+      },
+      "uv_installer": {
+        "artifact": "uv-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "sha256:22034760075b92487b326da5aa1a2a3e1917e2e766c12c0fd466fccda77013c7"
+      }
+    }
+  },
+  "pinned_flags": {
+    "arithmetic_code_default": "--code-math=safe",
+    "arithmetic_spec_default": "--spec-math=bigint",
+    "feasibility": "--check-feasibility=all",
+    "warning_limit_default": "--esc-max-warnings=100",
+    "counterexample_flags": [
+      "--counterexample",
+      "--subexpressions",
+      "--progress",
+      "--show-skipped",
+      "--show-summary"
+    ]
+  },
+  "cases": {
+    "01_corrected_lightweight": {
+      "case_name": "01_corrected_lightweight",
+      "contract_id": "auth_v1_lightweight",
+      "contract_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+      "source_id": "corrected",
+      "source_hash": "sha256:ca19f2bbc3bee471fb465dde19e2bfa0ffe3f5b6e54a83d30ffb08efbd7e62b8",
+      "input_bundle_hash": "sha256:6c782b3748fe91bdb1968aaf73edb7d1c15d42eb73e03a64b249b5b7c5e0401c",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/Authorization.java"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 4515,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "Authorization.Authorization()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "Authorization.approve(int,int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 2,
+          "invalid": 0,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "feasibility_checks_count": 21,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": true,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": true,
+        "counterexample_inputs": null
+      },
+      "obligation_verdicts": {
+        "AUTH-001": {
+          "status": "PROVEN",
+          "reason": "Discharged by OpenJML ESC with explicit method validation, feasible precondition, and reachable normal return",
+          "mapping": {
+            "obligation_id": "AUTH-001",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 3,
+            "source_span": "lines 2-4",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result == (amount <= limit - reserved);"
+          }
+        }
+      }
+    },
+    "02_defective_lightweight": {
+      "case_name": "02_defective_lightweight",
+      "contract_id": "auth_v1_lightweight",
+      "contract_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+      "source_id": "defective",
+      "source_hash": "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+      "input_bundle_hash": "sha256:2897a8f6d31be6b3155a89c08ffe6c215a35d0d7d2fe891f0408cdace136cd2a",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/Authorization.java"
+      ],
+      "exit_code": 6,
+      "timed_out": false,
+      "elapsed_ms": 2813,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "Authorization.Authorization()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "Authorization.approve(int,int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 1,
+          "invalid": 1,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [
+          {
+            "file": "/work/in/src/Authorization.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/Authorization.jml",
+            "assoc_line": 3,
+            "method": "approve"
+          }
+        ],
+        "feasibility_checks_count": 10,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": true,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": false,
+        "counterexample_inputs": {
+          "limit": 1,
+          "reserved": 1,
+          "amount": 1
+        }
+      },
+      "obligation_verdicts": {
+        "AUTH-001": {
+          "status": "VIOLATED",
+          "reason": "OpenJML assertion failure (Postcondition) at /work/in/specs/Authorization.jml:3",
+          "witness": {
+            "limit": 1,
+            "reserved": 1,
+            "amount": 1
+          },
+          "witness_validated": true,
+          "failure_diagnostic": {
+            "file": "/work/in/src/Authorization.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/Authorization.jml",
+            "assoc_line": 3,
+            "method": "approve"
+          },
+          "mapping": {
+            "obligation_id": "AUTH-001",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 3,
+            "source_span": "lines 2-4",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result == (amount <= limit - reserved);"
+          }
+        }
+      }
+    },
+    "03_unsupported_call": {
+      "case_name": "03_unsupported_call",
+      "contract_id": "auth_v1_lightweight",
+      "contract_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+      "source_id": "unsupported_call",
+      "source_hash": "sha256:f52bdf51d14087c78fe68db819eff6370d009facddae86c399c4c0b81b431741",
+      "input_bundle_hash": "sha256:182df20e5a12e8bcfd3c9fe4dd22825234a3a27b98be4a93f40f3ee7754f5984",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/Authorization.java"
+      ],
+      "exit_code": 6,
+      "timed_out": false,
+      "elapsed_ms": 3735,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "Authorization.Authorization()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "Authorization.approve(int,int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 1,
+          "invalid": 1,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [
+          {
+            "file": "/work/in/src/Authorization.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/Authorization.jml",
+            "assoc_line": 3,
+            "method": "approve"
+          }
+        ],
+        "feasibility_checks_count": 10,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": true,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": false,
+        "counterexample_inputs": {
+          "limit": 2147483647,
+          "reserved": 1,
+          "amount": 2147483647
+        }
+      },
+      "obligation_verdicts": {
+        "AUTH-001": {
+          "status": "POTENTIAL_VIOLATION",
+          "reason": "Failed proof (Postcondition) without validated concrete witness",
+          "witness": {
+            "limit": 2147483647,
+            "reserved": 1,
+            "amount": 2147483647
+          },
+          "failure_diagnostic": {
+            "file": "/work/in/src/Authorization.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/Authorization.jml",
+            "assoc_line": 3,
+            "method": "approve"
+          },
+          "mapping": {
+            "obligation_id": "AUTH-001",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 3,
+            "source_span": "lines 2-4",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result == (amount <= limit - reserved);"
+          }
+        }
+      }
+    },
+    "04_contradictory_precondition": {
+      "case_name": "04_contradictory_precondition",
+      "contract_id": "auth_v1_contradictory",
+      "contract_hash": "sha256:b872498cc4682a0f977ae4d872a76a6ea4a245a1bd0fba7a2c033dbf306cdee9",
+      "source_id": "defective",
+      "source_hash": "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+      "input_bundle_hash": "sha256:9f5faa6c410a51f769ec879dbffbdca629cd2afb9bfa77df2ec290cd101d5fa7",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/Authorization.java"
+      ],
+      "exit_code": 6,
+      "timed_out": false,
+      "elapsed_ms": 2750,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "Authorization.Authorization()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "Authorization.approve(int,int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 1,
+          "invalid": 0,
+          "infeasible": 1,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "feasibility_checks_count": 19,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": false,
+        "infeasible_flagged": true,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": true,
+        "counterexample_inputs": null
+      },
+      "obligation_verdicts": {
+        "AUTH-001": {
+          "status": "INCONCLUSIVE",
+          "reason": "Precondition or execution path infeasible (vacuity/infeasibility guard)",
+          "mapping": {
+            "obligation_id": "AUTH-001",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 3,
+            "source_span": "lines 2-4",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result == (amount <= limit - reserved);"
+          }
+        }
+      }
+    },
+    "05_throwing_stub_lightweight": {
+      "case_name": "05_throwing_stub_lightweight",
+      "contract_id": "auth_v1_lightweight",
+      "contract_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+      "source_id": "throwing_stub",
+      "source_hash": "sha256:9a925199db66c0471f1d4c1c340df3e4934e966642c298b5ed0e8a6c8281f4e3",
+      "input_bundle_hash": "sha256:59a3a8313f0a970b176514162e98734dda4241f776e3c562c654b85ad520911b",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/Authorization.java"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 2938,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "Authorization.Authorization()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "Authorization.approve(int,int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 2,
+          "invalid": 0,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "feasibility_checks_count": 32,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": false,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": true,
+        "counterexample_inputs": null
+      },
+      "obligation_verdicts": {
+        "AUTH-001": {
+          "status": "INCONCLUSIVE",
+          "reason": "Normal return statement not reached in feasibility checks (method always throws or diverges); ensures clause holds only vacuously on normal exit",
+          "mapping": {
+            "obligation_id": "AUTH-001",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 3,
+            "source_span": "lines 2-4",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result == (amount <= limit - reserved);"
+          }
+        }
+      }
+    },
+    "06_throwing_stub_normal_behavior": {
+      "case_name": "06_throwing_stub_normal_behavior",
+      "contract_id": "auth_v1_normal_behavior",
+      "contract_hash": "sha256:33f4a05ff5f8ca9d45266475700084c69c3789316414173125c09cfc3c75fdb4",
+      "source_id": "throwing_stub",
+      "source_hash": "sha256:9a925199db66c0471f1d4c1c340df3e4934e966642c298b5ed0e8a6c8281f4e3",
+      "input_bundle_hash": "sha256:c91dd77a9c9d465467bd9bacfccdae346205f2276e0e6f38077414dec3e05db2",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/Authorization.java"
+      ],
+      "exit_code": 6,
+      "timed_out": false,
+      "elapsed_ms": 3140,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "Authorization.Authorization()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "Authorization.approve(int,int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 1,
+          "invalid": 1,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [
+          {
+            "file": "/work/in/src/Authorization.java",
+            "line": 3,
+            "kind": "ExceptionalPostcondition",
+            "assoc_file": "/work/in/specs/Authorization.jml",
+            "assoc_line": 2,
+            "method": "approve"
+          }
+        ],
+        "feasibility_checks_count": 10,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": false,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": false,
+        "counterexample_inputs": {
+          "limit": 0,
+          "reserved": 0,
+          "amount": 1
+        }
+      },
+      "obligation_verdicts": {
+        "AUTH-001": {
+          "status": "VIOLATED",
+          "reason": "Unchecked exception violates normal_behavior at /work/in/specs/Authorization.jml:2",
+          "witness": {
+            "limit": 0,
+            "reserved": 0,
+            "amount": 1
+          },
+          "witness_validated": true,
+          "failure_diagnostic": {
+            "file": "/work/in/src/Authorization.java",
+            "line": 3,
+            "kind": "ExceptionalPostcondition",
+            "assoc_file": "/work/in/specs/Authorization.jml",
+            "assoc_line": 2,
+            "method": "approve"
+          },
+          "mapping": {
+            "obligation_id": "AUTH-001",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 2,
+            "source_span": "lines 2-7",
+            "clause_kind": "normal_behavior",
+            "assertion_text": "public normal_behavior requires ... ensures \\result == (amount <= limit - reserved); assignable \\nothing;"
+          }
+        }
+      }
+    },
+    "07_corrected_normal_behavior": {
+      "case_name": "07_corrected_normal_behavior",
+      "contract_id": "auth_v1_normal_behavior",
+      "contract_hash": "sha256:33f4a05ff5f8ca9d45266475700084c69c3789316414173125c09cfc3c75fdb4",
+      "source_id": "corrected",
+      "source_hash": "sha256:ca19f2bbc3bee471fb465dde19e2bfa0ffe3f5b6e54a83d30ffb08efbd7e62b8",
+      "input_bundle_hash": "sha256:73c6e27b630515644d73801ce96b1e5938519dab68b2e0d141ef78f220852d7b",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/Authorization.java"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 2703,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "Authorization.Authorization()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "Authorization.approve(int,int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 2,
+          "invalid": 0,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "feasibility_checks_count": 21,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": true,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": true,
+        "counterexample_inputs": null
+      },
+      "obligation_verdicts": {
+        "AUTH-001": {
+          "status": "PROVEN",
+          "reason": "Discharged by OpenJML ESC with explicit method validation, feasible precondition, and reachable normal return",
+          "mapping": {
+            "obligation_id": "AUTH-001",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 2,
+            "source_span": "lines 2-7",
+            "clause_kind": "normal_behavior",
+            "assertion_text": "public normal_behavior requires ... ensures \\result == (amount <= limit - reserved); assignable \\nothing;"
+          }
+        }
+      }
+    },
+    "08_two_postconditions_max100": {
+      "case_name": "08_two_postconditions_max100",
+      "contract_id": "auth_v1_two_postconditions",
+      "contract_hash": "sha256:908cef26c9116c2f9aa2a341679e0d3cd3280d5179430e323e9736cc29e9f39f",
+      "source_id": "defective",
+      "source_hash": "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+      "input_bundle_hash": "sha256:fa1bb2060af8f923b3fe7f3123571572e9e81f5e9215190de1a70fa21f10ee5a",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/Authorization.java"
+      ],
+      "exit_code": 6,
+      "timed_out": false,
+      "elapsed_ms": 2875,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "Authorization.Authorization()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "Authorization.approve(int,int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 1,
+          "invalid": 1,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [
+          {
+            "file": "/work/in/src/Authorization.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/Authorization.jml",
+            "assoc_line": 4,
+            "method": "approve"
+          }
+        ],
+        "feasibility_checks_count": 10,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": true,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": false,
+        "counterexample_inputs": {
+          "limit": 1,
+          "reserved": 1,
+          "amount": 1
+        }
+      },
+      "obligation_verdicts": {
+        "AUTH-002": {
+          "status": "INCONCLUSIVE",
+          "reason": "Sibling assertion failed in same OpenJML method VC (ESC assert-then-assume prevents independent positive proof of sibling clauses)",
+          "mapping": {
+            "obligation_id": "AUTH-002",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 3,
+            "source_span": "line 3",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result ==> (amount <= limit);"
+          }
+        },
+        "AUTH-001": {
+          "status": "VIOLATED",
+          "reason": "OpenJML assertion failure (Postcondition) at /work/in/specs/Authorization.jml:4",
+          "witness": {
+            "limit": 1,
+            "reserved": 1,
+            "amount": 1
+          },
+          "witness_validated": true,
+          "failure_diagnostic": {
+            "file": "/work/in/src/Authorization.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/Authorization.jml",
+            "assoc_line": 4,
+            "method": "approve"
+          },
+          "mapping": {
+            "obligation_id": "AUTH-001",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 4,
+            "source_span": "line 4",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result == (amount <= limit - reserved);"
+          }
+        }
+      }
+    },
+    "09_two_postconditions_max1_truncated": {
+      "case_name": "09_two_postconditions_max1_truncated",
+      "contract_id": "auth_v1_two_postconditions",
+      "contract_hash": "sha256:908cef26c9116c2f9aa2a341679e0d3cd3280d5179430e323e9736cc29e9f39f",
+      "source_id": "defective",
+      "source_hash": "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+      "input_bundle_hash": "sha256:fa1bb2060af8f923b3fe7f3123571572e9e81f5e9215190de1a70fa21f10ee5a",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=1",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/Authorization.java"
+      ],
+      "exit_code": 6,
+      "timed_out": false,
+      "elapsed_ms": 3063,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "Authorization.Authorization()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "Authorization.approve(int,int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 1,
+          "invalid": 1,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [
+          {
+            "file": "/work/in/src/Authorization.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/Authorization.jml",
+            "assoc_line": 4,
+            "method": "approve"
+          }
+        ],
+        "feasibility_checks_count": 10,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": true,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": true,
+        "esc_max_warnings": 1,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": false,
+        "counterexample_inputs": {
+          "limit": 1,
+          "reserved": 1,
+          "amount": 1
+        }
+      },
+      "obligation_verdicts": {
+        "AUTH-002": {
+          "status": "INCONCLUSIVE",
+          "reason": "Diagnostic limit (--esc-max-warnings=1) saturated; omitted assertion cannot be claimed PROVEN",
+          "mapping": {
+            "obligation_id": "AUTH-002",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 3,
+            "source_span": "line 3",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result ==> (amount <= limit);"
+          }
+        },
+        "AUTH-001": {
+          "status": "VIOLATED",
+          "reason": "OpenJML assertion failure (Postcondition) at /work/in/specs/Authorization.jml:4",
+          "witness": {
+            "limit": 1,
+            "reserved": 1,
+            "amount": 1
+          },
+          "witness_validated": true,
+          "failure_diagnostic": {
+            "file": "/work/in/src/Authorization.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/Authorization.jml",
+            "assoc_line": 4,
+            "method": "approve"
+          },
+          "mapping": {
+            "obligation_id": "AUTH-001",
+            "spec_file": "/work/in/specs/Authorization.jml",
+            "spec_line": 4,
+            "source_span": "line 4",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result == (amount <= limit - reserved);"
+          }
+        }
+      }
+    },
+    "10_overflow_unchecked_safe_math": {
+      "case_name": "10_overflow_unchecked_safe_math",
+      "contract_id": "overflow_v1",
+      "contract_hash": "sha256:0f206181f1253d47a9811660753b73be82e7810477786b07f2197abd436d9d83",
+      "source_id": "overflow_unchecked",
+      "source_hash": "sha256:f915c95b1cf75dec169b4ed9d9b2532211d958adf8c97d1d9af86b80e7f927fb",
+      "input_bundle_hash": "sha256:4ecbb1b8edff92f62824c54205c14eb7898effe90edbc7d78260cac70861c8f5",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/OverflowProbe.java"
+      ],
+      "exit_code": 6,
+      "timed_out": false,
+      "elapsed_ms": 3047,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "OverflowProbe.OverflowProbe()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "OverflowProbe.addNonNegative(int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 1,
+          "invalid": 1,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [
+          {
+            "file": "/work/in/src/OverflowProbe.java",
+            "line": 3,
+            "kind": "ArithmeticOperationRange",
+            "assoc_file": null,
+            "assoc_line": null,
+            "method": "addNonNegative:"
+          },
+          {
+            "file": "/work/in/src/OverflowProbe.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/OverflowProbe.jml",
+            "assoc_line": 3,
+            "method": "addNonNegative"
+          }
+        ],
+        "feasibility_checks_count": 10,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": true,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": false,
+        "counterexample_inputs": {
+          "a": 2147483647,
+          "b": 1
+        }
+      },
+      "obligation_verdicts": {
+        "OVF-001": {
+          "status": "VIOLATED",
+          "reason": "OpenJML assertion failure (Postcondition) at /work/in/specs/OverflowProbe.jml:3",
+          "witness": {
+            "a": 2147483647,
+            "b": 1
+          },
+          "witness_validated": true,
+          "failure_diagnostic": {
+            "file": "/work/in/src/OverflowProbe.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/OverflowProbe.jml",
+            "assoc_line": 3,
+            "method": "addNonNegative"
+          },
+          "mapping": {
+            "obligation_id": "OVF-001",
+            "spec_file": "/work/in/specs/OverflowProbe.jml",
+            "spec_line": 3,
+            "source_span": "line 3",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result == a + b;"
+          }
+        },
+        "OVF-002": {
+          "status": "INCONCLUSIVE",
+          "reason": "Sibling assertion failed in same OpenJML method VC (ESC assert-then-assume prevents independent positive proof of sibling clauses)",
+          "mapping": {
+            "obligation_id": "OVF-002",
+            "spec_file": "/work/in/specs/OverflowProbe.jml",
+            "spec_line": 4,
+            "source_span": "line 4",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result >= a;"
+          }
+        }
+      }
+    },
+    "11_overflow_unchecked_java_math": {
+      "case_name": "11_overflow_unchecked_java_math",
+      "contract_id": "overflow_v1",
+      "contract_hash": "sha256:0f206181f1253d47a9811660753b73be82e7810477786b07f2197abd436d9d83",
+      "source_id": "overflow_unchecked",
+      "source_hash": "sha256:f915c95b1cf75dec169b4ed9d9b2532211d958adf8c97d1d9af86b80e7f927fb",
+      "input_bundle_hash": "sha256:4ecbb1b8edff92f62824c54205c14eb7898effe90edbc7d78260cac70861c8f5",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=java",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/OverflowProbe.java"
+      ],
+      "exit_code": 6,
+      "timed_out": false,
+      "elapsed_ms": 2985,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "OverflowProbe.OverflowProbe()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "OverflowProbe.addNonNegative(int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 1,
+          "invalid": 1,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [
+          {
+            "file": "/work/in/src/OverflowProbe.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/OverflowProbe.jml",
+            "assoc_line": 3,
+            "method": "addNonNegative"
+          }
+        ],
+        "feasibility_checks_count": 10,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": true,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": false,
+        "counterexample_inputs": {
+          "a": 2147483647,
+          "b": 1
+        }
+      },
+      "obligation_verdicts": {
+        "OVF-001": {
+          "status": "VIOLATED",
+          "reason": "OpenJML assertion failure (Postcondition) at /work/in/specs/OverflowProbe.jml:3",
+          "witness": {
+            "a": 2147483647,
+            "b": 1
+          },
+          "witness_validated": true,
+          "failure_diagnostic": {
+            "file": "/work/in/src/OverflowProbe.java",
+            "line": 3,
+            "kind": "Postcondition",
+            "assoc_file": "/work/in/specs/OverflowProbe.jml",
+            "assoc_line": 3,
+            "method": "addNonNegative"
+          },
+          "mapping": {
+            "obligation_id": "OVF-001",
+            "spec_file": "/work/in/specs/OverflowProbe.jml",
+            "spec_line": 3,
+            "source_span": "line 3",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result == a + b;"
+          }
+        },
+        "OVF-002": {
+          "status": "INCONCLUSIVE",
+          "reason": "Sibling assertion failed in same OpenJML method VC (ESC assert-then-assume prevents independent positive proof of sibling clauses)",
+          "mapping": {
+            "obligation_id": "OVF-002",
+            "spec_file": "/work/in/specs/OverflowProbe.jml",
+            "spec_line": 4,
+            "source_span": "line 4",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result >= a;"
+          }
+        }
+      }
+    },
+    "12_overflow_bounded_safe_math": {
+      "case_name": "12_overflow_bounded_safe_math",
+      "contract_id": "overflow_v1_bounded",
+      "contract_hash": "sha256:007a357cd9cd2d5ec6dc07c90fb688ec09deb80684b3b1d720160fab963b917a",
+      "source_id": "overflow_unchecked",
+      "source_hash": "sha256:f915c95b1cf75dec169b4ed9d9b2532211d958adf8c97d1d9af86b80e7f927fb",
+      "input_bundle_hash": "sha256:888b19d99b373a8380ac4f6274b9c8ba196087f4388ddbebb700349a7b329bf8",
+      "argv": [
+        "/opt/openjml/openjml",
+        "--esc",
+        "--code-math=safe",
+        "--spec-math=bigint",
+        "--check-feasibility=all",
+        "--esc-max-warnings=100",
+        "--counterexample",
+        "--subexpressions",
+        "--progress",
+        "--show-skipped",
+        "--show-summary",
+        "--specs-path",
+        "/work/in/specs",
+        "/work/in/src/OverflowProbe.java"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_ms": 3187,
+      "parsed_diagnostics": {
+        "provers": [
+          {
+            "method": "OverflowProbe.OverflowProbe()",
+            "prover": "z3-5.1.0"
+          },
+          {
+            "method": "OverflowProbe.addNonNegative(int,int)",
+            "prover": "z3-5.1.0"
+          }
+        ],
+        "summary": {
+          "valid": 2,
+          "invalid": 0,
+          "infeasible": 0,
+          "timeout": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "failures": [],
+        "feasibility_checks_count": 20,
+        "precondition_feasible_ok": true,
+        "normal_return_feasible_ok": true,
+        "infeasible_flagged": false,
+        "warning_limit_saturated": false,
+        "esc_max_warnings": 100,
+        "has_engine_warning_or_skip": false,
+        "target_method_validated": true,
+        "counterexample_inputs": null
+      },
+      "obligation_verdicts": {
+        "OVF-001": {
+          "status": "PROVEN",
+          "reason": "Discharged by OpenJML ESC with explicit method validation, feasible precondition, and reachable normal return",
+          "mapping": {
+            "obligation_id": "OVF-001",
+            "spec_file": "/work/in/specs/OverflowProbe.jml",
+            "spec_line": 3,
+            "source_span": "line 3",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result == a + b;"
+          }
+        },
+        "OVF-002": {
+          "status": "PROVEN",
+          "reason": "Discharged by OpenJML ESC with explicit method validation, feasible precondition, and reachable normal return",
+          "mapping": {
+            "obligation_id": "OVF-002",
+            "spec_file": "/work/in/specs/OverflowProbe.jml",
+            "spec_line": 4,
+            "source_span": "line 4",
+            "clause_kind": "ensures",
+            "assertion_text": "ensures \\result >= a;"
+          }
+        }
+      }
+    }
+  }
+}

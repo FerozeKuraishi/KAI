@@ -1,0 +1,22 @@
+{
+  "image_id": "rootfs-m0-v1",
+  "rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+  "base_rootfs": {
+    "artifact": "ubuntu-noble-oci-amd64-root.tar.gz",
+    "distro": "Ubuntu 24.04 LTS (Noble)",
+    "sha256": "sha256:9e5212c621bea2295dc0d73a237e48ef578e337214dbaee1142cc132d2450841"
+  },
+  "tools": {
+    "python": "3.12.8",
+    "z3_solver": "4.13.4.0",
+    "openjml": {
+      "version": "21.0.30",
+      "artifact": "openjml-ubuntu-24.04-21.0.30.zip",
+      "sha256": "sha256:e1abe989d7e14c0d2b50e67fa15199e880fc83b67249e78594541b8e4d271c9a"
+    },
+    "uv_installer": {
+      "artifact": "uv-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "sha256:22034760075b92487b326da5aa1a2a3e1917e2e766c12c0fd466fccda77013c7"
+    }
+  }
+}

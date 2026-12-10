@@ -1,0 +1,6 @@
+public class Authorization {
+    //@ requires 0 <= reserved && reserved <= limit && 0 < amount;
+    //@ ensures \result == (amount <= limit - reserved);
+    //@ assignable \nothing;
+    public static boolean approve(int limit, int reserved, int amount);
+}

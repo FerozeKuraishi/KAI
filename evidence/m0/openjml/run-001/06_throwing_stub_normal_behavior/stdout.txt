@@ -1,0 +1,122 @@
+Proving methods in Authorization
+Starting proof of Authorization.Authorization() with prover z3-5.1.0
+Method assertions are validated [0.06 secs]
+/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.21 secs]
+Starting proof of Authorization.approve(int,int,int) with prover z3-5.1.0
+Method assertions are INVALID
+/work/in/src/Authorization.java:3: verify: The prover cannot establish an assertion (ExceptionalPostcondition: /work/in/specs/Authorization.jml:2:) in method approve
+        throw new UnsupportedOperationException("stubbed implementation");
+        ^
+/work/in/specs/Authorization.jml:2: verify: Associated declaration: /work/in/src/Authorization.java:3:
+    /*@ public normal_behavior
+               ^
+
+TRACE of Authorization.approve(int,int,int)
+/work/in/src/Authorization.java:2: 	Specification case: precondition true
+/work/in/src/Authorization.java:2: 	requires 0 <= reserved && reserved <= limit && 0 < amount; 
+			VALUE: 0	 === 0
+			VALUE: reserved	 === 0
+			VALUE: 0 <= reserved	 === true
+			VALUE: reserved	 === 0
+			VALUE: limit	 === 0
+			VALUE: reserved <= limit	 === true
+			VALUE: 0 <= reserved && reserved <= limit	 === true
+			VALUE: 0	 === 0
+			VALUE: amount	 === 1
+			VALUE: 0 < amount	 === true
+			VALUE: 0 <= reserved && reserved <= limit && 0 < amount	 === true
+/work/in/src/Authorization.java:3: 	throw new UnsupportedOperationException("stubbed implementation");
+			VALUE: "stubbed implementation"	 === REF!val!23
+			VALUE: new UnsupportedOperationException("stubbed implementation")	 === REF!val!25
+/work/in/src/Authorization.java:3: 	UndefinedNullDeReference assertion: _JML__tmp`27 != null
+/work/in/src/Authorization.java:1: 	requires true; 
+/work/in/src/Authorization.java:1: 	Precondition assertion: _$CPRE__8
+			VALUE: _$CPRE__8	 === true
+/work/in/src/Authorization.java:1: 	requires true; 
+/work/in/src/Authorization.java:6: 	requires true; 
+/work/in/src/Authorization.java:6: 	UndefinedCalledMethodPrecondition assertion: _$CPRE__9
+			VALUE: _$CPRE__9	 === true
+/work/in/src/Authorization.java:6: 	UndefinedNullDeReference assertion: !(_JML__tmp`31._stackTrace != null && _JML__tmp`31.suppressedExceptions != null) || _JML__tmp`52 != null
+/work/in/src/Authorization.java:1: 	requires true; 
+/work/in/src/Authorization.java:1: 	UndefinedCalledMethodPrecondition assertion: _$CPRE__11
+			VALUE: _$CPRE__11	 === true
+/work/in/src/Authorization.java:2: 	Terminated with exception
+			VALUE: `exception	 === REF!val!25
+/work/in/src/Authorization.java:1: 	signals () false; 
+			VALUE: false	 === false
+/work/in/src/Authorization.java:2: 	ExceptionalPostcondition assertion: !Pre_1 || false
+			VALUE: false	 === false
+/work/in/src/Authorization.java:3: Invalid assertion (ExceptionalPostcondition)
+: /work/in/specs/Authorization.jml:2: Associated location
+
+
+COUNTEREXAMPLE
+limit_67_67___19 = 0
+reserved_78_78___20 = 0
+amount_92_92___21 = 1
+Authorization__heap___0_55___23 = 1
+java.lang.Object_chars_1844_0___5 = (store (store (store ((as const (Array REF String)) "!0!") REF!val!18 "") REF!val!23 "stubbed implementation") REF!val!16 "s")
+java.lang.CharSequence_eol = REF!val!19
+java.lang.Object_`alloc___7_0___6 = (store (store (store ((as const (Array REF Int)) 32) REF!val!19 (- 31597)) REF!val!25 3) REF!val!20 (- 1))
+java.lang.String_CASE_INSENSITIVE_ORDER = REF!val!20
+java.lang.Object___owner_2072_0___7 = (store (store ((as const (Array REF REF)) REF!val!40) REF!val!25 REF!val!27) REF!val!23 REF!val!17)
+java.lang.Object_`isalloc___7_0___8 = ((as const (Array REF Bool)) false)
+java.lang.Throwable__message_1997_0___9 = (store ((as const (Array REF REF)) REF!val!44) REF!val!25 REF!val!23)
+java.lang.Throwable__cause_2068_0___10 = (store ((as const (Array REF REF)) REF!val!45) REF!val!25 REF!val!17)
+java.lang.Throwable__causeSet_2125_0___11 = ((as const (Array REF Bool)) false)
+java.lang.Throwable__stackTrace_2210_0___12 = (store ((as const (Array REF REF)) REF!val!43) REF!val!25 REF!val!26)
+java.lang.Throwable_suppressedExceptions_0___13 = (store ((as const (Array REF REF)) REF!val!46) REF!val!25 REF!val!29)
+limit_0_0___14 = 0
+reserved_0_0___15 = 0
+amount_0_0___16 = 0
+`exception_55_55___17 = NULL
+`terminationPosition_55_55___18 = 0
+__JML_FeasCheck_ = 0
+`result_55_55___22 = true
+ASSERT_3_15951 = true
+ASSERT_10_16173 = true
+_JML__tmp`9 = true
+_JML__tmp`11 = true
+ASSERT_18_16443 = true
+_JML__tmp`18 = true
+ASSERT_22_16385 = true
+_JML__tmp`19 = true
+ASSERT_33_16607 = true
+ASSERT_40_55 = true
+ASSERT_41_55 = true
+ASSERT_42_55 = true
+ASSERT_44_55 = true
+ASSERT_46_55 = true
+ASSERT_48_55 = true
+ASSERT_49_55 = true
+ASSERT_50_55 = true
+_JML__tmp`20 = true
+_JML__tmp`21 = true
+Pre_1_114_44___24 = true
+java.lang.Iterable_values_208_208___28 = (store ((as const (Array REF (Array Int REF))) ((as const (Array Int REF)) REF!val!42)) REF!val!29 ((as const (Array Int REF)) REF!val!41))
+arrays_REF_0 = ((as const (Array REF (Array Int REF))) ((as const (Array Int REF)) REF!val!0))
+
+Completed proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - with warnings [0.60 secs]
+Completed proving methods in Authorization [0.81 secs]
+Summary:
+  Valid:        1
+  Invalid:      1
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       0 proved of 1
+ DURATION:          0.9 secs
+
+2 verification failures

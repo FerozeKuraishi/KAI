@@ -1,0 +1,7 @@
+public class OverflowProbe {
+    //@ requires 0 <= a && 0 <= b && a <= 2147483647 - b;
+    //@ ensures \result == a + b;
+    //@ ensures \result >= a;
+    //@ assignable \nothing;
+    public static int addNonNegative(int a, int b);
+}

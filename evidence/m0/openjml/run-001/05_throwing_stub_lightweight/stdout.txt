@@ -1,0 +1,51 @@
+Proving methods in Authorization
+Starting proof of Authorization.Authorization() with prover z3-5.1.0
+Method assertions are validated [0.06 secs]
+/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.22 secs]
+Starting proof of Authorization.approve(int,int,int) with prover z3-5.1.0
+Method assertions are validated [0.06 secs]
+/work/in/src/Authorization.java:6:Feasibility check #3 - end of axioms for eq(\string) : OK [0.01 secs]
+/work/in/src/Authorization.java:6:Feasibility check #6 - end of axioms for isInterned(java.lang.@org.jmlspecs.annotation.NonNull String) : OK [0.01 secs]
+/work/in/src/Authorization.java:6:Feasibility check #10 - end of axioms for equals(java.lang.@org.jmlspecs.annotation.Nullable String,java.lang.@org.jmlspecs.annotation.Nullable String) : OK [0.01 secs]
+/work/in/src/Authorization.java:6:Feasibility check #12 - after axiom (\forall String s, ss; s != null & ss != null; java.lang.String.equals(s, ss) ==> s.chars.length == ss.chars.length) : OK [0.01 secs]
+/work/in/src/Authorization.java:6:Feasibility check #19 - after axiom (\forall String s1, s2, s3; ; java.lang.String.equals(s1, s2) ==> (java.lang.String.equals(s1, s3) <==> java.lang.String.equals(s2, s3))) : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #20 - after static initialization : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #21 - after static initial state assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #22 - after inherited fields : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #23 - after field approve(int,int,int).limit : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #24 - after field approve(int,int,int).reserved : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #25 - after field approve(int,int,int).amount : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #26 - after allocation assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #27 - after invariants for receiver of approve(int,int,int) : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #28 - end of preconditions : OK [0.01 secs]
+/work/in/src/Authorization.java:6:Feasibility check #29 - before call : OK [0.01 secs]
+/work/in/src/Authorization.java:6:Feasibility check #31 - end of axioms for size() : OK [0.01 secs]
+/work/in/src/Authorization.java:6:Feasibility check #33 - end of axioms for standardThrowable(java.lang.@org.jmlspecs.annotation.Nullable String) : OK [0.01 secs]
+/work/in/src/Authorization.java:6:Feasibility check #34 - before call : OK [0.01 secs]
+/work/in/src/Authorization.java:6:Feasibility check #35 - after call : OK [0.01 secs]
+/work/in/src/Authorization.java:6:Feasibility check #36 - after call : OK [0.01 secs]
+/work/in/src/Authorization.java:3:Feasibility check #37 - at throw statement : OK [0.01 secs]
+/work/in/src/Authorization.java:4:Feasibility check #38 - at program exit : OK [0.01 secs]
+Completed proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - no warnings [0.39 secs]
+Completed proving methods in Authorization [0.61 secs]
+Summary:
+  Valid:        2
+  Invalid:      0
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       1 proved of 1
+ DURATION:          0.7 secs
+

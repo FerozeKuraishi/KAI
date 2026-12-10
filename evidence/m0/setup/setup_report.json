@@ -1,0 +1,187 @@
+{
+  "ticket": "M0-01",
+  "timestamp_utc": "2026-12-10T01:06:45.404988+00:00",
+  "image_lock": {
+    "image_id": "rootfs-m0-v1",
+    "rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+    "base_rootfs": {
+      "artifact": "ubuntu-noble-oci-amd64-root.tar.gz",
+      "distro": "Ubuntu 24.04 LTS (Noble)",
+      "sha256": "sha256:9e5212c621bea2295dc0d73a237e48ef578e337214dbaee1142cc132d2450841"
+    },
+    "tools": {
+      "python": "3.12.8",
+      "z3_solver": "4.13.4.0",
+      "openjml": {
+        "version": "21.0.30",
+        "artifact": "openjml-ubuntu-24.04-21.0.30.zip",
+        "sha256": "sha256:e1abe989d7e14c0d2b50e67fa15199e880fc83b67249e78594541b8e4d271c9a"
+      },
+      "uv_installer": {
+        "artifact": "uv-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "sha256:22034760075b92487b326da5aa1a2a3e1917e2e766c12c0fd466fccda77013c7"
+      }
+    }
+  },
+  "host_inventory": {
+    "host_os": "Windows-10-10.0.26300-SP0",
+    "host_python_launcher": {
+      "command": [
+        "py",
+        "-3.11",
+        "--version"
+      ],
+      "path": "C:\\WINDOWS\\py.EXE",
+      "available": true,
+      "is_shim": false,
+      "exit_code": 0,
+      "output": "Python 3.11.9"
+    },
+    "host_python_path_entry": {
+      "command": [
+        "python",
+        "--version"
+      ],
+      "path": "C:\\Users\\feroz\\AppData\\Local\\Microsoft\\WindowsApps\\python.EXE",
+      "available": true,
+      "is_shim": false,
+      "exit_code": 0,
+      "output": "Python 3.11.9"
+    },
+    "host_java": {
+      "command": [
+        "java",
+        "-version"
+      ],
+      "path": null,
+      "available": false,
+      "is_shim": false,
+      "output": "NOT_FOUND"
+    },
+    "host_git": {
+      "command": [
+        "git",
+        "--version"
+      ],
+      "path": "C:\\Program Files\\Git\\cmd\\git.EXE",
+      "available": true,
+      "is_shim": false,
+      "exit_code": 0,
+      "output": "git version 2.38.1.windows.1"
+    },
+    "host_docker_daemon": {
+      "command": [
+        "docker",
+        "info"
+      ],
+      "path": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.EXE",
+      "available": false,
+      "is_shim": false,
+      "exit_code": 1,
+      "output": "Client: Docker Engine - Community\n Version:    29.10.1\n Context:    desktop-linux\n Debug Mode: false\n Plugins:\n  agent: Docker AI Agent Runner (Docker Inc.)\n    Version:  v1.162.0\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-agent.exe\n  ai: Docker AI Agent - Ask Gordon (Docker Inc.)\n    Version:  v1.33.0\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-ai.exe\n  buildx: Docker B"
+    },
+    "host_wsl": {
+      "command": [
+        "wsl",
+        "--status"
+      ],
+      "path": "C:\\WINDOWS\\system32\\wsl.EXE",
+      "available": true,
+      "is_shim": false,
+      "exit_code": 0,
+      "output": "D\u0000e\u0000f\u0000a\u0000u\u0000l\u0000t\u0000 \u0000D\u0000i\u0000s\u0000t\u0000r\u0000i\u0000b\u0000u\u0000t\u0000i\u0000o\u0000n\u0000:\u0000 \u0000U\u0000b\u0000u\u0000n\u0000t\u0000u\u0000\n\u0000\n\u0000D\u0000e\u0000f\u0000a\u0000u\u0000l\u0000t\u0000 \u0000V\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u00002\u0000\n\u0000\n\u0000"
+    },
+    "host_ollama": {
+      "command": [
+        "ollama",
+        "--version"
+      ],
+      "path": "E:\\Ollama\\ollama.EXE",
+      "available": true,
+      "is_shim": false,
+      "exit_code": 0,
+      "output": "ollama version is 0.40.21"
+    }
+  },
+  "bundle_hash_parity": {
+    "host": {
+      "version": "KAI-BUNDLE-V1",
+      "platform": "win32",
+      "python": "3.11.9",
+      "lf_hash": "sha256:784b2559aa4116979a0bbc42ce146f6e04e5f8f33f9dd8d8e42ab0d3eb77fba9",
+      "crlf_hash": "sha256:4a7242ae36c10eeeb5ae7d26df7d20a099e7160180b862a36010a4c0a4d0e752",
+      "reordered_hash": "sha256:3f899f746336728dfdf5bfcf46c694abae9cd9616b334c583975408252299857",
+      "unicode_hash": "sha256:4be0d3ce8e5269e1c9a4fa0179a972410f6a59b1e627bc6ecbf67db1c46907a9",
+      "rejected_count": 6
+    },
+    "worker": {
+      "version": "KAI-BUNDLE-V1",
+      "platform": "linux",
+      "python": "3.12.8",
+      "lf_hash": "sha256:784b2559aa4116979a0bbc42ce146f6e04e5f8f33f9dd8d8e42ab0d3eb77fba9",
+      "crlf_hash": "sha256:4a7242ae36c10eeeb5ae7d26df7d20a099e7160180b862a36010a4c0a4d0e752",
+      "reordered_hash": "sha256:3f899f746336728dfdf5bfcf46c694abae9cd9616b334c583975408252299857",
+      "unicode_hash": "sha256:4be0d3ce8e5269e1c9a4fa0179a972410f6a59b1e627bc6ecbf67db1c46907a9",
+      "rejected_count": 6
+    },
+    "cross_platform_match": true
+  },
+  "worker_probes": {
+    "isolation_and_versions": {
+      "worker_result_meta": {
+        "exit_code": 0,
+        "elapsed_ms": 5093,
+        "input_bundle_hash": "sha256:19962aa60f98ac590c7968f873d3b8891910229b40edce2877b1d44941cd267c",
+        "image_id": "rootfs-m0-v1",
+        "rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f"
+      },
+      "observed": {
+        "python_version": "3.12.8",
+        "z3_python_version": "4.13.4",
+        "openjml_version": "openjml 21.0.30\nPicked up JAVA_TOOL_OPTIONS: -Xmx768m -XX:MaxMetaspaceSize=192m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=48m",
+        "openjml_exit": 0,
+        "openjml_jdk_version": "Picked up JAVA_TOOL_OPTIONS: -Xmx768m -XX:MaxMetaspaceSize=192m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=48m\nopenjdk version \"21-internal\" 2023-09-19\nOpenJDK Runtime Environment (build 21-internal-adhoc.runner.OpenJMLsrc)\nOpenJDK 64-Bit Server VM (build 21-internal-adhoc.runner.OpenJMLsrc, mixed mode)",
+        "openjml_bundled_solver": "Z3 version 5.1.0 - 64 bit",
+        "proc_status": {
+          "Uid": "0\t0\t0\t0",
+          "Gid": "0\t0\t0\t0",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000",
+          "NoNewPrivs": "1"
+        },
+        "network_blocked": true,
+        "network_error": "OSError: [Errno 101] Network is unreachable",
+        "host_paths_absent": true,
+        "input_readonly_enforced": true,
+        "input_readonly_error": "errno=30 ([Errno 30] Read-only file system: '/work/in/tamper.txt')",
+        "tmp_noexec_enforced": true,
+        "tmp_noexec_error": "errno=13 ([Errno 13] Permission denied: '/tmp/try_exec.sh')",
+        "worker_hash_self_tests": {
+          "version": "KAI-BUNDLE-V1",
+          "platform": "linux",
+          "python": "3.12.8",
+          "lf_hash": "sha256:784b2559aa4116979a0bbc42ce146f6e04e5f8f33f9dd8d8e42ab0d3eb77fba9",
+          "crlf_hash": "sha256:4a7242ae36c10eeeb5ae7d26df7d20a099e7160180b862a36010a4c0a4d0e752",
+          "reordered_hash": "sha256:3f899f746336728dfdf5bfcf46c694abae9cd9616b334c583975408252299857",
+          "unicode_hash": "sha256:4be0d3ce8e5269e1c9a4fa0179a972410f6a59b1e627bc6ecbf67db1c46907a9",
+          "rejected_count": 6
+        }
+      }
+    },
+    "timeout_limit": {
+      "timed_out": true,
+      "exit_code": 124,
+      "elapsed_ms": 2375
+    },
+    "output_limit": {
+      "stdout_truncated": true,
+      "captured_len": 4096,
+      "exit_code": 0
+    }
+  },
+  "primary_contract_digest": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+  "fixture_manifest_path": "fixtures/authorization/manifest.json"
+}

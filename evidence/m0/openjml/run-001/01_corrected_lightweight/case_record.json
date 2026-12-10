@@ -1,0 +1,71 @@
+{
+  "case_name": "01_corrected_lightweight",
+  "contract_id": "auth_v1_lightweight",
+  "contract_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+  "source_id": "corrected",
+  "source_hash": "sha256:ca19f2bbc3bee471fb465dde19e2bfa0ffe3f5b6e54a83d30ffb08efbd7e62b8",
+  "input_bundle_hash": "sha256:6c782b3748fe91bdb1968aaf73edb7d1c15d42eb73e03a64b249b5b7c5e0401c",
+  "argv": [
+    "/opt/openjml/openjml",
+    "--esc",
+    "--code-math=safe",
+    "--spec-math=bigint",
+    "--check-feasibility=all",
+    "--esc-max-warnings=100",
+    "--counterexample",
+    "--subexpressions",
+    "--progress",
+    "--show-skipped",
+    "--show-summary",
+    "--specs-path",
+    "/work/in/specs",
+    "/work/in/src/Authorization.java"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_ms": 4515,
+  "parsed_diagnostics": {
+    "provers": [
+      {
+        "method": "Authorization.Authorization()",
+        "prover": "z3-5.1.0"
+      },
+      {
+        "method": "Authorization.approve(int,int,int)",
+        "prover": "z3-5.1.0"
+      }
+    ],
+    "summary": {
+      "valid": 2,
+      "invalid": 0,
+      "infeasible": 0,
+      "timeout": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "feasibility_checks_count": 21,
+    "precondition_feasible_ok": true,
+    "normal_return_feasible_ok": true,
+    "infeasible_flagged": false,
+    "warning_limit_saturated": false,
+    "esc_max_warnings": 100,
+    "has_engine_warning_or_skip": false,
+    "target_method_validated": true,
+    "counterexample_inputs": null
+  },
+  "obligation_verdicts": {
+    "AUTH-001": {
+      "status": "PROVEN",
+      "reason": "Discharged by OpenJML ESC with explicit method validation, feasible precondition, and reachable normal return",
+      "mapping": {
+        "obligation_id": "AUTH-001",
+        "spec_file": "/work/in/specs/Authorization.jml",
+        "spec_line": 3,
+        "source_span": "lines 2-4",
+        "clause_kind": "ensures",
+        "assertion_text": "ensures \\result == (amount <= limit - reserved);"
+      }
+    }
+  }
+}

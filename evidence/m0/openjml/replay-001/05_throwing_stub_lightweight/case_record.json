@@ -1,0 +1,71 @@
+{
+  "case_name": "05_throwing_stub_lightweight",
+  "contract_id": "auth_v1_lightweight",
+  "contract_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+  "source_id": "throwing_stub",
+  "source_hash": "sha256:9a925199db66c0471f1d4c1c340df3e4934e966642c298b5ed0e8a6c8281f4e3",
+  "input_bundle_hash": "sha256:59a3a8313f0a970b176514162e98734dda4241f776e3c562c654b85ad520911b",
+  "argv": [
+    "/opt/openjml/openjml",
+    "--esc",
+    "--code-math=safe",
+    "--spec-math=bigint",
+    "--check-feasibility=all",
+    "--esc-max-warnings=100",
+    "--counterexample",
+    "--subexpressions",
+    "--progress",
+    "--show-skipped",
+    "--show-summary",
+    "--specs-path",
+    "/work/in/specs",
+    "/work/in/src/Authorization.java"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_ms": 3235,
+  "parsed_diagnostics": {
+    "provers": [
+      {
+        "method": "Authorization.Authorization()",
+        "prover": "z3-5.1.0"
+      },
+      {
+        "method": "Authorization.approve(int,int,int)",
+        "prover": "z3-5.1.0"
+      }
+    ],
+    "summary": {
+      "valid": 2,
+      "invalid": 0,
+      "infeasible": 0,
+      "timeout": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "feasibility_checks_count": 32,
+    "precondition_feasible_ok": true,
+    "normal_return_feasible_ok": false,
+    "infeasible_flagged": false,
+    "warning_limit_saturated": false,
+    "esc_max_warnings": 100,
+    "has_engine_warning_or_skip": false,
+    "target_method_validated": true,
+    "counterexample_inputs": null
+  },
+  "obligation_verdicts": {
+    "AUTH-001": {
+      "status": "INCONCLUSIVE",
+      "reason": "Normal return statement not reached in feasibility checks (method always throws or diverges); ensures clause holds only vacuously on normal exit",
+      "mapping": {
+        "obligation_id": "AUTH-001",
+        "spec_file": "/work/in/specs/Authorization.jml",
+        "spec_line": 3,
+        "source_span": "lines 2-4",
+        "clause_kind": "ensures",
+        "assertion_text": "ensures \\result == (amount <= limit - reserved);"
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "verified_artifact_kind": "z3_expression_model",
+  "scope_notice": "Proves or refutes the mathematical-integer expression model with int32 bounds only; does NOT verify Java source code.",
+  "python_version": "3.12.8",
+  "z3_version": "4.13.4",
+  "domain_feasibility": {
+    "solver_result": "sat",
+    "sample_point": {
+      "limit": 0,
+      "reserved": 0,
+      "amount": 1
+    }
+  },
+  "int32_subtraction_range_proof": {
+    "overflow_query_result": "unsat",
+    "in_int32_range_proven": true,
+    "explanation": "0 <= reserved <= limit <= 2147483647 implies 0 <= limit - reserved <= 2147483647, within [-2147483648, 2147483647]."
+  },
+  "cases": {
+    "defective_expression": {
+      "expression": "amount <= limit",
+      "property": "result == (amount <= limit - reserved)",
+      "domain_feasible": true,
+      "violation_solver_result": "sat",
+      "verdict": "VIOLATED",
+      "witness": {
+        "limit": 1,
+        "reserved": 1,
+        "amount": 1
+      },
+      "witness_evaluation": {
+        "admissible_satisfied": true,
+        "expected_spec_value": false,
+        "defective_expr_value": true,
+        "corrected_expr_value": false,
+        "defective_mismatches_expected": true,
+        "corrected_matches_expected": true
+      }
+    },
+    "corrected_expression": {
+      "expression": "amount <= limit - reserved",
+      "property": "result == (amount <= limit - reserved)",
+      "domain_feasible": true,
+      "violation_solver_result": "unsat",
+      "verdict": "PROVEN"
+    },
+    "contradictory_precondition_control": {
+      "domain": "0 <= reserved <= limit <= 2147483647 AND 0 < amount <= 2147483647 AND amount <= 0",
+      "expression": "amount <= limit",
+      "domain_feasibility_result": "unsat",
+      "raw_violation_query_result": "unsat",
+      "verdict": "INCONCLUSIVE",
+      "reason": "Admissible domain is unsatisfiable (vacuous precondition); universal proof claim blocked."
+    }
+  }
+}

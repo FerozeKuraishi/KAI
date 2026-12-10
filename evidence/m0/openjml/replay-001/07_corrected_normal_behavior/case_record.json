@@ -1,0 +1,71 @@
+{
+  "case_name": "07_corrected_normal_behavior",
+  "contract_id": "auth_v1_normal_behavior",
+  "contract_hash": "sha256:33f4a05ff5f8ca9d45266475700084c69c3789316414173125c09cfc3c75fdb4",
+  "source_id": "corrected",
+  "source_hash": "sha256:ca19f2bbc3bee471fb465dde19e2bfa0ffe3f5b6e54a83d30ffb08efbd7e62b8",
+  "input_bundle_hash": "sha256:73c6e27b630515644d73801ce96b1e5938519dab68b2e0d141ef78f220852d7b",
+  "argv": [
+    "/opt/openjml/openjml",
+    "--esc",
+    "--code-math=safe",
+    "--spec-math=bigint",
+    "--check-feasibility=all",
+    "--esc-max-warnings=100",
+    "--counterexample",
+    "--subexpressions",
+    "--progress",
+    "--show-skipped",
+    "--show-summary",
+    "--specs-path",
+    "/work/in/specs",
+    "/work/in/src/Authorization.java"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_ms": 3125,
+  "parsed_diagnostics": {
+    "provers": [
+      {
+        "method": "Authorization.Authorization()",
+        "prover": "z3-5.1.0"
+      },
+      {
+        "method": "Authorization.approve(int,int,int)",
+        "prover": "z3-5.1.0"
+      }
+    ],
+    "summary": {
+      "valid": 2,
+      "invalid": 0,
+      "infeasible": 0,
+      "timeout": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "feasibility_checks_count": 21,
+    "precondition_feasible_ok": true,
+    "normal_return_feasible_ok": true,
+    "infeasible_flagged": false,
+    "warning_limit_saturated": false,
+    "esc_max_warnings": 100,
+    "has_engine_warning_or_skip": false,
+    "target_method_validated": true,
+    "counterexample_inputs": null
+  },
+  "obligation_verdicts": {
+    "AUTH-001": {
+      "status": "PROVEN",
+      "reason": "Discharged by OpenJML ESC with explicit method validation, feasible precondition, and reachable normal return",
+      "mapping": {
+        "obligation_id": "AUTH-001",
+        "spec_file": "/work/in/specs/Authorization.jml",
+        "spec_line": 2,
+        "source_span": "lines 2-7",
+        "clause_kind": "normal_behavior",
+        "assertion_text": "public normal_behavior requires ... ensures \\result == (amount <= limit - reserved); assignable \\nothing;"
+      }
+    }
+  }
+}

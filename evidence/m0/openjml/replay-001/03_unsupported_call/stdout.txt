@@ -1,0 +1,263 @@
+Proving methods in Authorization
+Starting proof of Authorization.Authorization() with prover z3-5.1.0
+Method assertions are validated [0.06 secs]
+/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.22 secs]
+Starting proof of Authorization.approve(int,int,int) with prover z3-5.1.0
+Method assertions are INVALID
+/work/in/src/Authorization.java:3: verify: The prover cannot establish an assertion (Postcondition: /work/in/specs/Authorization.jml:3:) in method approve
+        return System.getenv("KAI_FORCE_ALLOW") != null || (amount <= limit - reserved);
+        ^
+/work/in/specs/Authorization.jml:3: verify: Associated declaration: /work/in/src/Authorization.java:3:
+    //@ ensures \result == (amount <= limit - reserved);
+        ^
+
+TRACE of Authorization.approve(int,int,int)
+/work/in/src/Authorization.java:2: 	Specification case: precondition true
+/work/in/src/Authorization.java:2: 	requires 0 <= reserved && reserved <= limit && 0 < amount; 
+			VALUE: 0	 === 0
+			VALUE: reserved	 === 1
+			VALUE: 0 <= reserved	 === true
+			VALUE: reserved	 === 1
+			VALUE: limit	 === 2147483647
+			VALUE: reserved <= limit	 === true
+			VALUE: 0 <= reserved && reserved <= limit	 === true
+			VALUE: 0	 === 0
+			VALUE: amount	 === 2147483647
+			VALUE: 0 < amount	 === true
+			VALUE: 0 <= reserved && reserved <= limit && 0 < amount	 === true
+/work/in/src/Authorization.java:3: 	return System.getenv("KAI_FORCE_ALLOW") != null || (amount <= limit - reserved);
+			VALUE: "KAI_FORCE_ALLOW"	 === REF!val!42
+			VALUE: System.getenv("KAI_FORCE_ALLOW")	 === REF!val!43
+			VALUE: null	 === NULL
+			VALUE: System.getenv("KAI_FORCE_ALLOW") != null	 === true
+			VALUE: System.getenv("KAI_FORCE_ALLOW") != null || (amount <= limit - reserved)	 === true
+/work/in/src/Authorization.java:3: 	UndefinedNullDeReference assertion: _JML__tmp`58 != null
+/work/in/src/Authorization.java:6: 	//@ public static invariant !allowNullStreams ==> System.in != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: allowNullStreams	 === false
+			VALUE: !allowNullStreams	 === true
+			VALUE: System.in	 === REF!val!29
+			VALUE: null	 === NULL
+			VALUE: System.in != null	 === true
+			VALUE: !allowNullStreams ==> System.in != null	 === true
+/work/in/src/Authorization.java:6: 	InvariantEntrance assertion: _JML__tmp`60
+/work/in/src/Authorization.java:6: 	//@ public static invariant System.in == null || \invariant_for(System.in); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: System.in	 === REF!val!29
+			VALUE: null	 === NULL
+			VALUE: System.in == null	 === false
+			VALUE: \invariant_for(System.in)	 === true
+			VALUE: System.in == null || \invariant_for(System.in)	 === true
+/work/in/src/Authorization.java:6: 	InvariantEntrance assertion: `conditionalResult_63
+/work/in/src/Authorization.java:6: 	//@ public static invariant !allowNullStreams ==> System.out != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: allowNullStreams	 === false
+			VALUE: !allowNullStreams	 === true
+			VALUE: System.out	 === REF!val!30
+			VALUE: null	 === NULL
+			VALUE: System.out != null	 === true
+			VALUE: !allowNullStreams ==> System.out != null	 === true
+/work/in/src/Authorization.java:6: 	InvariantEntrance assertion: _JML__tmp`73
+/work/in/src/Authorization.java:6: 	//@ public static invariant System.out == null || \invariant_for(System.out); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: System.out	 === REF!val!30
+			VALUE: null	 === NULL
+			VALUE: System.out == null	 === false
+			VALUE: \invariant_for(System.out)	 === true
+			VALUE: System.out == null || \invariant_for(System.out)	 === true
+/work/in/src/Authorization.java:6: 	InvariantEntrance assertion: `conditionalResult_76
+/work/in/src/Authorization.java:6: 	//@ public static invariant !allowNullStreams ==> System.err != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: allowNullStreams	 === false
+			VALUE: !allowNullStreams	 === true
+			VALUE: System.err	 === REF!val!31
+			VALUE: null	 === NULL
+			VALUE: System.err != null	 === true
+			VALUE: !allowNullStreams ==> System.err != null	 === true
+/work/in/src/Authorization.java:6: 	InvariantEntrance assertion: _JML__tmp`79
+/work/in/src/Authorization.java:6: 	//@ public static invariant System.err == null || \invariant_for(System.err); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: System.err	 === REF!val!31
+			VALUE: null	 === NULL
+			VALUE: System.err == null	 === false
+			VALUE: \invariant_for(System.err)	 === true
+			VALUE: System.err == null || \invariant_for(System.err)	 === true
+/work/in/src/Authorization.java:6: 	InvariantEntrance assertion: `conditionalResult_82
+/work/in/src/Authorization.java:3: 	requires _JML__tmp`58 != null; 
+			VALUE: _JML__tmp`58	 === REF!val!42
+			VALUE: null	 === NULL
+			VALUE: _JML__tmp`58 != null	 === true
+/work/in/src/Authorization.java:1: 	requires true; 
+			VALUE: true	 === true
+/work/in/src/Authorization.java:1: 	Precondition assertion: _$CPRE__10
+			VALUE: _$CPRE__10	 === true
+/work/in/src/Authorization.java:6: 	//@ public static invariant !allowNullStreams ==> System.in != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: allowNullStreams	 === false
+			VALUE: !allowNullStreams	 === true
+			VALUE: System.in	 === REF!val!29
+			VALUE: null	 === NULL
+			VALUE: System.in != null	 === true
+			VALUE: !allowNullStreams ==> System.in != null	 === true
+/work/in/src/Authorization.java:6: 	//@ public static invariant System.in == null || \invariant_for(System.in); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: System.in	 === REF!val!29
+			VALUE: null	 === NULL
+			VALUE: System.in == null	 === false
+			VALUE: \invariant_for(System.in)	 === true
+			VALUE: System.in == null || \invariant_for(System.in)	 === true
+/work/in/src/Authorization.java:6: 	//@ public static invariant !allowNullStreams ==> System.out != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: allowNullStreams	 === false
+			VALUE: !allowNullStreams	 === true
+			VALUE: System.out	 === REF!val!30
+			VALUE: null	 === NULL
+			VALUE: System.out != null	 === true
+			VALUE: !allowNullStreams ==> System.out != null	 === true
+/work/in/src/Authorization.java:6: 	//@ public static invariant System.out == null || \invariant_for(System.out); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: System.out	 === REF!val!30
+			VALUE: null	 === NULL
+			VALUE: System.out == null	 === false
+			VALUE: \invariant_for(System.out)	 === true
+			VALUE: System.out == null || \invariant_for(System.out)	 === true
+/work/in/src/Authorization.java:6: 	//@ public static invariant !allowNullStreams ==> System.err != null; // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: allowNullStreams	 === false
+			VALUE: !allowNullStreams	 === true
+			VALUE: System.err	 === REF!val!31
+			VALUE: null	 === NULL
+			VALUE: System.err != null	 === true
+			VALUE: !allowNullStreams ==> System.err != null	 === true
+/work/in/src/Authorization.java:6: 	//@ public static invariant System.err == null || \invariant_for(System.err); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: System.err	 === REF!val!31
+			VALUE: null	 === NULL
+			VALUE: System.err == null	 === false
+			VALUE: \invariant_for(System.err)	 === true
+			VALUE: System.err == null || \invariant_for(System.err)	 === true
+/work/in/src/Authorization.java:6: 	//@ public static final invariant (allowNullStreams | in != null); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: allowNullStreams	 === false
+			VALUE: in	 === REF!val!29
+			VALUE: null	 === NULL
+			VALUE: in != null	 === true
+			VALUE: allowNullStreams | in != null	 === true
+			VALUE: (allowNullStreams | in != null)	 === true
+/work/in/src/Authorization.java:6: 	//@ public static final invariant (allowNullStreams | out != null); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: allowNullStreams	 === false
+			VALUE: out	 === REF!val!30
+			VALUE: null	 === NULL
+			VALUE: out != null	 === true
+			VALUE: allowNullStreams | out != null	 === true
+			VALUE: (allowNullStreams | out != null)	 === true
+/work/in/src/Authorization.java:6: 	//@ public static final invariant (allowNullStreams | err != null); // sourcefile: SimpleFileObject[/opt/openjml/specs/java/lang/System.jml]
+			VALUE: allowNullStreams	 === false
+			VALUE: err	 === REF!val!31
+			VALUE: null	 === NULL
+			VALUE: err != null	 === true
+			VALUE: allowNullStreams | err != null	 === true
+			VALUE: (allowNullStreams | err != null)	 === true
+/work/in/src/Authorization.java:3: 	ensures \result == (amount <= limit - reserved); 
+			VALUE: \result	 === true
+			VALUE: amount	 === 2147483647
+			VALUE: limit	 === 2147483647
+			VALUE: reserved	 === 1
+			VALUE: limit - reserved	 === 2147483646
+			VALUE: amount <= limit - reserved	 === false
+			VALUE: (amount <= limit - reserved)	 === false
+			VALUE: \result == (amount <= limit - reserved)	 === false
+/work/in/src/Authorization.java:3: Invalid assertion (Postcondition)
+: /work/in/specs/Authorization.jml:3: Associated location
+
+
+COUNTEREXAMPLE
+limit_67_67___17 = 2147483647
+reserved_78_78___18 = 1
+amount_92_92___19 = 2147483647
+Authorization__heap___0_55___21 = 1
+java.lang.Object_chars_1844_0___5 = (store (store ((as const (Array REF String)) "K") REF!val!42 "KAI_FORCE_ALLOW") REF!val!26 "")
+java.lang.System_allowNullStreams = false
+java.lang.System_in = REF!val!29
+java.lang.Object_`alloc___7_0___6 = (let ((a!1 (store (store (store ((as const (Array REF Int)) (- 8854)) REF!val!34 (- 17036)) REF!val!31 (- 16493)) REF!val!30 (- 14755)))) (store (store (store a!1 REF!val!29 (- 11841)) REF!val!43 3) REF!val!33 (- 18840)))
+java.io.InputStream_MAX_SKIP_BUFFER_SIZE = 2048
+java.io.InputStream_DEFAULT_BUFFER_SIZE = 16384
+java.io.InputStream_MAX_BUFFER_SIZE = 2147483639
+java.lang.System_out = REF!val!30
+java.lang.System_err = REF!val!31
+java.lang.CharSequence_eol = REF!val!32
+java.lang.String_CASE_INSENSITIVE_ORDER = REF!val!33
+java.lang.System_nullSystemProperties = REF!val!34
+java.io.InputStream_inputBytes = ((as const (Array REF (Array Int REF))) ((as const (Array Int REF)) REF!val!41))
+java.io.InputStream_availableBytes_2586_0___7 = ((as const (Array REF Int)) 0)
+java.io.InputStream_readPosition_2474_0___8 = ((as const (Array REF Int)) 0)
+java.lang.Object___owner_2072_0___9 = ((as const (Array REF REF)) REF!val!27)
+java.lang.System_systemProperties_13532_0___10 = REF!val!44
+java.lang.Object_`isalloc___7_0___11 = ((as const (Array REF Bool)) true)
+limit_0_0___12 = 0
+reserved_0_0___13 = 0
+amount_0_0___14 = 0
+`exception_55_55___15 = NULL
+`terminationPosition_55_55___16 = 0
+__JML_FeasCheck_ = 0
+`result_55_55___20 = false
+ASSERT_3_15951 = true
+ASSERT_10_16173 = true
+_JML__tmp`9 = true
+_JML__tmp`11 = true
+ASSERT_18_16443 = true
+ASSERT_35_13240 = true
+_JML__tmp`18 = true
+ASSERT_22_16385 = true
+_JML__tmp`19 = true
+ASSERT_33_16607 = true
+_JML__tmp`22 = true
+ASSERT_42_13196 = true
+_JML__tmp`23 = true
+_JML__tmp`24 = true
+ASSERT_48_2591 = true
+_JML__tmp`26 = false
+`conditionalResult_27_2692 = true
+ASSERT_59_2664 = true
+_JML__tmp`36 = true
+_JML__tmp`37 = true
+ASSERT_65_2818 = true
+_JML__tmp`39 = false
+`conditionalResult_40_2921 = true
+java.io.PrintStream_outputText_1123_1123___22 = ((as const (Array REF String)) "")
+ASSERT_77_2892 = true
+_JML__tmp`42 = true
+_JML__tmp`43 = true
+ASSERT_83_3048 = true
+_JML__tmp`45 = false
+`conditionalResult_46_3151 = true
+ASSERT_95_3122 = true
+_JML__tmp`48 = true
+ASSERT_97_3240 = true
+_JML__tmp`49 = true
+ASSERT_99_3324 = true
+_JML__tmp`50 = true
+ASSERT_101_3411 = true
+ASSERT_111_55 = true
+ASSERT_112_55 = true
+ASSERT_113_55 = true
+ASSERT_115_55 = true
+ASSERT_117_55 = true
+ASSERT_119_55 = true
+ASSERT_120_55 = true
+ASSERT_121_55 = true
+_JML__tmp`51 = true
+_JML__tmp`52 = true
+Pre_1_81_37___23 = true
+
+Completed proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - with warnings [1.23 secs]
+Completed proving methods in Authorization [1.45 secs]
+Summary:
+  Valid:        1
+  Invalid:      1
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       0 proved of 1
+ DURATION:          1.6 secs
+
+2 verification failures

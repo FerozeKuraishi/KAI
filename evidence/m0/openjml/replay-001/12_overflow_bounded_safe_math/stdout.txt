@@ -1,0 +1,39 @@
+Proving methods in OverflowProbe
+Starting proof of OverflowProbe.OverflowProbe() with prover z3-5.1.0
+Method assertions are validated [0.06 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #5 - after invariants for receiver of OverflowProbe() : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #7 - before call : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #8 - after call : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of OverflowProbe.OverflowProbe() with prover z3-5.1.0 - no warnings [0.24 secs]
+Starting proof of OverflowProbe.addNonNegative(int,int) with prover z3-5.1.0
+Method assertions are validated [0.02 secs]
+/work/in/src/OverflowProbe.java:2:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:2:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:2:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:2:Feasibility check #4 - after field addNonNegative(int,int).a : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:2:Feasibility check #5 - after field addNonNegative(int,int).b : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:2:Feasibility check #6 - after allocation assumption : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:2:Feasibility check #7 - after invariants for receiver of addNonNegative(int,int) : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:2:Feasibility check #8 - end of preconditions : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:3:Feasibility check #9 - at return statement : OK [0.01 secs]
+/work/in/src/OverflowProbe.java:4:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of OverflowProbe.addNonNegative(int,int) with prover z3-5.1.0 - no warnings [0.12 secs]
+Completed proving methods in OverflowProbe [0.36 secs]
+Summary:
+  Valid:        2
+  Invalid:      0
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       1 proved of 1
+ DURATION:          0.4 secs
+

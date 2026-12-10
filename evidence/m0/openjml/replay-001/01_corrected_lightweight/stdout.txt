@@ -1,0 +1,40 @@
+Proving methods in Authorization
+Starting proof of Authorization.Authorization() with prover z3-5.1.0
+Method assertions are validated [0.11 secs]
+/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]
+/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]
+Completed proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.30 secs]
+Starting proof of Authorization.approve(int,int,int) with prover z3-5.1.0
+Method assertions are validated [0.03 secs]
+/work/in/src/Authorization.java:2:Feasibility check #1 - after static initialization : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #3 - after inherited fields : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #4 - after field approve(int,int,int).limit : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #5 - after field approve(int,int,int).reserved : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #6 - after field approve(int,int,int).amount : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #7 - after allocation assumption : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #8 - after invariants for receiver of approve(int,int,int) : OK [0.01 secs]
+/work/in/src/Authorization.java:2:Feasibility check #9 - end of preconditions : OK [0.01 secs]
+/work/in/src/Authorization.java:3:Feasibility check #10 - at return statement : OK [0.01 secs]
+/work/in/src/Authorization.java:4:Feasibility check #11 - at program exit : OK [0.01 secs]
+Completed proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - no warnings [0.14 secs]
+Completed proving methods in Authorization [0.45 secs]
+Summary:
+  Valid:        2
+  Invalid:      0
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       1 proved of 1
+ DURATION:          0.5 secs
+

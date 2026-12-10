@@ -1,0 +1,254 @@
+# KAI formal verification engine implementation plan
+
+**First assignment: M0-01, the isolated toolchain and contract.** The project starts with two design documents. There is no engine, API, or recorded proof to inherit. The first deliverable is a repeatable experiment showing what Z3 can establish about an expression model and what OpenJML can establish about actual Java source. API implementation starts after that evidence exists and the M1 interface proposal has been reviewed.
+
+Use **KAI** for the product name. The proposed implementation uses Python 3, FastAPI, Pydantic, Z3, and a subprocess-based OpenJML adapter in an isolated Linux worker. Record the versions that actually work in M0. The paths and ticket boundaries below are proposed working conventions. The technical requirements and naming decision come from the [v0.4 project brief](FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md) and [KAI identity decision](KAI_PROJECT_IDENTITY.md).
+
+## Dispatch order
+
+| Milestone | Assignments | Evidence required to advance |
+|---|---|---|
+| M0 · Establish the toolchain | M0-01 → M0-02 and M0-03 in parallel → M0-04 | Reproducible Z3 and OpenJML runs, unchanged approved contract, classified negative controls |
+| M1 · Deliver the headless API | M1-01 schema review → M1-02 shared core → M1-03 and M1-04 in parallel → M1-05 endpoint and release checks | Both real engines reachable through the API, per-obligation evidence, conservative results on failure paths |
+| M2 · Extend coverage | After M1-05, integrate M2-01 through M2-04 one adapter at a time. M2-05 depends on M2-01. M2-06 is conditional research. | Each advertised fragment has a capability declaration, positive and negative controls, evidence, and a documented assurance class |
+| M3 · Evaluate | M3-01 uses the integrated release and an independently labeled, frozen corpus | Reproducible measurements, reviewed false claims and witness validity |
+| M4 · Integrate | M4-01 uses the reviewed release and evaluation report | Versioned CI policy, reproducible provenance and tested cache invalidation |
+
+One person or agent can take successive roles. Give concurrent agents different write paths. The integration owner merges their work, owns shared interfaces, and records which gates have passed. Preserve each run's evidence under a distinct run ID.
+
+## Hand a ticket to a local agent
+
+For an agent with workspace and terminal tools, give it this prompt from the project root. Change the ticket ID on subsequent assignments and attach the prerequisite handoff.
+
+> Take ticket M0-01 from KAI_IMPLEMENTATION_PLAN.md. Read KAI_PROJECT_IDENTITY.md, FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md, the shared instructions, and the assigned ticket. Inspect the workspace and prerequisite evidence. Work only on that ticket. Run the specified checks in the permitted environment and return the handoff record. If an input, tool, or review is missing, identify it and say exactly how to resume.
+
+For a plain local Ollama session, run `ollama list` to find an installed local model. Paste the block below into PowerShell from the project root. It uses the local generation API to set an explicit context and output budget for the two source documents, shared instructions, and one ticket. A human or tool-enabled agent applies the returned patch, runs checks in isolation, and attaches observed evidence before marking the ticket done. Choose a context supported by the model and available memory. The initial 16,384-token setting is a starting choice that must be checked for each packet. [Ollama generation API](https://docs.ollama.com/api/generate), [context settings](https://docs.ollama.com/context-length)
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $ticket = 'M0-01'
+    $model = Read-Host 'Installed local model tag'
+    $contextTokens = 16384
+    $outputTokens = 4096
+    $sources = @('KAI_PROJECT_IDENTITY.md', 'FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md')
+    $prerequisiteFiles = @()  # Add the reviewed handoff and relevant input files for later tickets.
+    $plan = Get-Content -LiteralPath 'KAI_IMPLEMENTATION_PLAN.md' -Raw -Encoding utf8
+    $sections = $plan -split '(?m)(?=^#{2,3} )'
+    $shared = @($sections | Where-Object { $_.StartsWith('## Shared instructions') })
+    $milestone = $ticket.Split('-')[0]
+    $phase = @($sections | Where-Object { $_.StartsWith("## $milestone ") })
+    $card = @($sections | Where-Object { $_.StartsWith("### $ticket ") })
+    if ($shared.Count -ne 1 -or $phase.Count -ne 1 -or $card.Count -ne 1) {
+        throw "Missing or ambiguous instructions for $ticket"
+    }
+    $inputs = foreach ($path in ($sources + $prerequisiteFiles)) {
+        "FILE $path"
+        Get-Content -LiteralPath $path -Raw -Encoding utf8
+    }
+    $assignment = "Complete only $ticket. You have text input. Return a proposed patch and checks for the operator. Mark unexecuted work PROPOSED."
+    $prompt = (@($assignment) + $inputs + $shared + $phase + $card) -join "`n`n"
+    $body = @{
+        model = $model
+        prompt = $prompt
+        stream = $false
+        options = @{
+            num_ctx = $contextTokens
+            num_predict = $outputTokens
+            temperature = 0
+        }
+    } | ConvertTo-Json -Depth 8
+    $reply = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:11434/api/generate' `
+        -ContentType 'application/json; charset=utf-8' `
+        -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 1800
+    if (!$reply.done -or $null -eq $reply.prompt_eval_count -or $null -eq $reply.eval_count) {
+        throw 'Missing completion or usage data. Inspect the local server response.'
+    }
+    if ($reply.prompt_eval_count + $outputTokens + 512 -ge $contextTokens) {
+        throw 'Insufficient context headroom. Increase supported context or use a file-capable agent.'
+    }
+    if ($reply.done_reason -eq 'length' -or $reply.eval_count -ge $outputTokens) {
+        throw 'Output budget reached. Revise the packet or output budget and rerun.'
+    }
+    $reply.response
+}
+```
+
+For later tickets, include the referenced contracts, source files, and evidence summaries in `$prerequisiteFiles`. Confirm the actual allocated context with `ollama ps` during generation. The checks above detect some capacity failures after generation. Before accepting output, use model-specific token counting and server truncation diagnostics where available to confirm the complete packet plus output fits. Returned usage alone cannot establish complete input retention. If retention cannot be established, use a file-capable agent that reads the sources in bounded sections. Keep the approved contract, negative controls, and raw evidence accessible across sessions.
+
+## Shared instructions
+
+1. Read the ticket's prerequisites. Each ticket owns only its listed outputs. Record design choices about semantics and trust in short architecture decision records (ADRs). Use the names `kai_verifier` for the Python package and `kai-verifier` for the service. Keep the service headless. Ollama can help build it. Only the declared verification engine and its checked evidence can decide an obligation.
+2. Keep the independent specification, submitted artifact, assumptions, and actual tool output identifiable by hash. Record who or what supplied the approved contract. Do not let an implementation agent weaken a contract, infer new required behavior from a test, replace the source with a hand model, or turn a stub into a verified dependency.
+3. For each obligation, define admissibility **A**, implementation or declared model semantics **T**, and property **P**. Check feasibility of A, feasibility and coverage of modeled executions, and reachability of the assertion or its guard. Then ask whether **A ∧ T ∧ ¬P** is satisfiable, or collect the native verifier's corresponding assertion result. Account for integer width, overflow, exceptional exits, side effects, and dependencies in scope. State termination or liveness separately when relevant. Record any unmodeled behavior that affects the claim.
+4. Run agent-generated code and untrusted artifact processing in an isolated worker, starting in M0. Preserve exact inputs and record actual commands and outputs. A tool's exit code, a plausible witness from an LLM, or a fixture's expected label alone cannot establish a result. Keep ordinary application tests outside the verification decision path.
+5. Return one handoff per ticket. Use `PROPOSED` for an unexecuted patch, `DONE` when the acceptance checks have evidence, and `BLOCKED` with the failed step and smallest action needed to resume. These labels describe engineering work. KAI's property verdicts are specified in M1-01.
+
+```text
+Ticket and state:
+Inputs and prerequisite handoff IDs:
+Changed files or proposed patch:
+Commands run, tool versions, working directory or image digest:
+Checks: case / expected / observed / evidence path (stdout, stderr, exit, hashes):
+Limitations, unresolved decisions or blocker:
+Next eligible ticket and what its owner needs:
+```
+
+## M0  Establish the toolchain
+
+### M0-01  Prepare the isolated environment and freeze the contract
+
+**Owner and inputs.** Toolchain owner. Use both project documents, especially brief §§8, 11–12. This is the only ticket ready at project start.
+
+**Work.** Inventory available Python, Z3, OpenJML, its compatible JDK and backend solver, and an isolation runtime. Prefer Linux or WSL2 for tooling. Separate dependency acquisition and image construction from offline verification runs. Pin working dependencies and the worker image by digest. Prepare a runner that receives immutable inputs without host mounts, starts a non-root process with read-only inputs and disposable scratch space, and enforces CPU, RAM, wall-time, process, and output limits. Disable worker networking and exclude host secrets. Clean up after success, timeout, and failure.
+
+Keep the API and trusted worker launcher outside each job's isolation boundary. Dispatch every solver and artifact parser, including Z3, SQL and OPA, into a bounded ephemeral worker. For the local MVP, the trusted launcher may run on the host and use the container runtime CLI. Transfer bounded input and output through streams, stage inputs read-only, drop capabilities and enable no-new-privileges. Keep runtime sockets inaccessible to the API container and all workers. Pin a base compatible with the selected OpenJML distribution and test native libraries with the chosen scratch mount restrictions. Record capability-specific image digests so later tool additions preserve earlier replay environments.
+
+Initialize Git if absent, add `.gitignore` and `.gitattributes` for LF text in project-owned source, and create the minimal Python project metadata and dependency lockfile for the experiments. Inventory host and worker tools separately and detect executable shims through actual version probes. Apply KAI branding and add the identity document's README introduction during setup.
+
+Define bundle hashing once in `docs/contracts/bundle-hashing.md` and reuse it in M1. Preserve submitted bytes exactly. A proposed format is SHA-256 over a version prefix, file count, and records sorted by UTF-8 path bytes, with each record containing a fixed-width path length, validated POSIX relative path, fixed-width content length and raw bytes. Specify byte order and reject duplicate paths, traversal and ambiguous aliases. Hash artifact and spec bundles separately. Record entrypoint and other semantic options in the request identity. CRLF and LF inputs have distinct hashes. Test hash agreement across host and worker, plus changed-line-ending, Unicode-path and reordered-file cases. Project checkout conventions must never rewrite submitted artifacts during verification.
+
+Copy the independently supplied §8 contract into a supported JML layout. Preserve the literal JML keywords `\result` and `\nothing`. Record the source, contract digest, entrypoint, and property ID. Prepare two versions of `Authorization.approve(int limit, int reserved, int amount)` that differ only in the return expression. The precondition is `0 <= reserved && reserved <= limit && 0 < amount`, the result must equal `amount <= limit - reserved`, and the method may modify nothing. Give the deliberately unsupported call and the contradictory precondition their own labeled fixtures and hashes.
+
+Add an unchecked-exception stub and record how the pinned tool treats the original lightweight contract. An `ensures` clause applies to normal returns. Define a separately versioned fixture contract with explicit exception behavior, such as a supported `normal_behavior` case or `signals_only \nothing`, when the intended claim requires normal completion. Record specification-owner approval of that stronger requirement, then use its identical hash across the correct, defective and throwing bodies. Until approved, the stronger fixture is an experiment. Check normal-return reachability and disclose Java Error and termination coverage. [OpenJML exception specifications](https://www.openjml.org/tutorial/SpecifyingExceptions)
+
+**Outputs and acceptance.** Own `worker/`, `fixtures/authorization/`, the initial semantics and isolation ADRs in `docs/adr/`, `docs/contracts/bundle-hashing.md`, the Git initialization and root project metadata, README introduction, branding edits, and the `evidence/m0/setup/` record. Demonstrate the effective isolation settings and resource limits, capture tool/version probes inside the worker, and publish a fixture manifest with hashes and expected results marked as expectations. Handoff supplies the runner invocation, image identity, fixture paths, and contract digest. Once the shared isolation and fixtures are ready, release each experiment as its engine becomes available. Record any missing tool, its failed probe, and resume instructions. M0 review requires both engines.
+
+### M0-02  Check the expression model with Z3
+
+**Owner and inputs.** Z3 agent, after the M0-01 Z3 setup is ready. Use the pinned worker, fixture manifest, and brief §8.
+
+**Work.** Implement the small expression experiment in `experiments/z3/`. Use the §8 mathematical-integer constraints, including Java `int` upper bounds. Explain why `limit - reserved` stays in range for this domain. Check that the domain is satisfiable. Ask for a mismatch with `amount <= limit`, then with `amount <= limit - reserved`. Add the contradictory precondition as a vacuity control.
+
+**Acceptance.** Under `evidence/m0/z3/<run-id>/`, save inputs, hashes, command, version, stdout, stderr and exit status. The expected outcomes are SAT with a model for the defective expression and UNSAT for the corrected expression. Evaluate the returned witness against both expressions. The inconsistent domain must produce a non-pass. Record actual outcomes, even on disagreement. Label every result as applying to the expression model.
+
+### M0-03  Check actual Java source with OpenJML
+
+**Owner and inputs.** Java agent, after the M0-01 OpenJML setup is ready. Use the same fixture manifest, runner and approved contract. Own `experiments/openjml/` and `evidence/m0/openjml/<run-id>/`.
+
+**Work.** Invoke the pinned OpenJML static checker in ESC mode on each actual Java body. Show how the pinned tool resolves the specification and links the requested obligation to a source assertion. Use the identical contract digest for the defective and corrected pair. Run the unsupported library call and the contradictory assumption as separate controls. Inspect proof messages and enabled checks, including the frame condition.
+
+Also run the throwing stub and a fixture with two mapped postconditions, one valid and one violated. Demonstrate what evidence supports each individual verdict even when another assertion fails. Lack of a diagnostic cannot establish proof. Record a stable mapping using spec hash, source span, clause kind and assertion identity without editing the submitted contract. Repeat with restrictive diagnostic limits and confirm omitted results remain inconclusive.
+
+Pin effective arithmetic modes, feasibility checks and diagnostic limits using the installed version's help and observed behavior. OpenJML documents safe arithmetic for code and bigint arithmetic for specifications as defaults. Explicitly select modes, test an overflow boundary, and capture which entry and assertion reachability checks actually ran. Establish the accepted spellings and values for arithmetic, feasibility and warning-limit options in M0. [OpenJML arithmetic modes](https://www.openjml.org/tutorial/ArithmeticModes)
+
+**Acceptance.** Save input hashes, exact argument list, tool/JDK/backend versions, elapsed time, raw stdout/stderr, exit status, assertion locations, warnings, and available counterexample trace. The corrected implementation must discharge the requested property in the feasible domain. The defective case must trigger the corresponding failure. Classify a feasible trace as a violation, an unvalidated abstract trace as potential, and a failed proof without a justified witness as inconclusive. A skipped assertion, unsupported call, or contradictory precondition must never produce a proof. Report discrepancies for M0-04.
+
+### M0-04  Review and replay M0
+
+**Owner and inputs.** Reviewer or integration owner. Requires both run directories, the pinned runner, the approved specification, and the fixture manifest from M0-01.
+
+**Work and acceptance.** Replay the correct and defective pairs. Verify hashes, assertion mappings, control outcomes, feasibility checks, and the scope of each tool's claim. Audit at least one witness against the recorded semantics. An OpenJML proof failure without a concrete witness is acceptable for the defective case when accurately classified. Both engines must have actually run. Publish `evidence/m0/review.md` with the case-by-case observations, replay commands, artifact references, limitations, and the gate decision. A missing tool, unexplained mismatch, or false proof keeps M0 open. A passing review releases M1-01.
+
+Review the exception, overflow and multiple-assertion experiments before releasing the schema ticket. Record any limitation on individual assertion results in the proposed Java capability.
+
+## M1  Deliver the headless API
+
+### M1-01  Review the API and capability contracts
+
+**Owner and inputs.** Interface owner and reviewer, after M0-04. Use the M0 evidence and brief §§3, 5–7. Own the interface proposal in `docs/contracts/` and record the review decision there before implementation.
+
+**Work.** Specify synchronous `POST /v1/verifications`, `GET /v1/capabilities`, and liveness at `GET /health`. Define a separate readiness check for available engines. Request fields cover immutable artifact and spec files, obligation IDs, entrypoint, assumptions, dependencies, engine, timeout and witness limit. Define a restricted typed expression format for Z3 and the tested JML layout for Java. Distinguish executable assumptions from descriptive text. Specify malformed-request HTTP responses separately from delivered reports, including delivered non-passes.
+
+Declare `math_int` separately from machine integers. Initially support only types demonstrated by the adapter. Adding `int32` or `int64` requires explicit signedness, casts, comparison, division and overflow semantics, using bitvectors or an adequate checked-arithmetic encoding with input and intermediate bounds. An unsupported numeric mode must be rejected. Define witness validation against the complete relation `A(w) AND T(w) AND NOT P(w)`, including pre-state and post-state. Use a separate evaluator for supported expression and SQL semantics to catch translation discrepancies.
+
+Adopt these proposed API choices in the M1 review. Reject empty or duplicate obligation IDs and an empty obligation list with HTTP 422. Return HTTP 413 for payload limits. For delivered nonempty reports, select the first present status in `VIOLATED > ERROR > POTENTIAL_VIOLATION > UNSUPPORTED > INCONCLUSIVE > CHECKED_INSTANCE > BOUNDED_VERIFIED > PROVEN`. This is a deterministic reporting priority. Every result and assurance label remains available for caller policy. A nominal proof with unmet evidence requirements becomes inconclusive before aggregation. Defensively reject an internally empty result set as an error with both proof flags false.
+
+Define maximum request bytes, expanded archive bytes, file count, individual file size, path depth and nesting depth. Choose initial limits in M0/M1 from measured memory and representative fixtures and publish exact values in service configuration. Bound active workers and waiting requests. Return HTTP 503 with `Retry-After` when admission capacity is exhausted, before starting an engine. Record queue wait separately from verification time. A started solver exceeding its deadline produces an inconclusive report with a timeout reason.
+
+| Per-obligation verdict | Evidence or condition |
+|---|---|
+| `PROVEN` | Universal property established within the declared semantics. The assertion was checked, its domain and guard are feasible, and the encoding and dependency coverage support the claim. |
+| `VIOLATED` | Confirmed feasible counterexample within the declared scope, with the property, input or pre-state, path, expected and actual behavior, and relevant source location. |
+| `POTENTIAL_VIOLATION` | The tool found an abstract witness whose feasibility still needs justification. |
+| `BOUNDED_VERIFIED` | No violation within the stated bound. Report the bound and execution model. |
+| `CHECKED_INSTANCE` | A concrete input, document, plan, or policy evaluation satisfies the instance check. |
+| `INCONCLUSIVE` | Unknown, timeout, insufficient contract, incomplete semantics, vacuity, or failed proof without a justified witness. Include a reason. |
+| `UNSUPPORTED` | Requested capability or construct is outside the fragment, or an obligation cannot be mapped to an assertion. |
+| `ERROR` | Invalid input, broken tool invocation, or adapter failure. Distinguish request validation from failures during verification. |
+
+**Release rules.** Return one result per requested ID and retain every status in the summary. A confirmed violation takes overall precedence. Engine warnings block proof claims from the affected run. Set `all_requested_properties_proven` only for a nonempty set with every obligation proven, admissibility and non-vacuity checked, and no relevant unverified dependency or unsupported scope. A mixed, partial, or empty report must never produce a universal pass. Set `all_supplied_test_obligations_proven` only for a complete, faithfully represented and proven test manifest. Use `null` for an absent manifest as a proposed convention. Set `ordinary_test_suite_executed` accurately. Bounded and instance outcomes can satisfy a caller's explicit policy while retaining their original labels.
+
+**Acceptance.** Review request and report examples for success, violation mixed with a timeout, a skipped assertion, zero obligations, an absent test manifest, and a missing engine. Agree on mixed-status aggregation, validation errors, timeout handling, warning diagnostics, and evidence fields before freezing the interface. Each capability declares engine/adapter versions, language and fragment, spec format, semantics, bounds and assurance class. Each report identifies the inputs/spec by hash, assumptions, entrypoint, bounds, dependencies, assertion locations, raw tool result and logs. Mark example data as illustrative.
+
+### M1-02  Implement the shared contract and worker boundary
+
+**Owner and inputs.** Core agent, after M1-01 review. Own shared modules under `src/kai_verifier/`, the worker interface, and core tests. Use the approved schemas and M0 runner.
+
+**Work and acceptance.** Implement request/response models, immutable bundle hashing, unique obligation IDs, capability dispatch, evidence capture and aggregation. Expose the six adapter operations `capabilities()`, `validate_request()`, `prepare()`, `verify()`, `normalize()`, and `collect_evidence()`. Treat concrete validators and proof adapters as different assurance classes. Test path and archive limits, duplicate or unsafe paths, safe scratch cleanup, redaction, timeout, missing tools, output limits, and failure to start a worker. Invoke pinned tools with argument arrays. Exclude arbitrary build plugins, scripts, credentials, and live external dependencies. A worker failure must survive normalization as a non-pass. Release the shared types and adapter conformance checks to both adapter owners.
+
+Reuse the M0 hashing specification and worker runner. Enforce byte limits while receiving and unpacking inputs. Use a bounded admission controller whose active count respects configured memory and CPU capacity. Test saturation, cancellation, killed workers, slot release after failure, and API responsiveness during solver work. Exercise every pair of statuses against the reviewed aggregation rule and verify that mixed assurance cannot satisfy a universal gate.
+
+### M1-03  Implement the Z3 constraint adapter
+
+**Owner and inputs.** Z3 agent after M1-02. Own `src/kai_verifier/adapters/z3_constraints/` and matching tests. Use the reviewed typed grammar and M0-02 evidence.
+
+**Work and acceptance.** Validate types and the allowed operators before constructing solver expressions. Check assumptions, execution feasibility, and per-property reachability. Map each ID to its named assertion. Run each M0 model through the adapter, including the contradictory domain. Test an unsupported expression and a controlled unknown or timeout. Preserve solver results, witness values, and the modeled numeric domain. Capability and report must name the expression model as the verified artifact.
+
+Run Z3 inside the isolated worker. Test each supported numeric type at its boundaries, including intermediate overflow for machine arithmetic. Independently evaluate every proposed witness against the original typed expressions for A, T and the negated property. A translation or evaluator disagreement is an adapter error and blocks a violation claim. An abstraction witness with unresolved feasibility remains potential. Attach the validation result to the evidence.
+
+### M1-04  Implement the OpenJML Java adapter
+
+**Owner and inputs.** Java agent after M1-02. Own `src/kai_verifier/adapters/openjml/` and matching tests. Use M0-03 to identify the supported source, spec layout, assertion mapping, and pinned tool diagnostics.
+
+**Work and acceptance.** Stage the exact submitted Java and JML inputs and run ESC in the isolated worker. Map the evidence back to the requested assertion and original source. Run the correct/defective pair, unsupported call, contradictory domain, throwing stub, overflow boundary and multiple-assertion fixtures through the adapter. Add missing contract, unmapped ID, nominally successful tool exit with a skipped assertion or warning, and failed proof without a feasible witness. Assert that a warning blocks proof even on exit code zero. Preserve pinned arithmetic, feasibility and diagnostic settings in evidence. Return representative counterexamples when available and disclose witness coverage and unverified dependencies.
+
+### M1-05  Integrate the endpoint and exercise release decisions
+
+**Owner and inputs.** Integration owner after M1-03 and M1-04. Own the FastAPI routes, capability registry, integration tests, README, and release evidence. Use the reviewed M1-01 contract.
+
+**Work and acceptance.** Send actual requests through the synchronous endpoint to both real workers. From the HTTP reports, reproduce the M0 results and trace them to the original artifacts and logs. Exercise health/readiness, timeouts, malformed inputs, zero and duplicate IDs, vacuity, unsupported scope, partial coverage, bounded/instance aggregation fixtures, and a confirmed violation alongside an incomplete obligation. Assert both manifest flags and each status count. Distinguish injected failure tests from live verifier runs in the evidence. A service test suite may validate KAI itself. Authenticate any deployment exposed beyond localhost.
+
+Extend the M0 README with a one-command local service start, a request example, and the supported boundaries. Test payload rejection, admission saturation and recovery through HTTP alongside the verification cases. Publish the M1 replay commands and gate result. The first usable engine is complete when a caller can submit either supported artifact and independently inspect the resulting evidence.
+
+## M2  Extend one verified fragment at a time
+
+Every M2 owner uses the M1 adapter interface, isolated worker, report semantics and conformance checks. Each owns the named adapter directory under `src/kai_verifier/adapters/`, matching fixtures/tests, and its evidence. The integration owner publishes each capability after its checks pass. The following tickets implement brief §§4 and 9.
+
+Each capability records its parser, engine and worker image digest. Coordinate image recipe changes through the integration owner. Retain the earlier images needed to replay M0/M1 reports when adding OPA or other tools.
+
+### M2-01  Verify a restricted SQL predicate
+
+After M1-05, implement `sql/` for a declared SQL dialect and a single-table selection with non-null tenant IDs. Translate the submitted query's supported predicate syntax into a row-selection model. For a selected row, prove its tenant equals the caller's bound tenant, then return a violating row and binding for the missing filter. Test an unsupported operator and reject or explicitly model NULL, joins, duplicates and other dialect features before widening scope. Record assumptions and any row bound.
+
+Use a pinned dialect-aware AST parser and an explicit supported-node whitelist. Test precedence and the tenant bypass `WHERE tenant_id = :t OR is_public = true`, with a public row belonging to another tenant. Validate every witness against the supported query's row-selection semantics, bindings and isolation property, recording discrepancies as adapter errors.
+
+### M2-02  Validate concrete JSON and YAML
+
+After M1-05, implement `configuration/` for strict parsing, schema and declared cross-field rules. Test a valid instance, a concrete field violation, duplicate keys, ambiguous YAML, missing fields, and unknown values. Report `CHECKED_INSTANCE` for instance success, with the offending field and rule for a failure. Any future claim over all valid instances needs a distinct formal encoding.
+
+Declare the YAML version and scalar-resolution rules. Configure the loader to reject duplicate keys and unsupported aliases, merge keys and custom tags. Test `NO`, `on` and `off` against the declared rules, plus nested duplicates and excessive nesting. Apply duplicate-key rejection to JSON as well. Record the parser version and configuration in capability evidence.
+
+### M2-03  Evaluate a Terraform plan
+
+After M1-05, implement `terraform/` for resolved plan JSON and an approved rule on public database ingress. Treat accompanying HCL as source context and state which input the decision uses. Test a compliant plan, public ingress, and an unknown or computed value that controls the decision. Identify the resource address and field, report `CHECKED_INSTANCE` for a concrete pass, and preserve uncertainty for unresolved data. Scope the evidence to the submitted plan. Use no cloud credentials or Terraform apply.
+
+### M2-04  Evaluate a concrete Rego decision
+
+After M1-05, implement `rego/` with pinned OPA check/eval. Record policy, data, input, built-ins and the decision path. Compare an approved decision with the candidate on explicit role/action/tenant input. Cover matching and differing decisions, a missing tenant predicate and an undefined decision. Retain the concrete assurance label. An undefined decision requires an explicit modeled interpretation or a non-pass.
+
+### M2-05  Accept an ORM query capture
+
+After M2-01, add `orm_capture/` for actual emitted SQL, bound parameters, binding contract, and caller-supplied identity provenance. Reuse the SQL adapter. Check correct binding, another tenant's binding, and missing provenance. The report identifies the particular captured path and any assumptions linking it to the caller. End-to-end repository behavior requires a separately verified mapping.
+
+### M2-06  Investigate procedure and symbolic policy adapters
+
+After the relevant M2 adapter works, assign one research spike at a time. For PL/SQL or PL/pgSQL, select one dialect and translate actual supported balance-update syntax into state transitions. Check nonnegative balance and conservation. Bound or reject transactions, exceptions, triggers, dynamic SQL, and external calls. For Rego, define a finite input universe and compare complete enumeration with a sound translation before claiming symbolic coverage. Include undefined, negation and built-in semantics. Record where the approaches disagree. Publish a new capability only after evidence supports the translation and exact scope. Hand models and OPA partial evaluation alone remain experiments. Defer cross-artifact composition, bounded Java bytecode and further languages until each has its own semantics and review.
+
+## M3  Evaluate the research hypotheses
+
+### M3-01  Freeze and evaluate the corpus
+
+**Owner and inputs.** Evaluation owner. Maintain development regression fixtures from M0 onward and an independently authored held-out evaluation set derived from capability specifications. Proposed allocation is at least 30 held-out cases within a corpus of at least 40, spanning correct, defective, unsupported and intentionally inconsistent inputs. Keep held-out inputs and labels unavailable to implementation agents until the release candidate is frozen. Before the evaluation, freeze artifact/spec hashes, expected labels, adjudication rules, and engine versions. Own `evaluation/` and the corresponding evidence.
+
+Specify a baseline with boundary-focused unit tests and property-based tests, including equal per-case time/resource budgets, seeds and the property translation process. Report development and held-out results separately, with denominators by capability and class. Document any case used to repair an adapter after evaluation. Subsequent independent measurements require fresh held-out cases, while repaired cases remain regression controls.
+
+**Acceptance.** Publish the case manifest, replay command, pinned environment, per-case results and denominators. Report violation detection on labeled defects, proven coverage, false verification claims, unknown rate, witness validity, p50/p95 latency and resource use. Count setup failures and timeouts separately. Compare against conventional unit/property tests on the same cases as a research baseline. Use H1/H3 for source-level contract and missed-defect experiments, H2/H4 for assurance labels and gate behavior, and H5 for measured adapter coverage and remaining gaps. A false proof claim misses the target of zero and requires diagnosis and reevaluation before release. Publish measured outcomes even when a hypothesis fails.
+
+## M4  Integrate with callers
+
+### M4-01  Version the contract and add a CI gate
+
+**Owner and inputs.** Integration owner after M3-01. Use the reviewed capabilities, evidence and evaluation findings. Own CI integration, contract versioning, provenance, and cache tests.
+
+**Acceptance.** Ship a CI example that consumes the API and gates on the caller's explicit assurance policy. Test universal success, confirmed violation, partial report, transport error and timeout. Tie cached results to artifact and specification hashes, obligations, formal assumptions, dependency identities, model semantics, bounds, effective options and tool/adapter versions. Test invalidation on changed input, contract, assumption, bound and engine version. Add persistent jobs, `202` and `GET /v1/verifications/{id}` only when long-running work requires them. Keep end-to-end replay available for the release a caller is gating on.

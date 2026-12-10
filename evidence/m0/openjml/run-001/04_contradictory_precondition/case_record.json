@@ -1,0 +1,71 @@
+{
+  "case_name": "04_contradictory_precondition",
+  "contract_id": "auth_v1_contradictory",
+  "contract_hash": "sha256:b872498cc4682a0f977ae4d872a76a6ea4a245a1bd0fba7a2c033dbf306cdee9",
+  "source_id": "defective",
+  "source_hash": "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+  "input_bundle_hash": "sha256:9f5faa6c410a51f769ec879dbffbdca629cd2afb9bfa77df2ec290cd101d5fa7",
+  "argv": [
+    "/opt/openjml/openjml",
+    "--esc",
+    "--code-math=safe",
+    "--spec-math=bigint",
+    "--check-feasibility=all",
+    "--esc-max-warnings=100",
+    "--counterexample",
+    "--subexpressions",
+    "--progress",
+    "--show-skipped",
+    "--show-summary",
+    "--specs-path",
+    "/work/in/specs",
+    "/work/in/src/Authorization.java"
+  ],
+  "exit_code": 6,
+  "timed_out": false,
+  "elapsed_ms": 2750,
+  "parsed_diagnostics": {
+    "provers": [
+      {
+        "method": "Authorization.Authorization()",
+        "prover": "z3-5.1.0"
+      },
+      {
+        "method": "Authorization.approve(int,int,int)",
+        "prover": "z3-5.1.0"
+      }
+    ],
+    "summary": {
+      "valid": 1,
+      "invalid": 0,
+      "infeasible": 1,
+      "timeout": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "feasibility_checks_count": 19,
+    "precondition_feasible_ok": true,
+    "normal_return_feasible_ok": false,
+    "infeasible_flagged": true,
+    "warning_limit_saturated": false,
+    "esc_max_warnings": 100,
+    "has_engine_warning_or_skip": false,
+    "target_method_validated": true,
+    "counterexample_inputs": null
+  },
+  "obligation_verdicts": {
+    "AUTH-001": {
+      "status": "INCONCLUSIVE",
+      "reason": "Precondition or execution path infeasible (vacuity/infeasibility guard)",
+      "mapping": {
+        "obligation_id": "AUTH-001",
+        "spec_file": "/work/in/specs/Authorization.jml",
+        "spec_line": 3,
+        "source_span": "lines 2-4",
+        "clause_kind": "ensures",
+        "assertion_text": "ensures \\result == (amount <= limit - reserved);"
+      }
+    }
+  }
+}

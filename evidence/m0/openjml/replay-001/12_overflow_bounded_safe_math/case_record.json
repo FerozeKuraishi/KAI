@@ -1,0 +1,83 @@
+{
+  "case_name": "12_overflow_bounded_safe_math",
+  "contract_id": "overflow_v1_bounded",
+  "contract_hash": "sha256:007a357cd9cd2d5ec6dc07c90fb688ec09deb80684b3b1d720160fab963b917a",
+  "source_id": "overflow_unchecked",
+  "source_hash": "sha256:f915c95b1cf75dec169b4ed9d9b2532211d958adf8c97d1d9af86b80e7f927fb",
+  "input_bundle_hash": "sha256:888b19d99b373a8380ac4f6274b9c8ba196087f4388ddbebb700349a7b329bf8",
+  "argv": [
+    "/opt/openjml/openjml",
+    "--esc",
+    "--code-math=safe",
+    "--spec-math=bigint",
+    "--check-feasibility=all",
+    "--esc-max-warnings=100",
+    "--counterexample",
+    "--subexpressions",
+    "--progress",
+    "--show-skipped",
+    "--show-summary",
+    "--specs-path",
+    "/work/in/specs",
+    "/work/in/src/OverflowProbe.java"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_ms": 2797,
+  "parsed_diagnostics": {
+    "provers": [
+      {
+        "method": "OverflowProbe.OverflowProbe()",
+        "prover": "z3-5.1.0"
+      },
+      {
+        "method": "OverflowProbe.addNonNegative(int,int)",
+        "prover": "z3-5.1.0"
+      }
+    ],
+    "summary": {
+      "valid": 2,
+      "invalid": 0,
+      "infeasible": 0,
+      "timeout": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "failures": [],
+    "feasibility_checks_count": 20,
+    "precondition_feasible_ok": true,
+    "normal_return_feasible_ok": true,
+    "infeasible_flagged": false,
+    "warning_limit_saturated": false,
+    "esc_max_warnings": 100,
+    "has_engine_warning_or_skip": false,
+    "target_method_validated": true,
+    "counterexample_inputs": null
+  },
+  "obligation_verdicts": {
+    "OVF-001": {
+      "status": "PROVEN",
+      "reason": "Discharged by OpenJML ESC with explicit method validation, feasible precondition, and reachable normal return",
+      "mapping": {
+        "obligation_id": "OVF-001",
+        "spec_file": "/work/in/specs/OverflowProbe.jml",
+        "spec_line": 3,
+        "source_span": "line 3",
+        "clause_kind": "ensures",
+        "assertion_text": "ensures \\result == a + b;"
+      }
+    },
+    "OVF-002": {
+      "status": "PROVEN",
+      "reason": "Discharged by OpenJML ESC with explicit method validation, feasible precondition, and reachable normal return",
+      "mapping": {
+        "obligation_id": "OVF-002",
+        "spec_file": "/work/in/specs/OverflowProbe.jml",
+        "spec_line": 4,
+        "source_span": "line 4",
+        "clause_kind": "ensures",
+        "assertion_text": "ensures \\result >= a;"
+      }
+    }
+  }
+}
