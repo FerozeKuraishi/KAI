@@ -266,7 +266,13 @@ def run_in_worker(
     tar_bytes, bundle_hash = build_input_tar_bytes(files_map, effective_limits)
     lock = load_image_lock()
     image_id = image_id_override or lock["image_id"]
-    rootfs_digest = lock["rootfs_digest"] if image_id == lock["image_id"] else f"override:{image_id}"
+    cap_imgs = lock.get("capability_images") or {}
+    if image_id == lock["image_id"]:
+        rootfs_digest = lock["rootfs_digest"]
+    elif image_id in cap_imgs:
+        rootfs_digest = cap_imgs[image_id]["rootfs_digest"]
+    else:
+        rootfs_digest = f"override:{image_id}"
 
     cmd = _build_launcher_command(
         argv=list(argv),

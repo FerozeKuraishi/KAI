@@ -146,7 +146,7 @@ def test_http_health_readiness_capabilities_and_m0_reproduction():
     r_caps = client.get("/v1/capabilities")
     assert r_caps.status_code == 200
     cap_ids = {c["capability_id"] for c in r_caps.json()["capabilities"]}
-    assert cap_ids == {"z3_constraints", "openjml"}
+    assert {"z3_constraints", "openjml"}.issubset(cap_ids)
 
     # Reproduce M0 OpenJML corrected & defective over HTTP and trace hashes back to M0 manifest!
     r_oj_ok = client.post("/v1/verifications", json=_java_payload("auth_v1_lightweight", "corrected"))

@@ -18,5 +18,22 @@
       "artifact": "uv-x86_64-unknown-linux-gnu.tar.gz",
       "sha256": "sha256:22034760075b92487b326da5aa1a2a3e1917e2e766c12c0fd466fccda77013c7"
     }
+  },
+  "capability_images": {
+    "rootfs-m0-v1": {
+      "rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+      "retained_for": ["M0", "M1", "z3_constraints", "openjml", "sql", "configuration", "terraform", "orm_capture"]
+    },
+    "rootfs-m2-v1": {
+      "rootfs_digest": "sha256:fbea381f9c3c1f97f23dfcac27dad8a171f6f06635ebdc7886e0ec3d03e85e1d",
+      "added_tools": {
+        "opa": {
+          "version": "1.0.0",
+          "binary": "/opt/opa/opa",
+          "artifact": "opa_linux_amd64_static"
+        }
+      },
+      "retained_for": ["M2-04", "rego"]
+    }
   }
 }

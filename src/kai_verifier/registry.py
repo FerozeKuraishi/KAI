@@ -2,7 +2,12 @@
 from __future__ import annotations
 
 from kai_verifier.adapters.base import VerifierAdapter
+from kai_verifier.adapters.configuration import ConfigurationAdapter
 from kai_verifier.adapters.openjml import OpenJMLAdapter
+from kai_verifier.adapters.orm_capture import ORMCaptureAdapter
+from kai_verifier.adapters.rego import RegoAdapter
+from kai_verifier.adapters.sql import SQLAdapter
+from kai_verifier.adapters.terraform import TerraformAdapter
 from kai_verifier.adapters.z3_constraints import Z3ConstraintAdapter
 from kai_verifier.models import CapabilityDeclaration
 
@@ -51,4 +56,9 @@ def build_default_registry() -> AdapterRegistry:
     reg = AdapterRegistry()
     reg.register(Z3ConstraintAdapter())
     reg.register(OpenJMLAdapter())
+    reg.register(SQLAdapter())
+    reg.register(ConfigurationAdapter())
+    reg.register(TerraformAdapter())
+    reg.register(RegoAdapter())
+    reg.register(ORMCaptureAdapter())
     return reg
