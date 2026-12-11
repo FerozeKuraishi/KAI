@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "service.json",
+    "files": [
+      {
+        "content": "{\"env\": \"prod\", \"tls_enabled\": true, \"min_nodes\": 3, \"max_nodes\": 6, \"region_code\": \"US\"}",
+        "path": "service.json"
+      }
+    ],
+    "kind": "configuration"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out compliant JSON configuration",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "configuration",
+    "timeout_ms": 10000
+  },
+  "scope": {
+    "entrypoint": "service.json"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"max_nesting_depth\": 8, \"schema\": {\"type\": \"object\", \"required\": [\"env\", \"tls_enabled\", \"min_nodes\", \"max_nodes\", \"region_code\"], \"properties\": {\"env\": {\"type\": \"string\"}, \"tls_enabled\": {\"type\": \"boolean\"}, \"min_nodes\": {\"type\": \"integer\", \"minimum\": 1}, \"max_nodes\": {\"type\": \"integer\", \"minimum\": 1}, \"region_code\": {\"type\": \"string\"}}}, \"cross_field_rules\": [{\"id\": \"NODES-LTE\", \"op\": \"lte\", \"left_path\": \"min_nodes\", \"right_path\": \"max_nodes\"}, {\"id\": \"PROD-TLS\", \"op\": \"implies_eq\", \"if_path\": \"env\", \"if_equals\": \"prod\", \"then_path\": \"tls_enabled\", \"then_equals\": true}]}",
+        "path": "rules.json"
+      }
+    ],
+    "format": "config_rules_v1",
+    "id": "SPEC-ho_cfg_01_json_compliant",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

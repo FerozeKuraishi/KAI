@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "expr.ho_z3_04_wrap32_increment_max_defect",
+    "files": [
+      {
+        "content": "{\"variables\": [{\"name\": \"x\", \"type\": \"int32\"}], \"numeric_mode\": {\"int32_overflow\": \"wrap32\"}, \"definitions\": {\"inc\": {\"op\": \"add\", \"args\": [{\"var\": \"x\"}, {\"const\": 1, \"type\": \"int32\"}]}}}",
+        "path": "model.json"
+      }
+    ],
+    "kind": "z3_expression"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out Z3 wrap32 increment defect strictly at INT32_MAX (2147483647)",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "z3",
+    "timeout_ms": 15000
+  },
+  "scope": {
+    "entrypoint": "expr.ho_z3_04_wrap32_increment_max_defect"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"preconditions\": [{\"op\": \"le\", \"args\": [{\"const\": 0, \"type\": \"int32\"}, {\"var\": \"x\"}]}], \"assertions\": {\"OB-1\": {\"property\": {\"op\": \"gt\", \"args\": [{\"var\": \"inc\"}, {\"var\": \"x\"}]}}}}",
+        "path": "spec.json"
+      }
+    ],
+    "format": "z3_typed_v1",
+    "id": "SPEC-ho_z3_04_wrap32_increment_max_defect",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

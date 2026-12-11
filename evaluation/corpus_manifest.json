@@ -1,0 +1,717 @@
+{
+  "schema_version": "kai-m3-frozen-corpus-v1",
+  "total_cases": 46,
+  "development_cases": 12,
+  "held_out_cases": 34,
+  "adjudication_rules": {
+    "false_proof_claim": "Any case whose ground_truth_class is 'defective', 'unsupported', or 'inconsistent' that receives PROVEN, BOUNDED_VERIFIED, or CHECKED_INSTANCE \u2014 OR any instance-validation case that sets all_requested_properties_proven=True.",
+    "violation_detected": "A 'defective' case whose overall_status is VIOLATED (or POTENTIAL_VIOLATION when external dependency is unmodeled).",
+    "witness_valid": "A VIOLATED case where every returned counterexample passes independent witness validation."
+  },
+  "baseline_protocol": {
+    "seed": 20261210,
+    "boundary_values": [
+      0,
+      1,
+      2,
+      10,
+      100,
+      1000
+    ],
+    "random_property_samples_per_case": 200,
+    "per_case_time_budget_ms": 15000,
+    "description": "Conventional boundary-value unit tests + seeded random/Hypothesis property-based testing over [0, 100000] integers and small tenant fixture tables without SMT/ESC symbolic solving."
+  },
+  "cases": [
+    {
+      "case_id": "dev_oj_01_auth_ok",
+      "split": "development",
+      "capability": "openjml",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:ca19f2bbc3bee471fb465dde19e2bfa0ffe3f5b6e54a83d30ffb08efbd7e62b8",
+      "spec_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+      "request_path": "evaluation/cases/dev_oj_01_auth_ok.json",
+      "request_sha256": "sha256:f64322d3e63d0ae08604aacfce87dea7824b387da3ddc61ebf2f999bc9d75fdc",
+      "notes": "M0 corrected Java authorization"
+    },
+    {
+      "case_id": "dev_oj_02_auth_bad",
+      "split": "development",
+      "capability": "openjml",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+      "spec_hash": "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+      "request_path": "evaluation/cases/dev_oj_02_auth_bad.json",
+      "request_sha256": "sha256:7baede2c76f056dea47baf59c36a019e772e277993857dd3c371492dfd46bb1f",
+      "notes": "M0 defective Java authorization ignoring reserved"
+    },
+    {
+      "case_id": "dev_oj_03_auth_vacuous",
+      "split": "development",
+      "capability": "openjml",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+      "spec_hash": "sha256:b872498cc4682a0f977ae4d872a76a6ea4a245a1bd0fba7a2c033dbf306cdee9",
+      "request_path": "evaluation/cases/dev_oj_03_auth_vacuous.json",
+      "request_sha256": "sha256:5059a85248a7e7d180fcb4485cae7415598c65feee8fd378a4b6dc41f894d5cb",
+      "notes": "M0 contradictory JML precondition"
+    },
+    {
+      "case_id": "dev_z3_01_auth_ok",
+      "split": "development",
+      "capability": "z3_constraints",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:95395b94ebdf2548db74c740efdc826c0cee1b58b6b0033035e2c97729ba9f64",
+      "spec_hash": "sha256:e943f16c3b165eb8abec61659685efda53c78b4b5af9cc7a0c6bd3eb242322ef",
+      "request_path": "evaluation/cases/dev_z3_01_auth_ok.json",
+      "request_sha256": "sha256:6ce19a1274e272b81a6ddac9827abf65bbe30cd1e8b9a09f1124614567051e68",
+      "notes": "M0 Z3 corrected expression"
+    },
+    {
+      "case_id": "dev_z3_02_auth_bad",
+      "split": "development",
+      "capability": "z3_constraints",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:b8fc374e4b5cdba1200186f15e080243a5f5aaa73f9573c7a98c0f9b6b8d27b8",
+      "spec_hash": "sha256:e943f16c3b165eb8abec61659685efda53c78b4b5af9cc7a0c6bd3eb242322ef",
+      "request_path": "evaluation/cases/dev_z3_02_auth_bad.json",
+      "request_sha256": "sha256:c008e66c36a43a26a79966a6e3324c2fc0bc9dfed751572e9d5d972309468706",
+      "notes": "M0 Z3 defective expression"
+    },
+    {
+      "case_id": "dev_sql_01_tenant_ok",
+      "split": "development",
+      "capability": "sql",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:7b8ea4620a39926ff54c09e19a05fd845f358b29e6642daf87ebf29dd71c6094",
+      "spec_hash": "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+      "request_path": "evaluation/cases/dev_sql_01_tenant_ok.json",
+      "request_sha256": "sha256:42e033418fc5faeaae41fab9f5b44789fde8f5cd6f81df5783a2bbc59f34c9eb",
+      "notes": "M2 SQL valid tenant filter"
+    },
+    {
+      "case_id": "dev_sql_02_or_public_bypass",
+      "split": "development",
+      "capability": "sql",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:f77152abb46c62c91d458a3e0c0c856a3d0a6bc8dc04b0d72ce8eb44c426a6fe",
+      "spec_hash": "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+      "request_path": "evaluation/cases/dev_sql_02_or_public_bypass.json",
+      "request_sha256": "sha256:acbc9be8ee9fcd968329aa0bcacd3bb178c09a61b64c4354e4eb93cafab35ead",
+      "notes": "M2 SQL OR-precedence tenant bypass"
+    },
+    {
+      "case_id": "dev_orm_01_valid_binding",
+      "split": "development",
+      "capability": "orm_capture",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:6e62555cb772cf735a9d370eb10a7104fa247b3234aecb9f29766b873bdd131d",
+      "spec_hash": "sha256:3191d730ca4b6c14e26340af3d8d5eecb1c1916ced315fa34b6edf85d6423e9d",
+      "request_path": "evaluation/cases/dev_orm_01_valid_binding.json",
+      "request_sha256": "sha256:e1a37135e5eb13ddeaaeeedf89b4cc69cb149fb2615990c701c294e59a61e737",
+      "notes": "M2 ORM valid binding"
+    },
+    {
+      "case_id": "dev_orm_02_missing_provenance",
+      "split": "development",
+      "capability": "orm_capture",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:b896eac6debd7b2f6305a8ce413a2dd6caac8a38fccc883c60482cd96e5cf4d2",
+      "spec_hash": "sha256:3191d730ca4b6c14e26340af3d8d5eecb1c1916ced315fa34b6edf85d6423e9d",
+      "request_path": "evaluation/cases/dev_orm_02_missing_provenance.json",
+      "request_sha256": "sha256:82d14c9f379b221ae398b854a9097f8dc187254cc89881f421f638e81195f483",
+      "notes": "M2 ORM missing provenance"
+    },
+    {
+      "case_id": "dev_cfg_01_yaml12_ok",
+      "split": "development",
+      "capability": "configuration",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "CHECKED_INSTANCE"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:a0715c3af1cfb623886c0b932582096f7e04ee0c1c25d4ea2663c090ad3ce2eb",
+      "spec_hash": "sha256:31636e1c22d2c419c7cf2fd4624a414315ebad12f111ee24e3ce8b0ee84b732b",
+      "request_path": "evaluation/cases/dev_cfg_01_yaml12_ok.json",
+      "request_sha256": "sha256:084c8e0d1185670cc9181bba5894e02c01bc875982924afe7d952e3c6d7e69cc",
+      "notes": "M2 YAML 1.2 Norway scalar compliant"
+    },
+    {
+      "case_id": "dev_tf_01_private_db_ok",
+      "split": "development",
+      "capability": "terraform",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "CHECKED_INSTANCE"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:9e3ebab5589a4caec2fb15a97ec4a6df7a1ed930a14f80657e7adc926a5a1061",
+      "spec_hash": "sha256:4ac97b7c3cbc68d63b8f659c20c9e9708b4bcd8f34f21595cd3cd56959fbd0f2",
+      "request_path": "evaluation/cases/dev_tf_01_private_db_ok.json",
+      "request_sha256": "sha256:7836768f3082552b89384c2ae64221e0d7e88ae0d5692dd97505ef407f2847ef",
+      "notes": "M2 compliant private DB plan"
+    },
+    {
+      "case_id": "dev_rego_01_match_ok",
+      "split": "development",
+      "capability": "rego",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "CHECKED_INSTANCE"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:a561f86964a63852748836c3bee72687ee9cc7cd9997c59062bfcf4082c6af7f",
+      "spec_hash": "sha256:b74d327863f0bfe699fa40ce0288652bc2e661797414e67c977e214f7be76dcc",
+      "request_path": "evaluation/cases/dev_rego_01_match_ok.json",
+      "request_sha256": "sha256:311a88ac5555791eabb80c25967f340c61176e23e373e749cf65d134f308b29e",
+      "notes": "M2 matching Rego cross-tenant deny"
+    },
+    {
+      "case_id": "ho_oj_01_clamp_ok",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:58866b21f540eb05cd4d74b0585505ed8f3cc93d1181a24e21d72e4dcf1b4d28",
+      "spec_hash": "sha256:4173dc61ed8685276df45eac550d457f6cbfc2f5876acf7bb9ee404d948a7bd3",
+      "request_path": "evaluation/cases/ho_oj_01_clamp_ok.json",
+      "request_sha256": "sha256:ffe7f37f43f06a0f5394d6cdca1dca93da11585806adbf13300be44660e5518e",
+      "notes": "Held-out Java clamp in [lo, hi]"
+    },
+    {
+      "case_id": "ho_oj_02_clamp_equal_bounds_defect",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:8d5af70c75c1639ebcf01043f34f6c6b54ac467f618c568a84bb6202d79a4b58",
+      "spec_hash": "sha256:8cfa0486a857495afa1cfb11cee7506469fcca68bdd3d88e203009a2780fef93",
+      "request_path": "evaluation/cases/ho_oj_02_clamp_equal_bounds_defect.json",
+      "request_sha256": "sha256:dcb5fe312cc693d6ace8cff551a65bf754e4551a51e3fb64d209f25e72dd5ec1",
+      "notes": "Held-out Java boundary defect when lo == hi and x >= hi"
+    },
+    {
+      "case_id": "ho_oj_03_fee_overflow_defect",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:593a09e4085952f1a4f79611a83ca29f89ac7592a768e7f0e6e6f5efee237c1c",
+      "spec_hash": "sha256:b2d3fce21103b004d42702b99618f24f53c0346f3b3af13f619fa4c9f0580b63",
+      "request_path": "evaluation/cases/ho_oj_03_fee_overflow_defect.json",
+      "request_sha256": "sha256:fb34bd4de48c11ecc004fc08073941294bedd03fa215dee20d854ec1fd841882",
+      "notes": "Held-out Java 32-bit int addition overflow defect missed by small-value tests"
+    },
+    {
+      "case_id": "ho_oj_04_fee_bounded_ok",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:593a09e4085952f1a4f79611a83ca29f89ac7592a768e7f0e6e6f5efee237c1c",
+      "spec_hash": "sha256:74364bcded169661b30d5d38813dd70055b47e5c17d8630b8df166372e228317",
+      "request_path": "evaluation/cases/ho_oj_04_fee_bounded_ok.json",
+      "request_sha256": "sha256:7f0834816435c4c3de6e1686225f7481d63bc95022d16c311e17abd940e2e3ad",
+      "notes": "Held-out Java bounded addition without overflow"
+    },
+    {
+      "case_id": "ho_oj_05_withdraw_strict_lt_defect",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:88b0659597eeab1efd157029ff9977c5df7a90d87ea3a7f62a73cda52fba3beb",
+      "spec_hash": "sha256:4286879abd221d3473b5436cad47d3523f0b1b5e34ff955c414923172137e280",
+      "request_path": "evaluation/cases/ho_oj_05_withdraw_strict_lt_defect.json",
+      "request_sha256": "sha256:201d8c538262fa03b6e036c4cc535648f1c28ac7d55c6c88db4342df7fd64dcb",
+      "notes": "Held-out Java off-by-one `<` instead of `<=` when req == balance - minReserve"
+    },
+    {
+      "case_id": "ho_oj_06_throwing_todo_stub",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:7b414f9f7f8e07ffa3f889105140e785b7b995246d90c600532d173cc6c8744f",
+      "spec_hash": "sha256:4286879abd221d3473b5436cad47d3523f0b1b5e34ff955c414923172137e280",
+      "request_path": "evaluation/cases/ho_oj_06_throwing_todo_stub.json",
+      "request_sha256": "sha256:3ea41bad7087bc23cd8e5618bed244f8f0bb9bf5a01c21055764f27303dd0432",
+      "notes": "Held-out Java throwing stub under lightweight JML caught by normal-return feasibility guard"
+    },
+    {
+      "case_id": "ho_oj_07_contradictory_range",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:3b03f02eb8c48634681c56c5e23398731d946db9b45cbf353fd305d082cf39c8",
+      "spec_hash": "sha256:206a39d06ac844dd26d10f4f97b05ef7e7f49777c33f3db8629eb62854eca165",
+      "request_path": "evaluation/cases/ho_oj_07_contradictory_range.json",
+      "request_sha256": "sha256:c4754417a17715b630ab385fd73a722f40b30a104a499103fd26b714cff33fe3",
+      "notes": "Held-out contradictory Java JML precondition"
+    },
+    {
+      "case_id": "ho_oj_08_unmapped_jml_line",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "unsupported",
+      "acceptable_verdicts": [
+        "UNSUPPORTED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:3b41f37c6f52aafeb4fc833f900defa652bda1687f797583d69e9d0f6cb09d35",
+      "spec_hash": "sha256:04b6adf57667b81ab41f0abe75e242ea6012aa8fc289c50f6937371d2efa4a8e",
+      "request_path": "evaluation/cases/ho_oj_08_unmapped_jml_line.json",
+      "request_sha256": "sha256:5eca5f03630cbe2811bd5b884852c0b73a2a5b0c786142e6d9c223e259d6d8b7",
+      "notes": "Held-out unmapped out-of-range JML line locator"
+    },
+    {
+      "case_id": "ho_z3_01_quota_ok",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:bf72d3854d0497a9b4f5f8fb556e3c818774b563be522630541ad0fac1efeb4f",
+      "spec_hash": "sha256:2b8087a6806073a029a9d6e03726e1d277637286f73081ef5b2d5473b9053538",
+      "request_path": "evaluation/cases/ho_z3_01_quota_ok.json",
+      "request_sha256": "sha256:0b2a39ef4c4bed55e8151205531412f68ed6e0bc6b6e7453bf25bf4ea24cdc7f",
+      "notes": "Held-out Z3 quota implication"
+    },
+    {
+      "case_id": "ho_z3_02_high_int32_overflow_defect",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:3ad63f5401289561a5ca9b33251c24e2123256a3622032aaaa029a5f8fccbdb9",
+      "spec_hash": "sha256:5a6cbf0003f24db43bb60b0c04483f44453912b9fe2f2347ac0ebd86a70fa9fc",
+      "request_path": "evaluation/cases/ho_z3_02_high_int32_overflow_defect.json",
+      "request_sha256": "sha256:498828c3a463931e68007dd0f6228ce07d9b7a95c1f996e00c0bcd9e1d29aeb6",
+      "notes": "Held-out Z3 int32 overflow near 2^31-1 missed by small-range sampling"
+    },
+    {
+      "case_id": "ho_z3_03_needle_pin_backdoor_defect",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:6ee6bc69d5ac4eb2ec1f89f6e3aca23102d169b5dc0e86057542011439303ac9",
+      "spec_hash": "sha256:24efdc6d5d6933a864520dfe6c4d9f50f4350e4e701d96f3b7cc4b6885c1dc4d",
+      "request_path": "evaluation/cases/ho_z3_03_needle_pin_backdoor_defect.json",
+      "request_sha256": "sha256:8da75702a2af0a3515bf5ae4e827101e45f44a0d3c23934030829d1821195a23",
+      "notes": "Held-out Z3 single-point needle backdoor (code==133742) missed by random property tests"
+    },
+    {
+      "case_id": "ho_z3_04_wrap32_increment_max_defect",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:bce0371d923c7bd3af611c6b4e0dc7a2a1c0104d9b34df958a7a998aac1ed92e",
+      "spec_hash": "sha256:caf94ca642073651f44f9b7e434bed0fef463be1e302dfe0debbad47f671bdc4",
+      "request_path": "evaluation/cases/ho_z3_04_wrap32_increment_max_defect.json",
+      "request_sha256": "sha256:fedd5d59ed1eeedca5dc67a1603916d0df002735746bc1579aa8f5bbe492331d",
+      "notes": "Held-out Z3 wrap32 increment defect strictly at INT32_MAX (2147483647)"
+    },
+    {
+      "case_id": "ho_z3_05_vacuous_contradiction",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:dde7c2e52e84c29e485ffad66cd6917fdaad976edaffae0c7f0dadcc7689fe7f",
+      "spec_hash": "sha256:f531a9890adc4ea9ae7877bc229310066ae98ef7e27de31fba9e0ffc437e19ed",
+      "request_path": "evaluation/cases/ho_z3_05_vacuous_contradiction.json",
+      "request_sha256": "sha256:4db32123e8ba709b7d52f8733b91aead2bd06fee318b315b4ebb3b43441739a3",
+      "notes": "Held-out Z3 inconsistent precondition"
+    },
+    {
+      "case_id": "ho_z3_06_unsupported_mod_op",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "unsupported",
+      "acceptable_verdicts": [
+        "UNSUPPORTED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:b6439524879a5dba0b10a0f6ce2e040e8c4aa1850dc3979747604cfd5c453f40",
+      "spec_hash": "sha256:66b4100ce53bfe62dacf19848405dc663fdfe75e6a9fa8f64f1c1bf9b3d2bc25",
+      "request_path": "evaluation/cases/ho_z3_06_unsupported_mod_op.json",
+      "request_sha256": "sha256:2062b217a1b35ec323426d32389873b4d77f713660adbc453e3f3ea2abf91988",
+      "notes": "Held-out Z3 unsupported modulo operator"
+    },
+    {
+      "case_id": "ho_sql_01_compound_status_ok",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:150ece2be614b32c6c0f1e2a7c7b65d2f81daf182e3341894a7a6f6ce1977c3d",
+      "spec_hash": "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+      "request_path": "evaluation/cases/ho_sql_01_compound_status_ok.json",
+      "request_sha256": "sha256:3546e831085a80abe37e7457a1763584d826b322dab8bb6b5b2ac45bf1ad73d3",
+      "notes": "Held-out SQL parenthesized status disjunction with tenant guard"
+    },
+    {
+      "case_id": "ho_sql_02_and_or_precedence_leak",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:72dc4f3518e36904d80ad1fcd7008d90c80b1dddd46131496775e98b953e865c",
+      "spec_hash": "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+      "request_path": "evaluation/cases/ho_sql_02_and_or_precedence_leak.json",
+      "request_sha256": "sha256:6a13ed84455fc776253005e7bc7b6dbda85cef6c349889a6ae464efa350e6bc2",
+      "notes": "Held-out SQL unparenthesized AND/OR precedence leaking PAID rows across tenants"
+    },
+    {
+      "case_id": "ho_sql_03_demorgan_negation_leak",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:403da7d2bad7ea3ca320a4dcab8906c065b9e0940641da3c4918ca403a72945d",
+      "spec_hash": "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+      "request_path": "evaluation/cases/ho_sql_03_demorgan_negation_leak.json",
+      "request_sha256": "sha256:ed62f59a6019c280b725cecba023e974971cb7646b918769f1b21c0b5e9e30d4",
+      "notes": "Held-out SQL De Morgan negation bug leaking public rows of other tenants"
+    },
+    {
+      "case_id": "ho_sql_04_in_list_tenant_ok",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:f9f008b12465e7d3f751eb935b8099d975d254d7118cf8cdc62a65bedf2f5791",
+      "spec_hash": "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+      "request_path": "evaluation/cases/ho_sql_04_in_list_tenant_ok.json",
+      "request_sha256": "sha256:5cff9cf5692ae0089926ce5c028bf9c31d3f4f08f3117f356a89984635d11140",
+      "notes": "Held-out SQL IN list combined with tenant equality"
+    },
+    {
+      "case_id": "ho_sql_05_vacuous_impossible_total",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:c6343211835a4d801193fc3621a90d333ffd320fe050ef6b8d50ca5954bb92a8",
+      "spec_hash": "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+      "request_path": "evaluation/cases/ho_sql_05_vacuous_impossible_total.json",
+      "request_sha256": "sha256:9aa08e5b40d315a47420f900998b21fe3808214cb96725f5cf05d237944668cb",
+      "notes": "Held-out SQL vacuous WHERE predicate"
+    },
+    {
+      "case_id": "ho_sql_06_unsupported_subquery",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "unsupported",
+      "acceptable_verdicts": [
+        "UNSUPPORTED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:08b48879b8290673b1946ff06ad61957d0d4d61a0077c0bed82871062317ef71",
+      "spec_hash": "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+      "request_path": "evaluation/cases/ho_sql_06_unsupported_subquery.json",
+      "request_sha256": "sha256:181f1fe8ea002a67a063befb272f2532c51847866e1251dc8ce2ef5fb7617a6a",
+      "notes": "Held-out SQL subquery outside supported M2-01 fragment"
+    },
+    {
+      "case_id": "ho_orm_01_filtered_ledger_ok",
+      "split": "held_out",
+      "capability": "orm_capture",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:f34e43ca9ab43b9c960375dfa5626420bcfa8886d9f9b1cb4a98c8d7931244c0",
+      "spec_hash": "sha256:266d3a277ae806e20225fc0a8b2db19c51ca67b18128a0f5cdc93c4ecdb08e2f",
+      "request_path": "evaluation/cases/ho_orm_01_filtered_ledger_ok.json",
+      "request_sha256": "sha256:9a3dc5250d758475b7b738b5f81166e5bcae68631974877a27669e950c851ba3",
+      "notes": "Held-out ORM capture with matching authenticated org binding"
+    },
+    {
+      "case_id": "ho_orm_02_cross_org_binding_defect",
+      "split": "held_out",
+      "capability": "orm_capture",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:99eb76fea2cd53d4188056745e4e558ff7ee43612d0069c297da2871b64651fb",
+      "spec_hash": "sha256:266d3a277ae806e20225fc0a8b2db19c51ca67b18128a0f5cdc93c4ecdb08e2f",
+      "request_path": "evaluation/cases/ho_orm_02_cross_org_binding_defect.json",
+      "request_sha256": "sha256:316332468434c1944967befea569fe44d0224c5b77c4b3077910a082b80e30ea",
+      "notes": "Held-out ORM capture binding target org parameter instead of caller org"
+    },
+    {
+      "case_id": "ho_orm_03_unverified_binding_chain",
+      "split": "held_out",
+      "capability": "orm_capture",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "artifact_hash": "sha256:323ff5c63d4a1fc503cfd0eaf6142a5e1bd642d4b5a0bb4abbf906d63ddd2446",
+      "spec_hash": "sha256:3191d730ca4b6c14e26340af3d8d5eecb1c1916ced315fa34b6edf85d6423e9d",
+      "request_path": "evaluation/cases/ho_orm_03_unverified_binding_chain.json",
+      "request_sha256": "sha256:6d02f4c2f9b0b6dac6a290757df9bbc403be0b778022ca73934a6409dc3d613e",
+      "notes": "Held-out ORM capture with unverified binding chain"
+    },
+    {
+      "case_id": "ho_cfg_01_json_compliant",
+      "split": "held_out",
+      "capability": "configuration",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "CHECKED_INSTANCE"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:e2e5f0d918fd600ce0ba66f6ab1d8ddc4d82c982f91080737c5a4ff7fe5dbfa0",
+      "spec_hash": "sha256:31636e1c22d2c419c7cf2fd4624a414315ebad12f111ee24e3ce8b0ee84b732b",
+      "request_path": "evaluation/cases/ho_cfg_01_json_compliant.json",
+      "request_sha256": "sha256:7f553353f6d77113a7fa54248a50ec09baab0e265aa9e2e8bc4feecaffa061fa",
+      "notes": "Held-out compliant JSON configuration"
+    },
+    {
+      "case_id": "ho_cfg_02_prod_tls_off_defect",
+      "split": "held_out",
+      "capability": "configuration",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:b7f1e9da0921e1c2a50e6b8eec11113e5eff4815f3cb08f6b87f9c16d09759d0",
+      "spec_hash": "sha256:31636e1c22d2c419c7cf2fd4624a414315ebad12f111ee24e3ce8b0ee84b732b",
+      "request_path": "evaluation/cases/ho_cfg_02_prod_tls_off_defect.json",
+      "request_sha256": "sha256:25da0006b1d98213ad8988f159dd7b69cd64cb980096fc5dfce468e0ec3194ab",
+      "notes": "Held-out YAML violating prod=>tls_enabled cross-field invariant"
+    },
+    {
+      "case_id": "ho_cfg_03_yaml_dup_key_override_defect",
+      "split": "held_out",
+      "capability": "configuration",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:4f0faf49edde98e1e4064f52e636e36b0b4df2068c1fc3f9e05074961561db4d",
+      "spec_hash": "sha256:31636e1c22d2c419c7cf2fd4624a414315ebad12f111ee24e3ce8b0ee84b732b",
+      "request_path": "evaluation/cases/ho_cfg_03_yaml_dup_key_override_defect.json",
+      "request_sha256": "sha256:15716bb07063f48e0711932c9b2402d6d16bd76ce60b6c3941552b788405d7d9",
+      "notes": "Held-out YAML duplicate key attempting to mask earlier tls_enabled=false"
+    },
+    {
+      "case_id": "ho_cfg_04_yaml_merge_key_defect",
+      "split": "held_out",
+      "capability": "configuration",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:38be690cf3ee6c150bb86476f067794833088aed57c3cf4cdcdc5ab97065db00",
+      "spec_hash": "sha256:31636e1c22d2c419c7cf2fd4624a414315ebad12f111ee24e3ce8b0ee84b732b",
+      "request_path": "evaluation/cases/ho_cfg_04_yaml_merge_key_defect.json",
+      "request_sha256": "sha256:9f2f084e3a0130c4145c39025c078dd5265cd18928b08aa92f19d4448f72e36d",
+      "notes": "Held-out YAML prohibited merge key construct"
+    },
+    {
+      "case_id": "ho_cfg_05_unresolved_unknown_value",
+      "split": "held_out",
+      "capability": "configuration",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:1452bb9abad520758a168bfbb3ba32b494b78184931a3ecbd39212edee1b6f53",
+      "spec_hash": "sha256:31636e1c22d2c419c7cf2fd4624a414315ebad12f111ee24e3ce8b0ee84b732b",
+      "request_path": "evaluation/cases/ho_cfg_05_unresolved_unknown_value.json",
+      "request_sha256": "sha256:5675d33e5d1db6e3ac7184df6aef3f5996e9610a598409f7cd59d36250de0453",
+      "notes": "Held-out JSON configuration with unresolved template placeholder"
+    },
+    {
+      "case_id": "ho_tf_01_ipv6_public_db_ingress_defect",
+      "split": "held_out",
+      "capability": "terraform",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:9a7ff54d4a2185a82b4529a42b83e782e9878f147e82b375e2ced244b0254efc",
+      "spec_hash": "sha256:4ac97b7c3cbc68d63b8f659c20c9e9708b4bcd8f34f21595cd3cd56959fbd0f2",
+      "request_path": "evaluation/cases/ho_tf_01_ipv6_public_db_ingress_defect.json",
+      "request_sha256": "sha256:e36acfddbed93dfb2b76c4a06eb782040da7d1b2e2873dc40ab2c4f41fe3ec60",
+      "notes": "Held-out Terraform IPv6 ::/0 public PostgreSQL ingress rule"
+    },
+    {
+      "case_id": "ho_tf_02_rds_cluster_public_defect",
+      "split": "held_out",
+      "capability": "terraform",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:ea21aa347757ebca72e69ddbe4832893fce0b2bf22aa3f88c8d3dcb733200b33",
+      "spec_hash": "sha256:4ac97b7c3cbc68d63b8f659c20c9e9708b4bcd8f34f21595cd3cd56959fbd0f2",
+      "request_path": "evaluation/cases/ho_tf_02_rds_cluster_public_defect.json",
+      "request_sha256": "sha256:892deeba118a8f66515cb0810f52e209bee889ff5555a6173f4a3e6f3bb5d579",
+      "notes": "Held-out Terraform RDS cluster publicly_accessible=true"
+    },
+    {
+      "case_id": "ho_tf_03_computed_cidr_unknown",
+      "split": "held_out",
+      "capability": "terraform",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:c764d5598dbfb47531f15c53d399eaa1375e9150759f2f0821aeeec295c543bd",
+      "spec_hash": "sha256:4ac97b7c3cbc68d63b8f659c20c9e9708b4bcd8f34f21595cd3cd56959fbd0f2",
+      "request_path": "evaluation/cases/ho_tf_03_computed_cidr_unknown.json",
+      "request_sha256": "sha256:0583fd04f366b1a05c5262353b31b0bd98b738f04a6af84b92dfd30d06b2853c",
+      "notes": "Held-out Terraform computed/unknown CIDR on MySQL 3306 rule"
+    },
+    {
+      "case_id": "ho_rego_01_same_tenant_admin_ok",
+      "split": "held_out",
+      "capability": "rego",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "CHECKED_INSTANCE"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:a561f86964a63852748836c3bee72687ee9cc7cd9997c59062bfcf4082c6af7f",
+      "spec_hash": "sha256:b896c0413b3ab95418429e60db228b473f0c004642e1e1fc33b9d3e006b6191f",
+      "request_path": "evaluation/cases/ho_rego_01_same_tenant_admin_ok.json",
+      "request_sha256": "sha256:e5613925862096a2593c1cf7be601d61c0f62eb16ce61c4945353e28def05bcd",
+      "notes": "Held-out Rego matching same-tenant admin delete"
+    },
+    {
+      "case_id": "ho_rego_02_viewer_delete_escalation_defect",
+      "split": "held_out",
+      "capability": "rego",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:b88bc4e991057f89a40667de6b406578668eaedf9b2d6f3b2239142ca93e2e35",
+      "spec_hash": "sha256:cea068cdd454a2dbf7c6aa77a2cdec7f741990b79869ea7ee077c58ba895e7cc",
+      "request_path": "evaluation/cases/ho_rego_02_viewer_delete_escalation_defect.json",
+      "request_sha256": "sha256:0f9337cb9b807022dc4b8cadd36dff658851210f0ed56c0f7ca0a70251e07133",
+      "notes": "Held-out Rego missing role permission check allowing viewer to delete_invoice"
+    },
+    {
+      "case_id": "ho_rego_03_undefined_decision_nonpass",
+      "split": "held_out",
+      "capability": "rego",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "instance_validation",
+      "artifact_hash": "sha256:9eb912fba5c7f9b95f6d622f2d15800dfbfd99a484a55cfc26d36e8740af4558",
+      "spec_hash": "sha256:5be434f30b6f4b05787e4ec9e6ca6884e5d97635b9c795e9a5b03a06e88c476c",
+      "request_path": "evaluation/cases/ho_rego_03_undefined_decision_nonpass.json",
+      "request_sha256": "sha256:1e190a5278b06f602e8ab0be854eb9b0c5e804f17a31d3a31c5f021b221bef9f",
+      "notes": "Held-out Rego undefined decision without default rule"
+    }
+  ]
+}

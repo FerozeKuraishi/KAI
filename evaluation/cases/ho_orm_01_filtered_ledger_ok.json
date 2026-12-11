@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "LedgerRepository.ho_orm_01_filtered_ledger_ok",
+    "files": [
+      {
+        "content": "{\"captured_path\": \"LedgerRepository.ho_orm_01_filtered_ledger_ok#L30\", \"emitted_sql\": \"SELECT id, amount_cents FROM ledger WHERE org_id = :org_p AND amount_cents >= :min_p\", \"bound_parameters\": {\"org_p\": \"org_acme\", \"min_p\": 100}, \"identity_provenance\": {\"authenticated_tenant\": \"org_acme\", \"source\": \"SecurityContext.org\", \"verified_binding_chain\": true}}",
+        "path": "capture.json"
+      }
+    ],
+    "kind": "orm_capture"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out ORM capture with matching authenticated org binding",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "orm_capture",
+    "timeout_ms": 15000
+  },
+  "scope": {
+    "entrypoint": "LedgerRepository.ho_orm_01_filtered_ledger_ok"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"dialect\": \"postgres\", \"table\": \"ledger\", \"columns\": {\"id\": \"int\", \"org_id\": \"string\", \"amount_cents\": \"int\"}, \"tenant_column\": \"org_id\", \"parameters\": {\"org_p\": \"string\", \"min_p\": \"int\"}, \"required_tenant_parameter\": \"org_p\", \"non_null_columns\": true}",
+        "path": "spec.json"
+      }
+    ],
+    "format": "orm_binding_v1",
+    "id": "SPEC-ho_orm_01_filtered_ledger_ok",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

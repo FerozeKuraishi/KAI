@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "plan.json",
+    "files": [
+      {
+        "content": "{\"format_version\": \"1.2\", \"resource_changes\": [{\"address\": \"aws_rds_cluster.analytics\", \"type\": \"aws_rds_cluster\", \"change\": {\"actions\": [\"create\"], \"after\": {\"publicly_accessible\": true}, \"after_unknown\": {}}}]}",
+        "path": "plan.json"
+      }
+    ],
+    "kind": "terraform"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out Terraform RDS cluster publicly_accessible=true",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "terraform_plan",
+    "timeout_ms": 10000
+  },
+  "scope": {
+    "entrypoint": "plan.json"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"rule\": \"no_public_database_ingress\", \"protected_db_ports\": [5432, 3306, 1433], \"prohibited_cidrs\": [\"0.0.0.0/0\", \"::/0\"]}",
+        "path": "rule.json"
+      }
+    ],
+    "format": "tf_ingress_v1",
+    "id": "SPEC-ho_tf_02_rds_cluster_public_defect",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

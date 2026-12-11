@@ -1,0 +1,42 @@
+{
+  "artifact": {
+    "entrypoint": "Authorization.approve",
+    "files": [
+      {
+        "content": "public class Authorization {\n    public static boolean approve(int limit, int reserved, int amount) {\n        return amount <= limit - reserved;\n    }\n}\n",
+        "path": "Authorization.java"
+      }
+    ],
+    "kind": "java"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "M0 corrected Java authorization",
+      "id": "OB-1",
+      "locator": {
+        "clause_kind": "ensures",
+        "file": "Authorization.jml",
+        "line": 3
+      }
+    }
+  ],
+  "options": {
+    "engine": "openjml",
+    "timeout_ms": 30000
+  },
+  "scope": {
+    "entrypoint": "Authorization.approve"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "public class Authorization {\n    //@ requires 0 <= reserved && reserved <= limit && 0 < amount;\n    //@ ensures \\result == (amount <= limit - reserved);\n    //@ assignable \\nothing;\n    public static boolean approve(int limit, int reserved, int amount);\n}\n",
+        "path": "Authorization.jml"
+      }
+    ],
+    "format": "jml",
+    "id": "SPEC-dev_oj_01_auth_ok",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

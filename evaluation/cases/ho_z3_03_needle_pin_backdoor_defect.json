@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "expr.ho_z3_03_needle_pin_backdoor_defect",
+    "files": [
+      {
+        "content": "{\"variables\": [{\"name\": \"code\", \"type\": \"int32\"}, {\"name\": \"authorized\", \"type\": \"bool\"}], \"numeric_mode\": {\"int32_overflow\": \"checked\"}, \"definitions\": {\"decision\": {\"op\": \"or\", \"args\": [{\"var\": \"authorized\"}, {\"op\": \"eq\", \"args\": [{\"var\": \"code\"}, {\"const\": 133742, \"type\": \"int32\"}]}]}}}",
+        "path": "model.json"
+      }
+    ],
+    "kind": "z3_expression"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out Z3 single-point needle backdoor (code==133742) missed by random property tests",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "z3",
+    "timeout_ms": 15000
+  },
+  "scope": {
+    "entrypoint": "expr.ho_z3_03_needle_pin_backdoor_defect"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"preconditions\": [{\"op\": \"le\", \"args\": [{\"const\": 0, \"type\": \"int32\"}, {\"var\": \"code\"}]}], \"assertions\": {\"OB-1\": {\"property\": {\"op\": \"implies\", \"args\": [{\"var\": \"decision\"}, {\"var\": \"authorized\"}]}}}}",
+        "path": "spec.json"
+      }
+    ],
+    "format": "z3_typed_v1",
+    "id": "SPEC-ho_z3_03_needle_pin_backdoor_defect",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

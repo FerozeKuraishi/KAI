@@ -1,0 +1,41 @@
+{
+  "artifact": {
+    "entrypoint": "data.authz.allow",
+    "files": [
+      {
+        "content": "package authz\ndefault allow := false\nallow if {\n  input.user_tenant == input.resource_tenant\n}\n",
+        "path": "candidate.rego"
+      }
+    ],
+    "kind": "rego"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out Rego missing role permission check allowing viewer to delete_invoice",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "opa",
+    "timeout_ms": 10000
+  },
+  "scope": {
+    "entrypoint": "data.authz.allow"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"decision_path\": \"data.authz.allow\", \"data\": {\"perms\": {\"view_invoice\": [\"viewer\", \"admin\"], \"delete_invoice\": [\"admin\"]}}, \"input\": {\"role\": \"viewer\", \"action\": \"delete_invoice\", \"user_tenant\": \"t_acme\", \"resource_tenant\": \"t_acme\"}}",
+        "path": "spec.json"
+      },
+      {
+        "content": "package authz\ndefault allow := false\nallow if {\n  input.role in data.perms[input.action]\n  input.user_tenant == input.resource_tenant\n}\n",
+        "path": "approved.rego"
+      }
+    ],
+    "format": "rego_equiv_v1",
+    "id": "SPEC-ho_rego_02_viewer_delete_escalation_defect",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

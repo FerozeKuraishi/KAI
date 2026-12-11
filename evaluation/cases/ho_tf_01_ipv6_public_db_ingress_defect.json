@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "plan.json",
+    "files": [
+      {
+        "content": "{\"format_version\": \"1.2\", \"resource_changes\": [{\"address\": \"aws_vpc_security_group_ingress_rule.db_v6\", \"type\": \"aws_vpc_security_group_ingress_rule\", \"change\": {\"actions\": [\"create\"], \"after\": {\"cidr_ipv6\": \"::/0\", \"from_port\": 5432, \"to_port\": 5432, \"ip_protocol\": \"tcp\"}, \"after_unknown\": {}}}]}",
+        "path": "plan.json"
+      }
+    ],
+    "kind": "terraform"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out Terraform IPv6 ::/0 public PostgreSQL ingress rule",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "terraform_plan",
+    "timeout_ms": 10000
+  },
+  "scope": {
+    "entrypoint": "plan.json"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"rule\": \"no_public_database_ingress\", \"protected_db_ports\": [5432, 3306, 1433], \"prohibited_cidrs\": [\"0.0.0.0/0\", \"::/0\"]}",
+        "path": "rule.json"
+      }
+    ],
+    "format": "tf_ingress_v1",
+    "id": "SPEC-ho_tf_01_ipv6_public_db_ingress_defect",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

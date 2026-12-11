@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "orders.select",
+    "files": [
+      {
+        "content": "SELECT id, total FROM orders WHERE tenant_id = :t OR is_public = true",
+        "path": "query.sql"
+      }
+    ],
+    "kind": "sql"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "M2 SQL OR-precedence tenant bypass",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "sql",
+    "timeout_ms": 15000
+  },
+  "scope": {
+    "entrypoint": "orders.select"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"dialect\": \"postgres\", \"table\": \"orders\", \"columns\": {\"id\": \"int\", \"tenant_id\": \"string\", \"status\": \"string\", \"is_public\": \"bool\", \"total\": \"int\"}, \"tenant_column\": \"tenant_id\", \"parameters\": {\"t\": \"string\"}, \"caller_tenant_param\": \"t\", \"non_null_columns\": true, \"obligations\": {\"OB-1\": {\"kind\": \"tenant_isolation\"}}}",
+        "path": "spec.json"
+      }
+    ],
+    "format": "sql_isolation_v1",
+    "id": "SPEC-dev_sql_02_or_public_bypass",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

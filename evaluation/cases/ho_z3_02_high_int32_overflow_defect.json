@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "expr.ho_z3_02_high_int32_overflow_defect",
+    "files": [
+      {
+        "content": "{\"variables\": [{\"name\": \"a\", \"type\": \"int32\"}, {\"name\": \"b\", \"type\": \"int32\"}], \"numeric_mode\": {\"int32_overflow\": \"checked\"}, \"definitions\": {\"sum_ab\": {\"op\": \"add\", \"args\": [{\"var\": \"a\"}, {\"var\": \"b\"}]}}}",
+        "path": "model.json"
+      }
+    ],
+    "kind": "z3_expression"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out Z3 int32 overflow near 2^31-1 missed by small-range sampling",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "z3",
+    "timeout_ms": 15000
+  },
+  "scope": {
+    "entrypoint": "expr.ho_z3_02_high_int32_overflow_defect"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"preconditions\": [{\"op\": \"le\", \"args\": [{\"const\": 0, \"type\": \"int32\"}, {\"var\": \"a\"}]}, {\"op\": \"le\", \"args\": [{\"const\": 0, \"type\": \"int32\"}, {\"var\": \"b\"}]}], \"assertions\": {\"OB-1\": {\"property\": {\"op\": \"ge\", \"args\": [{\"var\": \"sum_ab\"}, {\"var\": \"a\"}]}}}}",
+        "path": "spec.json"
+      }
+    ],
+    "format": "z3_typed_v1",
+    "id": "SPEC-ho_z3_02_high_int32_overflow_defect",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

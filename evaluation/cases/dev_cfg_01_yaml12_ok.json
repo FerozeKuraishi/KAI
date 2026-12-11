@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "app.yaml",
+    "files": [
+      {
+        "content": "env: prod\ntls_enabled: true\nmin_nodes: 2\nmax_nodes: 4\nregion_code: NO\n",
+        "path": "app.yaml"
+      }
+    ],
+    "kind": "configuration"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "M2 YAML 1.2 Norway scalar compliant",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "configuration",
+    "timeout_ms": 10000
+  },
+  "scope": {
+    "entrypoint": "app.yaml"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"max_nesting_depth\": 8, \"schema\": {\"type\": \"object\", \"required\": [\"env\", \"tls_enabled\", \"min_nodes\", \"max_nodes\", \"region_code\"], \"properties\": {\"env\": {\"type\": \"string\"}, \"tls_enabled\": {\"type\": \"boolean\"}, \"min_nodes\": {\"type\": \"integer\", \"minimum\": 1}, \"max_nodes\": {\"type\": \"integer\", \"minimum\": 1}, \"region_code\": {\"type\": \"string\"}}}, \"cross_field_rules\": [{\"id\": \"NODES-LTE\", \"op\": \"lte\", \"left_path\": \"min_nodes\", \"right_path\": \"max_nodes\"}, {\"id\": \"PROD-TLS\", \"op\": \"implies_eq\", \"if_path\": \"env\", \"if_equals\": \"prod\", \"then_path\": \"tls_enabled\", \"then_equals\": true}]}",
+        "path": "rules.json"
+      }
+    ],
+    "format": "config_rules_v1",
+    "id": "SPEC-dev_cfg_01_yaml12_ok",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

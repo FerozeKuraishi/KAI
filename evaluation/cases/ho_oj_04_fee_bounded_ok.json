@@ -1,0 +1,42 @@
+{
+  "artifact": {
+    "entrypoint": "FeeCalc.totalCents",
+    "files": [
+      {
+        "content": "public class FeeCalc {\n    public static int totalCents(int baseCents, int taxCents) {\n        return baseCents + taxCents;\n    }\n}\n",
+        "path": "FeeCalc.java"
+      }
+    ],
+    "kind": "java"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out Java bounded addition without overflow",
+      "id": "OB-1",
+      "locator": {
+        "clause_kind": "ensures",
+        "file": "FeeCalc.jml",
+        "line": 3
+      }
+    }
+  ],
+  "options": {
+    "engine": "openjml",
+    "timeout_ms": 30000
+  },
+  "scope": {
+    "entrypoint": "FeeCalc.totalCents"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "public class FeeCalc {\n    //@ requires 0 <= baseCents && baseCents <= 100000000 && 0 <= taxCents && taxCents <= 100000000;\n    //@ ensures \\result == baseCents + taxCents;\n    //@ assignable \\nothing;\n    public static int totalCents(int baseCents, int taxCents);\n}\n",
+        "path": "FeeCalc.jml"
+      }
+    ],
+    "format": "jml",
+    "id": "SPEC-ho_oj_04_fee_bounded_ok",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

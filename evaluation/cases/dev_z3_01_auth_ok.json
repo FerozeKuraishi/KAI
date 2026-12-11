@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "expr.dev_z3_01_auth_ok",
+    "files": [
+      {
+        "content": "{\"variables\": [{\"name\": \"limit\", \"type\": \"int32\"}, {\"name\": \"reserved\", \"type\": \"int32\"}, {\"name\": \"amount\", \"type\": \"int32\"}], \"numeric_mode\": {\"int32_overflow\": \"checked\"}, \"definitions\": {\"res\": {\"op\": \"le\", \"args\": [{\"var\": \"amount\"}, {\"op\": \"sub\", \"args\": [{\"var\": \"limit\"}, {\"var\": \"reserved\"}]}]}}}",
+        "path": "model.json"
+      }
+    ],
+    "kind": "z3_expression"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "M0 Z3 corrected expression",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "z3",
+    "timeout_ms": 15000
+  },
+  "scope": {
+    "entrypoint": "expr.dev_z3_01_auth_ok"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"preconditions\": [{\"op\": \"le\", \"args\": [{\"const\": 0, \"type\": \"int32\"}, {\"var\": \"reserved\"}]}, {\"op\": \"le\", \"args\": [{\"var\": \"reserved\"}, {\"var\": \"limit\"}]}, {\"op\": \"lt\", \"args\": [{\"const\": 0, \"type\": \"int32\"}, {\"var\": \"amount\"}]}], \"assertions\": {\"OB-1\": {\"property\": {\"op\": \"iff\", \"args\": [{\"var\": \"res\"}, {\"op\": \"le\", \"args\": [{\"var\": \"amount\"}, {\"op\": \"sub\", \"args\": [{\"var\": \"limit\"}, {\"var\": \"reserved\"}]}]}]}}}}",
+        "path": "spec.json"
+      }
+    ],
+    "format": "z3_typed_v1",
+    "id": "SPEC-dev_z3_01_auth_ok",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

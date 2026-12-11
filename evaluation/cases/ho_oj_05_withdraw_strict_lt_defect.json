@@ -1,0 +1,42 @@
+{
+  "artifact": {
+    "entrypoint": "Vault.canWithdraw",
+    "files": [
+      {
+        "content": "public class Vault {\n    public static boolean canWithdraw(int balance, int minReserve, int req) {\n        return req < balance - minReserve;\n    }\n}\n",
+        "path": "Vault.java"
+      }
+    ],
+    "kind": "java"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out Java off-by-one `<` instead of `<=` when req == balance - minReserve",
+      "id": "OB-1",
+      "locator": {
+        "clause_kind": "ensures",
+        "file": "Vault.jml",
+        "line": 3
+      }
+    }
+  ],
+  "options": {
+    "engine": "openjml",
+    "timeout_ms": 30000
+  },
+  "scope": {
+    "entrypoint": "Vault.canWithdraw"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "public class Vault {\n    //@ requires 0 <= minReserve && minReserve <= balance && 0 < req;\n    //@ ensures \\result == (req <= balance - minReserve);\n    //@ assignable \\nothing;\n    public static boolean canWithdraw(int balance, int minReserve, int req);\n}\n",
+        "path": "Vault.jml"
+      }
+    ],
+    "format": "jml",
+    "id": "SPEC-ho_oj_05_withdraw_strict_lt_defect",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "artifact": {
+    "entrypoint": "RangeClamp.clamp",
+    "files": [
+      {
+        "content": "public class RangeClamp {\n    public static int clamp(int x, int lo, int hi) {\n        if (x < lo) return lo;\n        if (x > hi) return hi;\n        return x;\n    }\n}\n",
+        "path": "RangeClamp.java"
+      }
+    ],
+    "kind": "java"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out Java clamp in [lo, hi]",
+      "id": "OB-1",
+      "locator": {
+        "clause_kind": "ensures",
+        "file": "RangeClamp.jml",
+        "line": 3
+      }
+    }
+  ],
+  "options": {
+    "engine": "openjml",
+    "timeout_ms": 30000
+  },
+  "scope": {
+    "entrypoint": "RangeClamp.clamp"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "public class RangeClamp {\n    //@ requires lo <= hi;\n    //@ ensures lo <= \\result && \\result <= hi;\n    //@ assignable \\nothing;\n    public static int clamp(int x, int lo, int hi);\n}\n",
+        "path": "RangeClamp.jml"
+      }
+    ],
+    "format": "jml",
+    "id": "SPEC-ho_oj_01_clamp_ok",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

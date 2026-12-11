@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "expr.ho_z3_06_unsupported_mod_op",
+    "files": [
+      {
+        "content": "{\"variables\": [{\"name\": \"x\", \"type\": \"math_int\"}], \"numeric_mode\": {\"int32_overflow\": \"checked\"}, \"definitions\": {\"y\": {\"op\": \"mod\", \"args\": [{\"var\": \"x\"}, {\"const\": 2}]}}}",
+        "path": "model.json"
+      }
+    ],
+    "kind": "z3_expression"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out Z3 unsupported modulo operator",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "z3",
+    "timeout_ms": 15000
+  },
+  "scope": {
+    "entrypoint": "expr.ho_z3_06_unsupported_mod_op"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"preconditions\": [], \"assertions\": {\"OB-1\": {\"property\": {\"const\": true}}}}",
+        "path": "spec.json"
+      }
+    ],
+    "format": "z3_typed_v1",
+    "id": "SPEC-ho_z3_06_unsupported_mod_op",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

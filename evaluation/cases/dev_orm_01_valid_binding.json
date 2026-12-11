@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "entrypoint": "LedgerRepository.dev_orm_01_valid_binding",
+    "files": [
+      {
+        "content": "{\"captured_path\": \"LedgerRepository.dev_orm_01_valid_binding#L30\", \"emitted_sql\": \"SELECT id FROM ledger WHERE org_id = :org_p\", \"bound_parameters\": {\"org_p\": \"org_a\"}, \"identity_provenance\": {\"authenticated_tenant\": \"org_a\", \"source\": \"jwt\", \"verified_binding_chain\": true}}",
+        "path": "capture.json"
+      }
+    ],
+    "kind": "orm_capture"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "M2 ORM valid binding",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "orm_capture",
+    "timeout_ms": 15000
+  },
+  "scope": {
+    "entrypoint": "LedgerRepository.dev_orm_01_valid_binding"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"dialect\": \"postgres\", \"table\": \"ledger\", \"columns\": {\"id\": \"int\", \"org_id\": \"string\", \"amount_cents\": \"int\"}, \"tenant_column\": \"org_id\", \"parameters\": {\"org_p\": \"string\"}, \"required_tenant_parameter\": \"org_p\", \"non_null_columns\": true}",
+        "path": "spec.json"
+      }
+    ],
+    "format": "orm_binding_v1",
+    "id": "SPEC-dev_orm_01_valid_binding",
+    "supplied_by": "m3-independent-corpus"
+  }
+}

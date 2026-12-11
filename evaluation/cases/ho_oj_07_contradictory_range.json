@@ -1,0 +1,42 @@
+{
+  "artifact": {
+    "entrypoint": "RangeClamp.clamp",
+    "files": [
+      {
+        "content": "public class RangeClamp {\n    public static int clamp(int x, int lo, int hi) { return x; }\n}\n",
+        "path": "RangeClamp.java"
+      }
+    ],
+    "kind": "java"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out contradictory Java JML precondition",
+      "id": "OB-1",
+      "locator": {
+        "clause_kind": "ensures",
+        "file": "RangeClamp.jml",
+        "line": 3
+      }
+    }
+  ],
+  "options": {
+    "engine": "openjml",
+    "timeout_ms": 30000
+  },
+  "scope": {
+    "entrypoint": "RangeClamp.clamp"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "public class RangeClamp {\n    //@ requires lo > hi && lo <= hi;\n    //@ ensures lo <= \\result && \\result <= hi;\n    //@ assignable \\nothing;\n    public static int clamp(int x, int lo, int hi);\n}\n",
+        "path": "RangeClamp.jml"
+      }
+    ],
+    "format": "jml",
+    "id": "SPEC-ho_oj_07_contradictory_range",
+    "supplied_by": "m3-independent-corpus"
+  }
+}
