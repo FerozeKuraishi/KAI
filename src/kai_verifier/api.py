@@ -15,6 +15,11 @@ from kai_verifier import __version__
 from kai_verifier.adapters.base import AdapterRequestValidationError, execute_verification
 from kai_verifier.admission import AdmissionSaturatedError, BoundedAdmissionController
 from kai_verifier.aggregation import aggregate_report
+from kai_verifier.cache import (
+    SUPPORTED_CONTRACT_VERSIONS,
+    VerificationResultCache,
+    compute_provenance_cache_key,
+)
 from kai_verifier.config import DEFAULT_CONFIG, ServiceConfig
 from kai_verifier.models import (
     AssuranceClass,
@@ -68,6 +73,7 @@ def create_app(
     config: ServiceConfig = DEFAULT_CONFIG,
     api_token: str | None = None,
     readiness_probe=None,
+    cache: VerificationResultCache | None = None,
 ) -> FastAPI:
     active_registry = registry or build_default_registry()
     active_admission = admission or BoundedAdmissionController(
@@ -186,6 +192,19 @@ def create_app(
                 content={"error": "validation_error", "detail": exc.errors(include_context=False)},
             )
 
+        if verif_req.contract_version not in SUPPORTED_CONTRACT_VERSIONS:
+            return JSONResponse(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                content={
+                    "error": "unsupported_contract_version",
+                    "detail": (
+                        f"Unsupported contract_version {verif_req.contract_version!r}; "
+                        f"supported: {sorted(SUPPORTED_CONTRACT_VERSIONS)}"
+                    ),
+                },
+                headers={"X-KAI-Contract-Version": config.contract_version},
+            )
+
         adapter = active_registry.resolve(verif_req.artifact.kind, verif_req.options.engine)
         if adapter is None:
             # Deliver an explicit UNSUPPORTED report with full immutable artifact/spec hashes
@@ -236,6 +255,24 @@ def create_app(
                 content={"error": "adapter_validation_error", "detail": str(exc)},
             )
 
+        cap = adapter.capabilities()
+        prov_key = compute_provenance_cache_key(verif_req, cap, config)
+        if cache is not None:
+            cached_rep = cache.get(prov_key)
+            if cached_rep is not None:
+                body_cached = cached_rep.model_dump(mode="json")
+                body_cached["evidence"].setdefault("extra", {})["provenance_key"] = prov_key
+                body_cached["evidence"]["extra"]["cache_hit"] = True
+                return JSONResponse(
+                    status_code=status.HTTP_200_OK,
+                    content=body_cached,
+                    headers={
+                        "X-KAI-Contract-Version": config.contract_version,
+                        "X-KAI-Cache": "HIT",
+                        "X-KAI-Provenance-Key": prov_key,
+                    },
+                )
+
         try:
             report = await anyio.to_thread.run_sync(
                 execute_verification,
@@ -247,10 +284,26 @@ def create_app(
             return JSONResponse(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 content={"error": "admission_saturated", "detail": str(exc)},
-                headers={"Retry-After": str(exc.retry_after_seconds)},
+                headers={
+                    "Retry-After": str(exc.retry_after_seconds),
+                    "X-KAI-Contract-Version": config.contract_version,
+                },
             )
 
-        return JSONResponse(status_code=status.HTTP_200_OK, content=report.model_dump(mode="json"))
+        report.evidence.extra["provenance_key"] = prov_key
+        report.evidence.extra["cache_hit"] = False
+        if cache is not None:
+            cache.put(prov_key, report)
+
+        return JSONResponse(
+            status_code=status.HTTP_200_OK,
+            content=report.model_dump(mode="json"),
+            headers={
+                "X-KAI-Contract-Version": config.contract_version,
+                "X-KAI-Cache": ("MISS" if cache is not None else "BYPASS"),
+                "X-KAI-Provenance-Key": prov_key,
+            },
+        )
 
     return application
 

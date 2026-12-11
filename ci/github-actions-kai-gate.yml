@@ -1,0 +1,39 @@
+# Example GitHub Actions workflow consuming the KAI headless formal verification API (M4-01)
+name: KAI Formal Verification Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+jobs:
+  kai-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start headless KAI verification service (localhost)
+        run: |
+          python3 -m uvicorn kai_verifier.api:app --host 127.0.0.1 --port 8000 &
+          for i in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:8000/ready && break
+            sleep 1
+          done
+
+      - name: Gate critical Java & SQL obligations on strict deductive proof policy
+        run: |
+          python3 ci/kai_ci_gate.py \
+            --url http://127.0.0.1:8000 \
+            --policy strict_deductive \
+            --request evaluation/cases/dev_oj_01_auth_ok.json
+          python3 ci/kai_ci_gate.py \
+            --url http://127.0.0.1:8000 \
+            --policy strict_deductive \
+            --request evaluation/cases/dev_sql_01_tenant_ok.json
+
+      - name: Gate infrastructure & config bundles on explicit concrete-instance policy
+        run: |
+          python3 ci/kai_ci_gate.py \
+            --url http://127.0.0.1:8000 \
+            --policy allow_concrete_instance \
+            --request evaluation/cases/dev_tf_01_private_db_ok.json

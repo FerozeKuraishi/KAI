@@ -1,0 +1,106 @@
+{
+  "ticket": "M4-01",
+  "timestamp_utc": "2026-12-11T04:13:35.761987+00:00",
+  "server_url": "http://127.0.0.1:18089",
+  "runs": {
+    "universal_deductive_success": {
+      "args": [
+        "--url",
+        "http://127.0.0.1:18089",
+        "--policy",
+        "strict_deductive",
+        "--request",
+        "/mnt/e/KAI/evaluation/cases/dev_oj_01_auth_ok.json"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "passed": true,
+        "exit_code": 0,
+        "overall_status": "PROVEN",
+        "assurance_summary": {
+          "deductive": 1
+        },
+        "reasons": [
+          "All obligations satisfied caller assurance policy"
+        ],
+        "verification_id": "kai-192632e2d7f4"
+      },
+      "stderr": ""
+    },
+    "confirmed_violation_blocked": {
+      "args": [
+        "--url",
+        "http://127.0.0.1:18089",
+        "--policy",
+        "strict_deductive",
+        "--request",
+        "/mnt/e/KAI/evaluation/cases/dev_sql_02_or_public_bypass.json"
+      ],
+      "exit_code": 1,
+      "stdout": {
+        "passed": false,
+        "exit_code": 1,
+        "overall_status": "VIOLATED",
+        "assurance_summary": {
+          "deductive": 1
+        },
+        "reasons": [
+          "Policy requires all_requested_properties_proven==True",
+          "Obligation 'OB-1' returned VIOLATED (accepted: ['PROVEN']): Query selects row belonging to tenant 'B' when caller tenant is 'A'"
+        ],
+        "verification_id": "kai-5b2ee18873ba"
+      },
+      "stderr": ""
+    },
+    "concrete_instance_rejected_by_deductive_policy": {
+      "args": [
+        "--url",
+        "http://127.0.0.1:18089",
+        "--policy",
+        "strict_deductive",
+        "--request",
+        "/mnt/e/KAI/evaluation/cases/dev_tf_01_private_db_ok.json"
+      ],
+      "exit_code": 1,
+      "stdout": {
+        "passed": false,
+        "exit_code": 1,
+        "overall_status": "CHECKED_INSTANCE",
+        "assurance_summary": {
+          "instance_validation": 1
+        },
+        "reasons": [
+          "Policy requires all_requested_properties_proven==True",
+          "Obligation 'OB-1' returned CHECKED_INSTANCE (accepted: ['PROVEN']): Concrete Terraform plan passed public database ingress check across 1 resource(s)",
+          "Obligation 'OB-1' assurance 'instance_validation' not permitted by policy 'strict_deductive_universal'"
+        ],
+        "verification_id": "kai-834a64214bc0"
+      },
+      "stderr": ""
+    },
+    "concrete_instance_accepted_by_explicit_opt_in_policy": {
+      "args": [
+        "--url",
+        "http://127.0.0.1:18089",
+        "--policy",
+        "allow_concrete_instance",
+        "--request",
+        "/mnt/e/KAI/evaluation/cases/dev_tf_01_private_db_ok.json"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "passed": true,
+        "exit_code": 0,
+        "overall_status": "CHECKED_INSTANCE",
+        "assurance_summary": {
+          "instance_validation": 1
+        },
+        "reasons": [
+          "All obligations satisfied caller assurance policy"
+        ],
+        "verification_id": "kai-b0cea50d64ec"
+      },
+      "stderr": ""
+    }
+  }
+}
