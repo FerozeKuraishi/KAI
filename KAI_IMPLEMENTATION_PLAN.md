@@ -41,13 +41,13 @@ Recorded on 2026-12-10 from the handoffs in `evidence/`; M5 rows added on 2026-1
 | M3-01 | DONE (self-assessed) | `evidence/m3/handoff_M3-01.md`, `evidence/m3/evaluation_report.md` | 12b2946 | Awaiting |
 | M3-02 | Not started | — | — | Required |
 | M4-01 | DONE | `evidence/m4/handoff_M4-01.md` | 6897c74 | Awaiting |
-| M5-01 | DONE (re-pin pending) | `evidence/m5/M5-01/handoff_M5-01.md`, `evidence/m5/M5-01/README.md` | see git log | Required to re-pin `worker/image-lock.json` |
-| M5-02 | DONE | `evidence/m5/M5-02/handoff_M5-02.md` | see git log | n/a |
-| M5-03 | DONE | `evidence/m5/M5-03/handoff_M5-03.md` | see git log | n/a |
-| M5-04 | DONE | `evidence/m5/M5-04/handoff_M5-04.md` | see git log | n/a |
-| M5-05 | DONE | `evidence/m5/M5-05/handoff_M5-05.md` | see git log | n/a |
-| M5-06 | DONE | `evidence/m5/M5-06/handoff_M5-06.md` | see git log | n/a |
-| M5-07 | DONE | `evidence/m5/M5-07/handoff_M5-07.md` | see git log | n/a |
+| M5-01 | DONE (re-pin pending) | `evidence/m5/M5-01/handoff_M5-01.md`, `evidence/m5/M5-01/README.md` | aa3c0ce | Required to re-pin `worker/image-lock.json` |
+| M5-02 | DONE | `evidence/m5/M5-02/handoff_M5-02.md` | aa3c0ce | n/a |
+| M5-03 | DONE | `evidence/m5/M5-03/handoff_M5-03.md` | aa3c0ce | n/a |
+| M5-04 | DONE | `evidence/m5/M5-04/handoff_M5-04.md` | aa3c0ce | n/a |
+| M5-05 | DONE | `evidence/m5/M5-05/handoff_M5-05.md` | aa3c0ce | n/a |
+| M5-06 | DONE | `evidence/m5/M5-06/handoff_M5-06.md` | aa3c0ce | n/a |
+| M5-07 | DONE | `evidence/m5/M5-07/handoff_M5-07.md` | aa3c0ce | n/a |
 
 **M5 notes.** The worker images rebuild reproducibly at a fixed path (`evidence/docker/build-20261212/digest_check.txt`), but `worker/image-lock.json` still holds the M0–M4 digests until a reviewer approves the re-pin. The worker start digest check runs only when `KAI_ENFORCE_ROOTFS_DIGEST=1` is set. The new `--staging` mode of `worker/build_rootfs.sh` has not yet been run. The suite has 122 tests and passes in WSL and from a fresh path (`evidence/m5/M5-06/`).
 
