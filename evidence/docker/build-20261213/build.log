@@ -1,0 +1,139 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.49kB 0.0s done
+#1 DONE 0.1s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 ...
+
+#3 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 1.1s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 CACHED
+
+#5 [internal] load metadata for docker.io/library/ubuntu:24.04@sha256:80dd3c3b9c6cecb9f1667e9290b3bc61b78c2678c02cbdae5f0fea92cc6734ab
+#5 DONE 0.0s
+
+#6 [context kai-build] load .dockerignore
+#6 transferring kai-build: 2B done
+#6 DONE 0.0s
+
+#7 [internal] load .dockerignore
+#7 transferring context: 219B 0.0s done
+#7 DONE 0.1s
+
+#8 [worker-images 1/4] FROM docker.io/library/ubuntu:24.04@sha256:80dd3c3b9c6cecb9f1667e9290b3bc61b78c2678c02cbdae5f0fea92cc6734ab
+#8 DONE 0.0s
+
+#9 [context kai-build] load from client
+#9 transferring kai-build: 445B 0.0s done
+#9 DONE 0.1s
+
+#10 [internal] load build context
+#10 transferring context: 219.15kB 0.3s done
+#10 DONE 0.4s
+
+#8 [worker-images 1/4] FROM docker.io/library/ubuntu:24.04@sha256:80dd3c3b9c6cecb9f1667e9290b3bc61b78c2678c02cbdae5f0fea92cc6734ab
+#8 CACHED
+
+#11 [worker-images 2/4] COPY worker/ /build/repo/worker/
+#11 DONE 0.3s
+
+#12 [worker-images 3/4] COPY docker/ /build/repo/docker/
+#12 DONE 0.4s
+
+#13 [worker-images 4/4] RUN --mount=type=bind,from=kai-build,target=/in-cache,readonly     KAI_REQUIRE_LOCKED_DIGEST="0"     bash /build/repo/docker/build_worker_rootfs.sh /in-cache /opt/kai-worker /build/repo
+#13 1.888 ubuntu-noble-oci-amd64-root.tar.gz: OK
+#13 5.518 openjml-ubuntu-24.04-21.0.30.zip: OK
+#13 5.644 uv-x86_64-unknown-linux-gnu.tar.gz: OK
+#13 5.987 opa_linux_amd64_static: OK
+#13 9.856 Installed Python 3.12.8 in 2.77s
+#13 9.856  + cpython-3.12.8-linux-x86_64-gnu
+#13 26.10 Using CPython 3.12.8 interpreter at: /opt/kai-worker/rootfs-m0-v1/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12
+#13 26.82 Resolved 29 packages in 704ms
+#13 29.15 Prepared 29 packages in 2.32s
+#13 29.28 Installed 29 packages in 135ms
+#13 29.28  + annotated-types==0.8.0
+#13 29.28  + anyio==4.16.0
+#13 29.28  + attrs==26.1.0
+#13 29.28  + certifi==2026.11.20
+#13 29.28  + click==8.5.1
+#13 29.28  + fastapi==0.115.6
+#13 29.28  + h11==0.16.0
+#13 29.28  + httpcore==1.0.9
+#13 29.29  + httpx==0.28.1
+#13 29.29  + hypothesis==6.122.3
+#13 29.29  + idna==3.21
+#13 29.29  + iniconfig==2.3.1
+#13 29.29  + jsonschema==4.23.0
+#13 29.29  + jsonschema-specifications==2025.9.1
+#13 29.29  + packaging==26.4
+#13 29.29  + pluggy==1.7.0
+#13 29.29  + pydantic==2.10.3
+#13 29.29  + pydantic-core==2.27.1
+#13 29.29  + pytest==8.3.4
+#13 29.29  + referencing==0.37.0
+#13 29.29  + rpds-py==2026.9.1
+#13 29.29  + ruamel-yaml==0.18.6
+#13 29.29  + ruamel-yaml-clib==0.2.15
+#13 29.29  + sortedcontainers==2.4.0
+#13 29.29  + sqlglot==25.34.0
+#13 29.29  + starlette==0.41.3
+#13 29.29  + typing-extensions==4.16.0
+#13 29.29  + uvicorn==0.34.0
+#13 29.29  + z3-solver==4.13.4.0
+#13 49.05 {
+#13 49.05   "algorithm": "KAI-ROOTFS-V1",
+#13 49.05   "images": {
+#13 49.05     "rootfs-m0-v1": {
+#13 49.05       "built": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+#13 49.05       "locked": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+#13 49.05       "match": false
+#13 49.05     },
+#13 49.05     "rootfs-m2-v1": {
+#13 49.05       "built": "sha256:108253270997a24ab298f8ba219c931ea5e0f4916215079ad126daaf4e1d8917",
+#13 49.05       "locked": "sha256:fbea381f9c3c1f97f23dfcac27dad8a171f6f06635ebdc7886e0ec3d03e85e1d",
+#13 49.05       "match": false
+#13 49.05     }
+#13 49.05   },
+#13 49.05   "all_match": false
+#13 49.05 }
+#13 49.05 WORKER_IMAGES_READY out=/opt/kai-worker
+#13 DONE 65.0s
+
+#14 [stage-1 2/9] RUN groupadd -g 10001 kai     && useradd -u 10001 -g 10001 -m -d /home/kai -s /usr/sbin/nologin kai
+#14 CACHED
+
+#15 [stage-1 3/9] COPY --from=worker-images /opt/kai-worker /opt/kai-worker
+#15 CACHED
+
+#16 [stage-1 4/9] COPY src/ /app/src/
+#16 DONE 0.4s
+
+#17 [stage-1 5/9] COPY worker/ /app/worker/
+#17 DONE 0.4s
+
+#18 [stage-1 6/9] COPY --from=worker-images /opt/kai-worker/image-lock.json /app/worker/image-lock.json
+#18 DONE 0.5s
+
+#19 [stage-1 7/9] COPY tools/ /app/tools/
+#19 DONE 0.3s
+
+#20 [stage-1 8/9] COPY pyproject.toml /app/
+#20 DONE 0.4s
+
+#21 [stage-1 9/9] WORKDIR /app
+#21 DONE 0.4s
+
+#22 exporting to image
+#22 exporting layers
+#22 exporting layers 0.9s done
+#22 writing image sha256:0bad6e21809064acf41b31c669ff8e826b254a5315c608f1eacc845f2e7e928d 0.0s done
+#22 naming to docker.io/library/kai-verifier:dev 0.1s done
+#22 DONE 1.1s
+BUILD_EXIT=0
