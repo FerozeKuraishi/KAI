@@ -1,0 +1,19 @@
+{
+  "id": "plan_ollama",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "scripts/ollama_dispatch.py": "sha256:6a70ad6b645b640b988d3306866c59445b1fbe8a4f8427dd7abf6d00a62891f8",
+    "snippet:current plan section '## Hand a ticket to a local agent'": "sha256:95792e35f5ca148f2d7911a104da95b926cedac3b00020111ebf5c1ead61ea8c"
+  },
+  "prompt_sha256": "sha256:63f0f99e232a5bbde63f3fd05affaefc1c16003402c4c7af341e2eb985e6eb71",
+  "estimated_prompt_tokens": 5246,
+  "num_ctx": 16384,
+  "num_predict": 3000,
+  "wall_seconds": 194.8,
+  "prompt_eval_count": 4093,
+  "eval_count": 932,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 194.7
+}

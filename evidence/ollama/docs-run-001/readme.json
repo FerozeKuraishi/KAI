@@ -1,0 +1,18 @@
+{
+  "id": "readme",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "README.md": "sha256:4e6ea7b65df5e89ed67b848e1f09c876e554049b7a6c1097a49fd3ddf8f97faf"
+  },
+  "prompt_sha256": "sha256:8b11575d6860249a11b49fdf878094e12aa005bcd480056660749c1e948af013",
+  "estimated_prompt_tokens": 4120,
+  "num_ctx": 16384,
+  "num_predict": 4500,
+  "wall_seconds": 187.1,
+  "prompt_eval_count": 3575,
+  "eval_count": 2936,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 187.1
+}

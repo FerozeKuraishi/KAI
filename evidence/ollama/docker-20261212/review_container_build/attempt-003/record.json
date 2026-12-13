@@ -1,0 +1,33 @@
+{
+  "id": "review_container_build",
+  "attempt_dir": "review_container_build/attempt-003",
+  "started_at": "2026-12-13T04:32:31+00:00",
+  "model": "granite4.2:8b",
+  "model_digest": "f586c02fdecdf151b656207c339aa003997345774a41768bac1fd6d2fb85913b",
+  "options": {
+    "num_ctx": 12288,
+    "num_predict": 2000,
+    "temperature": 0
+  },
+  "think": false,
+  "system_prompt_sha256": "sha256:dc925e84d905cd7f2d78a703a798215ef2f0f6697b840ffb9d4ed38785037a15",
+  "dispatcher_sha256": "sha256:5f4ce8ad82e6324800609b213d8108bb363a98802f8c4ec60e0e4b18e88432ab",
+  "state": "BLOCKED",
+  "input_hashes": {
+    "evidence/ollama/docker-20261212/SPEC.md": "sha256:66cc4c056d040210081d19ecc1387b096338634ba59585c561c3d8b89a2997b1",
+    "Dockerfile": "sha256:10d9b9b7605dfac5106cb6736bdc70f64e6ef1486ffb6bf70ee466cad6896c3b",
+    ".dockerignore": "sha256:17ed3126d784ab83d61ce3b457737ae78887875168c2976c1adc12743173db76",
+    "docker/build_worker_rootfs.sh": "sha256:5c85dcd33a933797829946d3c42d4889d7b49237ae7bfbe901bcc45a510d9a9e"
+  },
+  "prompt_sha256": "sha256:ac691b2d7a991931c2eab4d1e69751567c7e84f5d218525a87538d61db849d6c",
+  "estimated_prompt_tokens": 5301,
+  "wall_seconds": 192.9,
+  "reply_model": "granite4.2:8b",
+  "reply_sha256": "sha256:fbcb33a46bade4a2f954659cb5d20072f01a927d2fdd036b5647222beda986a4",
+  "prompt_eval_count": 5804,
+  "eval_count": 2000,
+  "done": true,
+  "done_reason": "length",
+  "total_duration_s": 192.9,
+  "reason": "output budget reached; revise the packet or raise num_predict"
+}

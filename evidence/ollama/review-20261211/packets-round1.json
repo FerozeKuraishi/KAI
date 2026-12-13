@@ -1,0 +1,34 @@
+﻿[
+    {
+        "id":  "sql_review",
+        "context_files":  [
+                              "src/kai_verifier/adapters/sql/worker_sql_runner.py"
+                          ],
+        "num_predict":  2400,
+        "model":  "qwen2.5-coder:14b",
+        "num_ctx":  16384,
+        "task":  "Review for false PROVEN claims. Focus on hidden nonempty string constraints, sqlglot 25.34.0 CTE AST compatibility, unsupported clauses and column qualifiers. Propose a minimal patch for hidden string assumptions and robust CTE rejection. Give exact reproducer queries using table orders and tenant_id=:t. Keep other issues as precise follow-up findings. Return concise findings and a unified diff."
+    },
+    {
+        "id":  "java_review",
+        "context_files":  [
+                              "src/kai_verifier/adapters/openjml/openjml_adapter.py"
+                          ],
+        "num_predict":  2400,
+        "model":  "qwen2.5-coder:14b",
+        "num_ctx":  16384,
+        "task":  "Audit requested-method binding. Identify false proof risks from short-name matching, overloads, missing target fallback and clause mapping. Propose smallest fail-closed correction preserving existing Class.method requests and real pinned OpenJML output. Give a unified diff and necessary targeted acceptance checks. No invented results."
+    },
+    {
+        "id":  "http_review",
+        "context_files":  [
+                              "src/kai_verifier/api.py",
+                              "src/kai_verifier/config.py"
+                          ],
+        "num_predict":  2200,
+        "think":  false,
+        "model":  "granite4.2:8b",
+        "num_ctx":  16384,
+        "task":  "Propose minimal code changes to enforce max_request_bytes during streamed body ingestion, including absent or false content-length, and reject duplicate JSON object keys and nonfinite constants at all depths with 422. Preserve existing error contracts and auth. Return patch plus meaningful checks for normal input, chunked overlimit input, and duplicate keys."
+    }
+]

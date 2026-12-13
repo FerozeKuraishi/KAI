@@ -1,0 +1,221 @@
+diff --git a/src/kai_verifier/adapters/openjml/openjml_adapter.py b/src/kai_verifier/adapters/openjml/openjml_adapter.py
+index 9278c43..235074b 100644
+--- a/src/kai_verifier/adapters/openjml/openjml_adapter.py
++++ b/src/kai_verifier/adapters/openjml/openjml_adapter.py
+@@ -96,7 +96,29 @@ def _parse_smt_scalar(raw: str) -> int | bool | str | None:
+     return s
+ 
+ 
+-def parse_openjml_output(stdout: str, stderr: str, target_method_short: str, max_warnings: int = 100) -> dict[str, Any]:
++def _normalize_method_ref(ref: str) -> str:
++    return re.sub(r"\s+", "", ref)
++
++
++def _method_matches(fqm: str, target: str) -> bool:
++    """Match a completed OpenJML proof block name against the requested entrypoint.
++
++    ``target`` is ``Class.method`` or ``Class.method(type,...)``, optionally package-qualified.
++    The class must be named: a bare method name never matches. Without a parameter list the
++    target matches every overload, so overloads are reported as ambiguous by the caller.
++    """
++    fqm_n = _normalize_method_ref(fqm)
++    target_n = _normalize_method_ref(target)
++    if "(" in target_n:
++        candidate, wanted = fqm_n, target_n
++    else:
++        candidate, wanted = fqm_n.split("(")[0], target_n
++    if "." not in wanted:
++        return False
++    return candidate == wanted or candidate.endswith("." + wanted)
++
++
++def parse_openjml_output(stdout: str, stderr: str, target_method: str, max_warnings: int = 100) -> dict[str, Any]:
+     summary_m = SUMMARY_RE.search(stdout)
+     summary = {k: int(v) for k, v in summary_m.groupdict().items()} if summary_m else None
+ 
+@@ -118,14 +140,13 @@ def parse_openjml_output(stdout: str, stderr: str, target_method_short: str, max
+     for bm in block_re.finditer(stdout):
+         method_blocks.append((bm.group("fqm"), bm.group(0)))
+ 
+-    target_block = ""
+-    for fqm, full_blk in method_blocks:
+-        base_name = fqm.split("(")[0].split(".")[-1]
+-        if base_name == target_method_short or fqm.startswith(target_method_short):
+-            target_block = full_blk
+-            break
+-    if not target_block:
+-        target_block = stdout
++    # Proof evidence must come from exactly one completed block for the requested method.
++    # No match (wrong class or method) or several (unqualified overloads) leaves the target
++    # block empty, so no feasibility or validation evidence is attributed to the request.
++    matching_blocks = [(fqm, blk) for fqm, blk in method_blocks if _method_matches(fqm, target_method)]
++    target_resolution = "unique" if len(matching_blocks) == 1 else ("missing" if not matching_blocks else "ambiguous")
++    target_block = matching_blocks[0][1] if target_resolution == "unique" else ""
++    matched_methods = [fqm for fqm, _ in matching_blocks]
+ 
+     feas_checks: list[dict[str, Any]] = []
+     for fm in FEAS_LINE_RE.finditer(target_block):
+@@ -145,7 +166,8 @@ def parse_openjml_output(stdout: str, stderr: str, target_method_short: str, max
+         for f in feas_checks
+     )
+     target_validated = (
+-        "Method assertions are validated" in target_block
++        target_resolution == "unique"
++        and "Method assertions are validated" in target_block
+         and " - no warnings" in target_block
+         and len(failures) == 0
+     )
+@@ -206,6 +228,9 @@ def parse_openjml_output(stdout: str, stderr: str, target_method_short: str, max
+         "precondition_feasible_ok": precondition_ok,
+         "normal_return_feasible_ok": normal_return_ok,
+         "infeasible_flagged": infeasible_flagged,
++        "target_method": target_method,
++        "target_resolution": target_resolution,
++        "matched_methods": matched_methods,
+         "target_method_validated": target_validated,
+         "warning_limit_saturated": len(failures) >= max_warnings,
+         "warnings": warnings,
+@@ -325,9 +350,6 @@ class OpenJMLAdapter(VerifierAdapter):
+             else:
+                 mapped[ob.id] = m
+ 
+-        ep_parts = request.artifact.entrypoint.split("(")[0].split(".")
+-        target_method_short = ep_parts[-1] if len(ep_parts) >= 2 else request.artifact.entrypoint
+-
+         argv = [
+             WORKER_OPENJML,
+             *PINNED_OPENJML_FLAGS,
+@@ -343,7 +365,7 @@ class OpenJMLAdapter(VerifierAdapter):
+             metadata={
+                 "mapped_obligations": mapped,
+                 "unmapped_reasons": unmapped_reasons,
+-                "target_method_short": target_method_short,
++                "target_method": request.artifact.entrypoint,
+                 "pinned_settings": {
+                     "code_math": "safe",
+                     "spec_math": "bigint",
+@@ -374,7 +396,7 @@ class OpenJMLAdapter(VerifierAdapter):
+         parsed = parse_openjml_output(
+             stdout=wr.stdout,
+             stderr=wr.stderr,
+-            target_method_short=prepared.metadata["target_method_short"],
++            target_method=prepared.metadata["target_method"],
+             max_warnings=100,
+         )
+         return RawVerificationOutcome(
+@@ -454,6 +476,28 @@ class OpenJMLAdapter(VerifierAdapter):
+             w_line = m["line"]
+             ckind = m["clause_kind"]
+ 
++            resolution = parsed.get("target_resolution")
++            if resolution != "unique":
++                matched_methods = parsed.get("matched_methods") or []
++                detail = (
++                    f"no completed OpenJML proof block matches entrypoint {request.artifact.entrypoint!r}"
++                    if resolution == "missing"
++                    else f"entrypoint {request.artifact.entrypoint!r} matches several proof blocks {matched_methods}; "
++                    "give the parameter types, e.g. Class.method(int,int)"
++                )
++                results.append(
++                    ObligationResult(
++                        id=ob.id,
++                        status=VerdictStatus.INCONCLUSIVE,
++                        assurance=AssuranceClass.DEDUCTIVE,
++                        verified_artifact="java_source",
++                        scope=scope_str,
++                        locator=ob.locator,
++                        reason=f"Proof evidence is not attributable to the requested method: {detail}",
++                    )
++                )
++                continue
++
+             if parsed.get("infeasible_flagged") or not parsed.get("precondition_feasible_ok"):
+                 results.append(
+                     ObligationResult(
+diff --git a/src/kai_verifier/adapters/sql/worker_sql_runner.py b/src/kai_verifier/adapters/sql/worker_sql_runner.py
+index 3a44e48..63404a0 100644
+--- a/src/kai_verifier/adapters/sql/worker_sql_runner.py
++++ b/src/kai_verifier/adapters/sql/worker_sql_runner.py
+@@ -36,14 +36,28 @@ ALLOWED_WHERE_NODES: tuple[type[exp.Expression], ...] = (
+     exp.Neg,
+ )
+ 
+-FORBIDDEN_SELECT_CLAUSES: tuple[str, ...] = (
+-    "joins",
+-    "group",
+-    "having",
+-    "distinct",
+-    "windows",
+-    "qualify",
+-    "laterals",
++# Allowlist of populated SELECT arguments. Any other populated key (CTEs, joins, grouping,
++# DISTINCT, INTO, locks, ...) is rejected. Key names are version-sensitive in sqlglot
++# (e.g. "with" in 25.34 vs "with_" later), so the guard never relies on a denylisted key name.
++ALLOWED_SELECT_ARGS: frozenset[str] = frozenset(
++    {"expressions", "from", "from_", "where", "order", "limit", "offset"}
++)
++
++# Tree-wide constructs outside the verified fragment, checked by node type.
++FORBIDDEN_NODES: tuple[type[exp.Expression], ...] = (
++    exp.With,
++    exp.CTE,
++    exp.Subquery,
++    exp.Exists,
++    exp.AggFunc,
++    exp.Window,
++    exp.Join,
++    exp.Lateral,
++    exp.Union,
++    exp.Null,
++    exp.Is,
++    exp.Like,
++    exp.ILike,
+ )
+ 
+ 
+@@ -85,17 +99,13 @@ def parse_and_validate_select(sql_text: str, dialect: str, expected_table: str)
+     if not isinstance(stmt, exp.Select):
+         raise UnsupportedSQLError(f"Only single-table SELECT is supported, got {type(stmt).__name__}")
+ 
+-    if stmt.args.get("with_") is not None:
+-        raise UnsupportedSQLError("CTEs (WITH) are unsupported in M2-01 fragment")
+-
+-    for clause_key in FORBIDDEN_SELECT_CLAUSES:
+-        val = stmt.args.get(clause_key)
+-        if val:
++    for clause_key, val in stmt.args.items():
++        if val and clause_key not in ALLOWED_SELECT_ARGS:
+             raise UnsupportedSQLError(f"Unsupported SELECT clause/modifier: {clause_key}")
+ 
+-    # Reject aggregates or subqueries anywhere in projections or predicates
++    # Reject CTEs, joins, aggregates, subqueries and NULL logic anywhere in the statement
+     for sub in stmt.walk():
+-        if isinstance(sub, (exp.Subquery, exp.Exists, exp.AggFunc, exp.Window, exp.Null, exp.Is, exp.Like, exp.ILike)):
++        if isinstance(sub, FORBIDDEN_NODES):
+             raise UnsupportedSQLError(f"Unsupported SQL construct: {type(sub).__name__}")
+ 
+     from_clause = stmt.args.get("from_") or stmt.args.get("from")
+@@ -138,12 +148,9 @@ class Z3SQLCompiler:
+             self.row_syms[col_lc] = self._mk_sym(f"row_{orig}", ctype)
+ 
+         self.caller_sym = self._mk_sym("caller_tenant", caller_tenant_type)
++        # The declared domain is every non-null value of each sort. Strings include ''; adding
++        # length or range restrictions here would hide bypasses outside the restricted domain.
+         self.constraints: list[Any] = []
+-        if caller_tenant_type == "string":
+-            self.constraints.append(z3.Length(self.caller_sym) > 0)
+-        for col_lc, ctype in self.columns.items():
+-            if ctype == "string":
+-                self.constraints.append(z3.Length(self.row_syms[col_lc]) > 0)
+ 
+         if caller_tenant_value is not None:
+             self.constraints.append(self.caller_sym == self._mk_val(caller_tenant_value, caller_tenant_type))
+@@ -152,8 +159,6 @@ class Z3SQLCompiler:
+         for pname, ptype in self.param_types.items():
+             ps = self._mk_sym(f"param_{pname}", ptype)
+             self.param_syms[pname] = ps
+-            if ptype == "string":
+-                self.constraints.append(z3.Length(ps) > 0)
+             if pname in self.bound_params:
+                 self.constraints.append(ps == self._mk_val(self.bound_params[pname], ptype))
+             elif caller_tenant_param and pname == caller_tenant_param:

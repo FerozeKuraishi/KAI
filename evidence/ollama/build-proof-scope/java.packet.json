@@ -1,0 +1,15 @@
+﻿{
+    "messages":  [
+                     {
+                         "content":  "Draft Python replacing only the method-block selection in parse_openjml_output. Match full OpenJML class.method or class.method(argTypes) identities exactly. Preserve bare method names only when unique. Require a complete block, no stdout fallback, and prevent crossing another start marker when a completion is absent. Use the selected block for failure diagnostics. Provide a concise implementation under 280 words with one sentence about integration; never execute anything. Current code follows.\r\ndef parse_openjml_output(stdout: str, stderr: str, target_method_short: str, max_warnings: int = 100) -\u003e dict[str, Any]:\r\n    summary_m = SUMMARY_RE.search(stdout)\r\n    summary = {k: int(v) for k, v in summary_m.groupdict().items()} if summary_m else None\r\n\r\n    failures: list[dict[str, Any]] = []\r\n    for m in VERIFY_DIAG_RE.finditer(stdout):\r\n        d = m.groupdict()\r\n        d[\"line\"] = int(d[\"line\"])\r\n        if d[\"assoc_line\"] is not None:\r\n            d[\"assoc_line\"] = int(d[\"assoc_line\"])\r\n        failures.append(d)\r\n\r\n    # Extract method-scoped sections between `Starting proof of \u003cfq_method\u003e` and `Completed proof of \u003cfq_method\u003e`\r\n    method_blocks: list[tuple[str, str]] = []\r\n    block_re = re.compile(\r\n        r\"Starting proof of (?P\u003cfqm\u003e\\S+) with prover (?P\u003cprover\u003e\\S+)\\n(?P\u003cbody\u003e.*?)\"\r\n        r\"Completed proof of (?P=fqm) with prover \\S+ - (?P\u003coutcome\u003e[^\\n]+)\",\r\n        re.DOTALL,\r\n    )\r\n    for bm in block_re.finditer(stdout):\r\n        method_blocks.append((bm.group(\"fqm\"), bm.group(0)))\r\n\r\n    target_block = \"\"\r\n    for fqm, full_blk in method_blocks:\r\n        base_name = fqm.split(\"(\")[0].split(\".\")[-1]\r\n        if base_name == target_method_short or fqm.startswith(target_method_short):\r\n            target_block = full_blk\r\n            break\r\n    if not target_block:\r\n        target_block = stdout\r\n\r\n    feas_checks: list[dict[str, Any]] = []\r\n    for fm in FEAS_LINE_RE.finditer(target_block):\r\n        fd = fm.groupdict()\r\n        fd[\"line\"] = int(fd[\"line\"])",
+                         "role":  "user"
+                     }
+                 ],
+    "options":  {
+                    "temperature":  0,
+                    "num_predict":  640,
+                    "num_ctx":  4096
+                },
+    "model":  "qwen2.5-coder:14b",
+    "stream":  false
+}

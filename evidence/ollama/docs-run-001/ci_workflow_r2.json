@@ -1,0 +1,18 @@
+{
+  "id": "ci_workflow_r2",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "evidence/ollama/docs-run-001/ci_workflow.yml": "sha256:b07c0664d86914cd2f4789e9f2f648f7f83e1dcafbe18db811a20e7298f9e1fa"
+  },
+  "prompt_sha256": "sha256:9564882b5180ccffb86da313a629d91c9a251d7eb3d15666083eb040c855c50e",
+  "estimated_prompt_tokens": 1048,
+  "num_ctx": 16384,
+  "num_predict": 1500,
+  "wall_seconds": 238.8,
+  "prompt_eval_count": 912,
+  "eval_count": 580,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 238.8
+}

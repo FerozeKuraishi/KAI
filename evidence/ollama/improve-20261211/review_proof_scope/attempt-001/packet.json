@@ -1,0 +1,11 @@
+{
+  "id": "review_proof_scope",
+  "model": "granite4.2:8b",
+  "think": false,
+  "task": "Review this diff. Acceptance: (a) the SQL domain is every non-null value, so an empty-string tenant bypass must be VIOLATED with a validated witness; (b) CTEs and any SELECT clause outside expressions/from/where/order/limit/offset must be UNSUPPORTED with pinned sqlglot 25.34.0; (c) an OpenJML proof is attributed only to exactly one completed proof block for the requested Class.method or Class.method(types); missing or ambiguous targets give INCONCLUSIVE. List at most 6 concrete defects or acceptance gaps in this diff, each one line with the hunk it concerns. If none, say NONE. No praise, no restating the diff.",
+  "context_files": [
+    "evidence/ollama/improve-20261211/review/diff_proof_scope.patch"
+  ],
+  "num_ctx": 8192,
+  "num_predict": 700
+}

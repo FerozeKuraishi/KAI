@@ -1,0 +1,16 @@
+{
+  "limits": [
+    {
+      "name": "max_request_bytes",
+      "bytes": 2097152
+    },
+    {
+      "name": "max_expanded_bundle_bytes",
+      "bytes": 4194304
+    },
+    {
+      "name": "max_single_file_bytes",
+      "bytes": 1048576
+    }
+  ]
+}

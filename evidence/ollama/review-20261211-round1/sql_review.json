@@ -1,0 +1,18 @@
+{
+  "id": "sql_review",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "src/kai_verifier/adapters/sql/worker_sql_runner.py": "sha256:7bc2a813db8fbefbdc276fbc3a574144cc3d5f9633d796f9964bedcb171fa112"
+  },
+  "prompt_sha256": "sha256:329bdba1fb6f2b024da80c1a82bcb7db37344311baf0076ec1e692949be185aa",
+  "estimated_prompt_tokens": 6874,
+  "num_ctx": 16384,
+  "num_predict": 2400,
+  "wall_seconds": 84.4,
+  "prompt_eval_count": 4884,
+  "eval_count": 956,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 84.4
+}

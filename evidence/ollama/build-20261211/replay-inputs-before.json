@@ -1,0 +1,206 @@
+[
+    {
+        "path":  "evaluation/corpus_manifest.json",
+        "sha256":  "52ce9275274b523b4d9667ac99f7f41740c6804405bed0cef45662c9cd18c3b9"
+    },
+    {
+        "path":  "evaluation/corpus_manifest.sha256",
+        "sha256":  "84a548e4efd3dd95cdde8134482777d5ba0ae653e00a228ebe283cb3a0216348"
+    },
+    {
+        "path":  "evaluation/cases/dev_cfg_01_yaml12_ok.json",
+        "sha256":  "084c8e0d1185670cc9181bba5894e02c01bc875982924afe7d952e3c6d7e69cc"
+    },
+    {
+        "path":  "evaluation/cases/dev_oj_01_auth_ok.json",
+        "sha256":  "f64322d3e63d0ae08604aacfce87dea7824b387da3ddc61ebf2f999bc9d75fdc"
+    },
+    {
+        "path":  "evaluation/cases/dev_oj_02_auth_bad.json",
+        "sha256":  "7baede2c76f056dea47baf59c36a019e772e277993857dd3c371492dfd46bb1f"
+    },
+    {
+        "path":  "evaluation/cases/dev_oj_03_auth_vacuous.json",
+        "sha256":  "5059a85248a7e7d180fcb4485cae7415598c65feee8fd378a4b6dc41f894d5cb"
+    },
+    {
+        "path":  "evaluation/cases/dev_orm_01_valid_binding.json",
+        "sha256":  "e1a37135e5eb13ddeaaeeedf89b4cc69cb149fb2615990c701c294e59a61e737"
+    },
+    {
+        "path":  "evaluation/cases/dev_orm_02_missing_provenance.json",
+        "sha256":  "82d14c9f379b221ae398b854a9097f8dc187254cc89881f421f638e81195f483"
+    },
+    {
+        "path":  "evaluation/cases/dev_rego_01_match_ok.json",
+        "sha256":  "311a88ac5555791eabb80c25967f340c61176e23e373e749cf65d134f308b29e"
+    },
+    {
+        "path":  "evaluation/cases/dev_sql_01_tenant_ok.json",
+        "sha256":  "42e033418fc5faeaae41fab9f5b44789fde8f5cd6f81df5783a2bbc59f34c9eb"
+    },
+    {
+        "path":  "evaluation/cases/dev_sql_02_or_public_bypass.json",
+        "sha256":  "acbc9be8ee9fcd968329aa0bcacd3bb178c09a61b64c4354e4eb93cafab35ead"
+    },
+    {
+        "path":  "evaluation/cases/dev_tf_01_private_db_ok.json",
+        "sha256":  "7836768f3082552b89384c2ae64221e0d7e88ae0d5692dd97505ef407f2847ef"
+    },
+    {
+        "path":  "evaluation/cases/dev_z3_01_auth_ok.json",
+        "sha256":  "6ce19a1274e272b81a6ddac9827abf65bbe30cd1e8b9a09f1124614567051e68"
+    },
+    {
+        "path":  "evaluation/cases/dev_z3_02_auth_bad.json",
+        "sha256":  "c008e66c36a43a26a79966a6e3324c2fc0bc9dfed751572e9d5d972309468706"
+    },
+    {
+        "path":  "evaluation/cases/ho_cfg_01_json_compliant.json",
+        "sha256":  "7f553353f6d77113a7fa54248a50ec09baab0e265aa9e2e8bc4feecaffa061fa"
+    },
+    {
+        "path":  "evaluation/cases/ho_cfg_02_prod_tls_off_defect.json",
+        "sha256":  "25da0006b1d98213ad8988f159dd7b69cd64cb980096fc5dfce468e0ec3194ab"
+    },
+    {
+        "path":  "evaluation/cases/ho_cfg_03_yaml_dup_key_override_defect.json",
+        "sha256":  "15716bb07063f48e0711932c9b2402d6d16bd76ce60b6c3941552b788405d7d9"
+    },
+    {
+        "path":  "evaluation/cases/ho_cfg_04_yaml_merge_key_defect.json",
+        "sha256":  "9f2f084e3a0130c4145c39025c078dd5265cd18928b08aa92f19d4448f72e36d"
+    },
+    {
+        "path":  "evaluation/cases/ho_cfg_05_unresolved_unknown_value.json",
+        "sha256":  "5675d33e5d1db6e3ac7184df6aef3f5996e9610a598409f7cd59d36250de0453"
+    },
+    {
+        "path":  "evaluation/cases/ho_oj_01_clamp_ok.json",
+        "sha256":  "ffe7f37f43f06a0f5394d6cdca1dca93da11585806adbf13300be44660e5518e"
+    },
+    {
+        "path":  "evaluation/cases/ho_oj_02_clamp_equal_bounds_defect.json",
+        "sha256":  "dcb5fe312cc693d6ace8cff551a65bf754e4551a51e3fb64d209f25e72dd5ec1"
+    },
+    {
+        "path":  "evaluation/cases/ho_oj_03_fee_overflow_defect.json",
+        "sha256":  "fb34bd4de48c11ecc004fc08073941294bedd03fa215dee20d854ec1fd841882"
+    },
+    {
+        "path":  "evaluation/cases/ho_oj_04_fee_bounded_ok.json",
+        "sha256":  "7f0834816435c4c3de6e1686225f7481d63bc95022d16c311e17abd940e2e3ad"
+    },
+    {
+        "path":  "evaluation/cases/ho_oj_05_withdraw_strict_lt_defect.json",
+        "sha256":  "201d8c538262fa03b6e036c4cc535648f1c28ac7d55c6c88db4342df7fd64dcb"
+    },
+    {
+        "path":  "evaluation/cases/ho_oj_06_throwing_todo_stub.json",
+        "sha256":  "3ea41bad7087bc23cd8e5618bed244f8f0bb9bf5a01c21055764f27303dd0432"
+    },
+    {
+        "path":  "evaluation/cases/ho_oj_07_contradictory_range.json",
+        "sha256":  "c4754417a17715b630ab385fd73a722f40b30a104a499103fd26b714cff33fe3"
+    },
+    {
+        "path":  "evaluation/cases/ho_oj_08_unmapped_jml_line.json",
+        "sha256":  "5eca5f03630cbe2811bd5b884852c0b73a2a5b0c786142e6d9c223e259d6d8b7"
+    },
+    {
+        "path":  "evaluation/cases/ho_orm_01_filtered_ledger_ok.json",
+        "sha256":  "9a3dc5250d758475b7b738b5f81166e5bcae68631974877a27669e950c851ba3"
+    },
+    {
+        "path":  "evaluation/cases/ho_orm_02_cross_org_binding_defect.json",
+        "sha256":  "316332468434c1944967befea569fe44d0224c5b77c4b3077910a082b80e30ea"
+    },
+    {
+        "path":  "evaluation/cases/ho_orm_03_unverified_binding_chain.json",
+        "sha256":  "6d02f4c2f9b0b6dac6a290757df9bbc403be0b778022ca73934a6409dc3d613e"
+    },
+    {
+        "path":  "evaluation/cases/ho_rego_01_same_tenant_admin_ok.json",
+        "sha256":  "e5613925862096a2593c1cf7be601d61c0f62eb16ce61c4945353e28def05bcd"
+    },
+    {
+        "path":  "evaluation/cases/ho_rego_02_viewer_delete_escalation_defect.json",
+        "sha256":  "0f9337cb9b807022dc4b8cadd36dff658851210f0ed56c0f7ca0a70251e07133"
+    },
+    {
+        "path":  "evaluation/cases/ho_rego_03_undefined_decision_nonpass.json",
+        "sha256":  "1e190a5278b06f602e8ab0be854eb9b0c5e804f17a31d3a31c5f021b221bef9f"
+    },
+    {
+        "path":  "evaluation/cases/ho_sql_01_compound_status_ok.json",
+        "sha256":  "3546e831085a80abe37e7457a1763584d826b322dab8bb6b5b2ac45bf1ad73d3"
+    },
+    {
+        "path":  "evaluation/cases/ho_sql_02_and_or_precedence_leak.json",
+        "sha256":  "6a13ed84455fc776253005e7bc7b6dbda85cef6c349889a6ae464efa350e6bc2"
+    },
+    {
+        "path":  "evaluation/cases/ho_sql_03_demorgan_negation_leak.json",
+        "sha256":  "ed62f59a6019c280b725cecba023e974971cb7646b918769f1b21c0b5e9e30d4"
+    },
+    {
+        "path":  "evaluation/cases/ho_sql_04_in_list_tenant_ok.json",
+        "sha256":  "5cff9cf5692ae0089926ce5c028bf9c31d3f4f08f3117f356a89984635d11140"
+    },
+    {
+        "path":  "evaluation/cases/ho_sql_05_vacuous_impossible_total.json",
+        "sha256":  "9aa08e5b40d315a47420f900998b21fe3808214cb96725f5cf05d237944668cb"
+    },
+    {
+        "path":  "evaluation/cases/ho_sql_06_unsupported_subquery.json",
+        "sha256":  "181f1fe8ea002a67a063befb272f2532c51847866e1251dc8ce2ef5fb7617a6a"
+    },
+    {
+        "path":  "evaluation/cases/ho_tf_01_ipv6_public_db_ingress_defect.json",
+        "sha256":  "e36acfddbed93dfb2b76c4a06eb782040da7d1b2e2873dc40ab2c4f41fe3ec60"
+    },
+    {
+        "path":  "evaluation/cases/ho_tf_02_rds_cluster_public_defect.json",
+        "sha256":  "892deeba118a8f66515cb0810f52e209bee889ff5555a6173f4a3e6f3bb5d579"
+    },
+    {
+        "path":  "evaluation/cases/ho_tf_03_computed_cidr_unknown.json",
+        "sha256":  "0583fd04f366b1a05c5262353b31b0bd98b738f04a6af84b92dfd30d06b2853c"
+    },
+    {
+        "path":  "evaluation/cases/ho_z3_01_quota_ok.json",
+        "sha256":  "0b2a39ef4c4bed55e8151205531412f68ed6e0bc6b6e7453bf25bf4ea24cdc7f"
+    },
+    {
+        "path":  "evaluation/cases/ho_z3_02_high_int32_overflow_defect.json",
+        "sha256":  "498828c3a463931e68007dd0f6228ce07d9b7a95c1f996e00c0bcd9e1d29aeb6"
+    },
+    {
+        "path":  "evaluation/cases/ho_z3_03_needle_pin_backdoor_defect.json",
+        "sha256":  "8da75702a2af0a3515bf5ae4e827101e45f44a0d3c23934030829d1821195a23"
+    },
+    {
+        "path":  "evaluation/cases/ho_z3_04_wrap32_increment_max_defect.json",
+        "sha256":  "fedd5d59ed1eeedca5dc67a1603916d0df002735746bc1579aa8f5bbe492331d"
+    },
+    {
+        "path":  "evaluation/cases/ho_z3_05_vacuous_contradiction.json",
+        "sha256":  "4db32123e8ba709b7d52f8733b91aead2bd06fee318b315b4ebb3b43441739a3"
+    },
+    {
+        "path":  "evaluation/cases/ho_z3_06_unsupported_mod_op.json",
+        "sha256":  "2062b217a1b35ec323426d32389873b4d77f713660adbc453e3f3ea2abf91988"
+    },
+    {
+        "path":  "evidence/m3/evaluation_report.md",
+        "sha256":  "368dcd6ee60ddb6fcea84046538b98d5efb38a7d6903fc4685343551c3095850"
+    },
+    {
+        "path":  "evidence/m3/evaluation_results.json",
+        "sha256":  "c35cd74eb5ded95308e836de801f75438645aae1d19fe65deb42fcd4755fca13"
+    },
+    {
+        "path":  "evidence/m3/handoff_M3-01.md",
+        "sha256":  "6877ec38b781f51fa6944a22edc9e963fc4de2171e64c6fdc235f41e32fe1581"
+    }
+]

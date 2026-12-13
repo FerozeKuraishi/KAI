@@ -1,0 +1,18 @@
+{
+  "id": "eval_replay",
+  "model": "qwen2.5-coder:14b",
+  "task": "evaluation/run_evaluation.py main() currently calls freeze_corpus(), which regenerates evaluation/cases/*.json and evaluation/corpus_manifest.json, and then overwrites the historical reports under evidence/m3/. Draft a function load_frozen_corpus(root: Path) -> tuple[dict, str, dict[str, bytes]] that reads evaluation/corpus_manifest.json, compares its SHA-256 (formatted 'sha256:<hex>') with the first token of evaluation/corpus_manifest.sha256, then reads every case's request_path (relative to root, which must stay inside root/evaluation/cases) and checks its bytes against entry['request_sha256'] (formatted 'sha256:<hex>'), raising CorpusIntegrityError on any mismatch, before any verifier is created. Return (manifest_dict, manifest_sha, {case_id: request_bytes}). Also draft the start of a main(argv) that takes a required --run-id, writes results under evidence/m3/runs/<run-id>/ and refuses an existing directory. Return one ```python block, no commentary.",
+  "context_snippets": [
+    {
+      "label": "manifest entry fields",
+      "text": "{\"case_id\": \"dev_cfg_01_yaml12_ok\", \"split\": \"development\", \"request_path\": \"evaluation/cases/dev_cfg_01_yaml12_ok.json\", \"request_sha256\": \"sha256:084c...\", \"artifact_hash\": \"sha256:...\", \"spec_hash\": \"sha256:...\", \"ground_truth_class\": \"correct\", \"acceptable_verdicts\": [\"CHECKED_INSTANCE\"]}"
+    },
+    {
+      "label": "corpus_manifest.sha256",
+      "text": "sha256:52ce9275274b523b4d9667ac99f7f41740c6804405bed0cef45662c9cd18c3b9  corpus_manifest.json"
+    }
+  ],
+  "num_ctx": 6144,
+  "num_predict": 1400,
+  "extract": "python"
+}

@@ -1,0 +1,15 @@
+1. FILE evidence/ollama/improve-20261211/review/new_readiness_and_recipe.txt – readiness probe does not call /ready endpoint; readiness report missing is collected but /ready HTTP response not defined to return 503 with missing capability names (only internal report has "missing").
+
+2. FILE evidence/ollama/improve-20261211/review/new_readiness_and_recipe.txt – CAPABILITY_REQUIREMENTS does not include requirements for capabilities without declared requirements; readiness fails closed only when requirements are missing from CAPABILITY_REQUIREMENTS (but a capability could exist without entry, leading to error "no readiness requirements declared" which is correct, however /ready must return 503 naming each registered capability whose tools are missing – the probe already computes missing per capability, but /ready HTTP handler not shown).
+
+3. FILE evidence/ollama/improve-20261211/review/new_readiness_and_recipe.txt – _PROBE_SCRIPT uses os.path.isfile(p) and os.access(p, os.X_OK) for executables; however WORKER_PYTHON etc. are likely paths like "/usr/bin/python3" which exist but may not be executable by the worker process in the isolated environment; missing detection could be inaccurate if path resolution differs.
+
+4. FILE evidence/ollama/improve-20261211/review/diff_runner.patch – worker_base validation allows absolute path but does not check that the directory exists or is writable; requirement only says must be an absolute Linux path, which is enforced, but no further safety check is required.
+
+5. FILE evidence/ollama/improve-20261211/review/new_readiness_and_recipe.txt – recipe does not verify OPA artifact hash at build time before copying; it checks OPA_SHA256 against the artifact in CACHE_DIR via sha256sum -c, which is correct, but the script also runs rootfs_digest.py and compares BUILT_DIGEST to LOCKED_DIGEST; however if the cache already contains a bad artifact, the check would fail because sha256sum -c validates it, so verification is present.
+
+6. FILE evidence/ollama/improve-20261211/review/new_readiness_and_recipe.txt – recipe creates staging directory but does not guarantee emptiness if KAI_STAGING_DIR is provided and non-empty; the script checks `if [ -n "$(ls -A "${STAGING_DIR}")" ]; then exit 1` which enforces emptiness, so that gap is closed.
+
+Only concrete defects or acceptance gaps:  
+1. FILE evidence/ollama/improve-20261211/review/new_readiness_and_recipe.txt – /ready HTTP endpoint not defined to return 503 naming each registered capability whose tools are missing (probe computes missing but no HTTP response contract shown).  
+2. FILE evidence/ollama/improve-20261211/review/new_readiness_and_recipe.txt – readiness fails closed only when CAPABILITY_REQUIREMENTS lacks entry; however the capability list includes all registered capabilities, and if a capability

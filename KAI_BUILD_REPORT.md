@@ -1,5 +1,7 @@
 # KAI — Complete Build Steps and Final Outcome Report
 
+Review update, 2026-12-11. The metrics below describe the original development corpus and release snapshot. The implementing agent also authored the cases labeled held-out, so independent evaluation remains outstanding. Subsequent direct HTTP review reproduced false proof claims for an empty-string SQL tenant bypass and a nonexistent Java entrypoint, plus acceptance of unsupported CTEs. See `docs/KAI_REVIEW_AND_ITERATION_PLAN.md` and `evidence/ollama/review-20261211/` for corrective work. Historical zero-false-proof counts apply only to the original corpus. The conventional baseline includes handwritten Python simulations and sampling, so its comparison does not establish performance against a production regression suite.
+
 - **Product:** KAI — Formal Verification Engine (`kai_verifier` package / `kai-verifier` headless service)
 - **Tagline:** *AI generates. KAI verifies. Break the illusion of correctness.*
 - **Workspace:** `E:\KAI` (`/mnt/e/KAI` in WSL2)
@@ -23,7 +25,7 @@ Starting from two design documents (`FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md
    - `terraform` (offline resolved Terraform plan JSON evaluator for public database ingress with `after_unknown` uncertainty preservation)
    - `rego` (pinned `OPA 1.0.0` `check` + `eval` inside `rootfs-m2-v1` with fail-closed undefined-decision handling)
 4. **Passed all 25 automated unit, conformance, security-boundary, and live HTTP integration tests** (`pytest tests/ -v`: `25 passed`).
-5. **Evaluated Research Hypotheses `H1`–`H5` on a frozen 46-case corpus (`12` development + `34` independently authored held-out cases)**:
+5. **Evaluated Research Hypotheses `H1`–`H5` on a frozen 46-case development corpus (`12` development + `34` implementer-authored cases labeled held-out)**:
    - **False proof / false pass claims:** **`0 / 46`** (`0` post-evaluation adapter repairs needed).
    - **Held-out defect detection:** **`15 / 15` (`100.0%`)** with **`100.0%` validated counterexample witnesses**, versus **`6 / 15` (`40.0%`)** for an equal-budget conventional boundary (`[0, 1, 2, 10, 100, 1000]`) + 200-sample seeded property-testing baseline (which also produced `16` false passes on defective/vacuous/ambiguous inputs).
    - **End-to-end HTTP verification latency:** **`p50 = 174.47 ms`**, **`p95 = 2729.69 ms`**, `0` timeouts, `0` setup errors.

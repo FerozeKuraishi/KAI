@@ -1,0 +1,18 @@
+{
+  "id": "dispatch_attempts",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "scripts/ollama_dispatch.py": "sha256:6a70ad6b645b640b988d3306866c59445b1fbe8a4f8427dd7abf6d00a62891f8"
+  },
+  "prompt_sha256": "sha256:559fc92e85a419681e6f1ba1b4c24e25df4b033efe8302e8aad091781093fe25",
+  "estimated_prompt_tokens": 3315,
+  "num_ctx": 8192,
+  "num_predict": 1500,
+  "wall_seconds": 42.7,
+  "prompt_eval_count": 2671,
+  "eval_count": 881,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 42.7
+}

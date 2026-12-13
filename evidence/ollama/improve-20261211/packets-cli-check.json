@@ -1,0 +1,11 @@
+[
+  {
+    "id": "cli_check",
+    "model": "qwen2.5-coder:14b",
+    "task": "Return a JSON object with one key, \"limits\", listing the integer byte limits defined in this file as {\"name\": ..., \"bytes\": ...} objects. Reply with exactly one ```json block.",
+    "context_files": ["src/kai_verifier/config.py"],
+    "num_ctx": 4096,
+    "num_predict": 400,
+    "extract": "json"
+  }
+]

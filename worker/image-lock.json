@@ -30,10 +30,13 @@
         "opa": {
           "version": "1.0.0",
           "binary": "/opt/opa/opa",
-          "artifact": "opa_linux_amd64_static"
+          "artifact": "opa_linux_amd64_static",
+          "sha256": "sha256:3985fb4814b3860511beac516f59c5509eee9fdc83dbe910b67f3999f743b901",
+          "source": "https://github.com/open-policy-agent/opa/releases/download/v1.0.0/opa_linux_amd64_static"
         }
       },
-      "retained_for": ["M2-04", "rego"]
+      "retained_for": ["M2-04", "rego"],
+      "build_recipe": "worker/build_rootfs_m2.sh"
     }
   }
 }

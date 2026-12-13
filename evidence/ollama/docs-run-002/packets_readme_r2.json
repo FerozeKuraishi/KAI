@@ -1,0 +1,24 @@
+[
+  {
+    "id": "readme_r2",
+    "model": "qwen2.5-coder:14b",
+    "num_ctx": 16384,
+    "num_predict": 5000,
+    "context_files": [
+      "evidence/ollama/docs-run-001/readme.md"
+    ],
+    "facts": [
+      "Finding 1: the title appears twice (H1 and the bold first line of the blockquote). Keep the H1 and remove the line \"> **KAI — Formal Verification Engine**\" and the empty \"> \" line after it from the blockquote. Keep the rest of the blockquote and the italic tagline.",
+      "Finding 2: in Prerequisites, replace the sentence \"Write this as a TODO in the README.\" with a line starting \"**TODO:** add a build script for rootfs-m2-v1 and pin the OPA artifact SHA-256 in worker/image-lock.json.\"",
+      "Finding 3: in Start the service, do not mention \"hard-coded paths\". Say: run inside WSL; set KAI_ROOT to the checkout path. Put `export KAI_ROOT=/mnt/e/KAI  # your checkout path inside WSL` as the first line of the bash block. Remove the sentence after the block about KAI_API_TOKEN (it is covered in Authentication and limits).",
+      "Finding 4: in Endpoints, add `401` (missing or invalid bearer token when KAI_API_TOKEN is set) to POST /v1/verifications and GET /v1/capabilities, and say /health and /ready are unauthenticated.",
+      "Finding 5: the illustrative report is wrong. Use exactly these values: verification_id \"kai-c2c51ce2e39d\", contract_version \"1.0\", overall_status \"PROVEN\", summary requested 1, proven 1 and all other counts 0; one result with id \"AUTH-001\", status \"PROVEN\", assurance \"deductive\", verified_artifact \"java_source\", scope \"Java source Authorization.approve under JML auth_v1_lightweight (code-math=safe, spec-math=bigint, check-feasibility=all)\", counterexamples [], counterexample_coverage \"none\", reason \"Discharged by OpenJML ESC (Authorization.jml:3) with feasible precondition and reachable normal return\"; omit witness_validated; all_requested_properties_proven true, all_supplied_test_obligations_proven null, ordinary_test_suite_executed false; evidence with artifact_hash \"sha256:ca19f2bbc3bee471fb465dde19e2bfa0ffe3f5b6e54a83d30ffb08efbd7e62b8\" and spec_hash \"sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b\". It must be valid JSON (no \"...\"). Introduce it as: \"Abbreviated report from the M1 release run (evidence/m1/release/m1_release_evidence.json); this OpenJML case is not the request above, and fields are omitted.\"",
+      "Finding 6: describe the request file in one plain sentence instead of the brace notation.",
+      "Finding 7: the CI gate section must state: --url defaults to env KAI_API_URL, --token to env KAI_API_TOKEN; policies strict_deductive and allow_concrete_instance; exit 0 policy satisfied, 1 policy not satisfied, 2 transport error or timeout; ci/github-actions-kai-gate.yml calls an existing KAI service set by the repository variable KAI_API_URL and secret KAI_API_TOKEN, and does not start KAI on a GitHub-hosted runner because the worker images and unprivileged user namespaces are not available there.",
+      "Finding 8: in Replay and tests, say both groups run from the project root (Windows) or checkout directory (WSL); add `python3.12 scripts/verify_m4_live_ci.py` (M4 live CI gate check) to WSL; say the test suite has 25 tests; rename the M3 bullet to \"M3 corpus evaluation (46 cases, self-assessed — see Status)\".",
+      "Finding 9: make Repository layout a bullet list with each directory in backticks, and make Documentation a bullet list of relative Markdown links, e.g. [API contract](docs/contracts/api-v1.md).",
+      "Keep everything else as in the draft, including the capability table rows unchanged."
+    ],
+    "task": "Revise the README draft (FILE evidence/ollama/docs-run-001/readme.md) by applying every finding. Return only the complete revised Markdown file, no commentary and no outer code fence."
+  }
+]

@@ -1,0 +1,112 @@
+........................................................................ [ 73%]
+..........................                                               [100%]
+==================================== PASSES ====================================
+__________________ test_main_fails_before_creating_a_verifier __________________
+----------------------------- Captured stderr call -----------------------------
+CORPUS_INTEGRITY_FAILURE: dev_oj_01_auth_ok: evaluation/cases/dev_oj_01_auth_ok.json hash sha256:df94ff1eadb21b1348a8f4bb2cd9965cb90adb8e67f94491d8d657f5920447cd != manifest sha256:f64322d3e63d0ae08604aacfce87dea7824b387da3ddc61ebf2f999bc9d75fdc
+_________________ test_main_refuses_an_existing_run_directory __________________
+----------------------------- Captured stderr call -----------------------------
+run directory already exists: /tmp/pytest-of-kai/pytest-0/test_main_refuses_an_existing_0
+__________________ test_unknown_only_id_fails_before_any_work __________________
+----------------------------- Captured stderr call -----------------------------
+error: --only names unknown packet IDs: typo (known: p1)
+=========================== short test summary info ============================
+PASSED tests/test_api_m1.py::test_http_health_readiness_capabilities_and_m0_reproduction
+PASSED tests/test_api_m1.py::test_http_validation_413_422_auth_manifest_and_mixed_aggregation
+PASSED tests/test_api_m1.py::test_http_bounded_instance_violation_precedence_and_503_saturation_recovery
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[artifact.bundle_hash]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[artifact.entrypoint]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[artifact.kind]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[contract_version]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[obligations.description]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[obligations.id]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[obligations.locator]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[options.engine]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[options.max_counterexamples_per_obligation]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[options.timeout_ms]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[scope.descriptive_assumptions]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[scope.entrypoint]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[scope.formal_assumptions]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[scope.requires_unformalized_assumptions]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[scope.test_manifest]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[scope.unverified_dependencies]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[specification.bundle_hash]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[specification.format]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[specification.id]
+PASSED tests/test_cache_key_v2.py::test_each_request_dimension_changes_the_key[specification.supplied_by]
+PASSED tests/test_cache_key_v2.py::test_dependency_order_is_keyed_because_reports_echo_it
+PASSED tests/test_cache_key_v2.py::test_documented_dimensions_cover_every_request_field
+PASSED tests/test_cache_key_v2.py::test_each_toolchain_dimension_changes_the_key[engine_version]
+PASSED tests/test_cache_key_v2.py::test_each_toolchain_dimension_changes_the_key[adapter_version]
+PASSED tests/test_cache_key_v2.py::test_each_toolchain_dimension_changes_the_key[worker_image_id]
+PASSED tests/test_cache_key_v2.py::test_each_toolchain_dimension_changes_the_key[worker_rootfs_digest]
+PASSED tests/test_cache_key_v2.py::test_each_toolchain_dimension_changes_the_key[capability_id]
+PASSED tests/test_cache_key_v2.py::test_each_toolchain_dimension_changes_the_key[engine]
+PASSED tests/test_cache_key_v2.py::test_semantics_and_bounds_change_the_key
+PASSED tests/test_cache_key_v2.py::test_schema_is_v2
+PASSED tests/test_cache_key_v2.py::test_http_cache_attribution_miss_hit_miss_and_disk_restart[supplier-path0-another-team-report_path0]
+PASSED tests/test_cache_key_v2.py::test_http_cache_attribution_miss_hit_miss_and_disk_restart[descriptive-path1-value1-report_path1]
+PASSED tests/test_configuration_adapter.py::test_config_conformance_yaml12_scalars_and_checked_instance
+PASSED tests/test_configuration_adapter.py::test_config_cross_field_missing_field_duplicates_aliases_nesting_and_unknowns
+PASSED tests/test_core.py::test_every_status_pair_precedence_and_universal_gate
+PASSED tests/test_core.py::test_mixed_assurance_and_warnings_block_universal_pass
+PASSED tests/test_core.py::test_test_manifest_flags
+PASSED tests/test_core.py::test_request_path_duplicate_nesting_and_payload_limits
+PASSED tests/test_core.py::test_secret_redaction_and_forbidden_build_tools
+PASSED tests/test_core.py::test_adapter_conformance_and_live_worker_failure_modes
+PASSED tests/test_core.py::test_admission_saturation_and_responsiveness_during_work
+PASSED tests/test_evaluation_replay.py::test_clean_corpus_loads_every_case
+PASSED tests/test_evaluation_replay.py::test_edited_fixture_stops_the_replay
+PASSED tests/test_evaluation_replay.py::test_edited_manifest_stops_the_replay
+PASSED tests/test_evaluation_replay.py::test_request_path_outside_cases_is_rejected
+PASSED tests/test_evaluation_replay.py::test_main_fails_before_creating_a_verifier
+PASSED tests/test_evaluation_replay.py::test_main_refuses_an_existing_run_directory
+PASSED tests/test_m4_integration.py::test_provenance_cache_hit_and_invalidation_across_all_dimensions
+PASSED tests/test_m4_integration.py::test_contract_version_rejection
+PASSED tests/test_m4_integration.py::test_ci_gate_universal_success_violation_partial_transport_error_and_timeout
+PASSED tests/test_ollama_dispatch.py::test_markdown_extraction_keeps_raw_reply_draft_and_record_apart
+PASSED tests/test_ollama_dispatch.py::test_json_extraction_draft_and_metadata_parse_separately
+PASSED tests/test_ollama_dispatch.py::test_record_identifies_model_options_and_prompt
+PASSED tests/test_ollama_dispatch.py::test_unparseable_json_draft_is_blocked
+PASSED tests/test_ollama_dispatch.py::test_retry_preserves_first_attempt
+PASSED tests/test_ollama_dispatch.py::test_unknown_only_id_fails_before_any_work
+PASSED tests/test_ollama_dispatch.py::test_packet_ids_must_be_safe_directory_names[]
+PASSED tests/test_ollama_dispatch.py::test_packet_ids_must_be_safe_directory_names[../x]
+PASSED tests/test_ollama_dispatch.py::test_packet_ids_must_be_safe_directory_names[a/b]
+PASSED tests/test_ollama_dispatch.py::test_packet_ids_must_be_safe_directory_names[CON]
+PASSED tests/test_ollama_dispatch.py::test_packet_ids_must_be_safe_directory_names[nul.txt]
+PASSED tests/test_ollama_dispatch.py::test_packet_ids_must_be_safe_directory_names[x.]
+PASSED tests/test_ollama_dispatch.py::test_packet_ids_must_be_safe_directory_names[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]
+PASSED tests/test_ollama_dispatch.py::test_packet_ids_must_be_safe_directory_names[spa ce]
+PASSED tests/test_openjml_adapter.py::test_openjml_conformance_and_live_m0_fixtures
+PASSED tests/test_openjml_adapter.py::test_openjml_unmapped_id_warning_on_exit_zero_and_witnessless_failure
+PASSED tests/test_orm_capture_adapter.py::test_orm_capture_conformance_correct_binding_wrong_tenant_and_missing_provenance
+PASSED tests/test_readiness.py::test_every_registered_capability_declares_requirements
+PASSED tests/test_readiness.py::test_all_present_is_ready_with_one_probe_per_image
+PASSED tests/test_readiness.py::test_missing_opa_names_rego_only
+PASSED tests/test_readiness.py::test_failed_image_marks_only_its_capabilities
+PASSED tests/test_readiness.py::test_capability_without_requirements_fails_closed
+PASSED tests/test_readiness.py::test_ready_endpoint_returns_503_with_probe_payload
+PASSED tests/test_rego_adapter.py::test_rego_conformance_matching_missing_tenant_and_undefined_decision
+PASSED tests/test_review_hardening.py::test_sql_domain_and_cte_through_http[SELECT id FROM orders WHERE tenant_id = :t OR tenant_id = ''-VIOLATED]
+PASSED tests/test_review_hardening.py::test_sql_domain_and_cte_through_http[SELECT id FROM orders WHERE tenant_id = :t-PROVEN]
+PASSED tests/test_review_hardening.py::test_sql_domain_and_cte_through_http[WITH orders AS (SELECT id, tenant_id FROM other_orders) SELECT id FROM orders WHERE tenant_id = :t-UNSUPPORTED]
+PASSED tests/test_review_hardening.py::test_java_missing_target_through_http
+PASSED tests/test_review_hardening.py::test_java_parser_requires_unique_target_evidence
+PASSED tests/test_review_hardening.py::test_http_rejects_ambiguous_json[{"artifact": {}, "artifact": {}}]
+PASSED tests/test_review_hardening.py::test_http_rejects_ambiguous_json[{"options": {"engine": "sql", "engine": "openjml"}}]
+PASSED tests/test_review_hardening.py::test_http_rejects_ambiguous_json[{"value": NaN}]
+PASSED tests/test_review_hardening.py::test_http_rejects_ambiguous_json[{"value": Infinity}]
+PASSED tests/test_review_hardening.py::test_http_rejects_ambiguous_json[{"value": -Infinity}]
+PASSED tests/test_review_hardening.py::test_http_rejects_ambiguous_json[{"value": 1e999}]
+PASSED tests/test_review_hardening.py::test_http_rejects_ambiguous_json[{"outer": {"k": 1, "k": 2}}]
+PASSED tests/test_review_hardening.py::test_stream_limit_stops_before_reading_remaining_body[headers0]
+PASSED tests/test_review_hardening.py::test_stream_limit_stops_before_reading_remaining_body[headers1]
+PASSED tests/test_sql_adapter.py::test_sql_conformance_proven_missing_filter_and_or_precedence_bypass
+PASSED tests/test_sql_adapter.py::test_sql_rejects_null_joins_aggregates_and_unsupported_operators
+PASSED tests/test_terraform_adapter.py::test_terraform_conformance_compliant_public_ingress_and_unknown_values
+PASSED tests/test_workbench_client.py::test_workbench_serves_ui_and_human_titled_cases
+PASSED tests/test_z3_adapter.py::test_z3_adapter_conformance_and_m0_models
+PASSED tests/test_z3_adapter.py::test_z3_numeric_boundaries_and_intermediate_overflow
+PASSED tests/test_z3_adapter.py::test_z3_unsupported_unknown_unreachable_and_witness_disagreement
+98 passed in 96.91s (0:01:36)

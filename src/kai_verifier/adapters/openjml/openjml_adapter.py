@@ -96,7 +96,29 @@ def _parse_smt_scalar(raw: str) -> int | bool | str | None:
     return s
 
 
-def parse_openjml_output(stdout: str, stderr: str, target_method_short: str, max_warnings: int = 100) -> dict[str, Any]:
+def _normalize_method_ref(ref: str) -> str:
+    return re.sub(r"\s+", "", ref)
+
+
+def _method_matches(fqm: str, target: str) -> bool:
+    """Match a completed OpenJML proof block name against the requested entrypoint.
+
+    ``target`` is ``Class.method`` or ``Class.method(type,...)``, optionally package-qualified.
+    The class must be named: a bare method name never matches. Without a parameter list the
+    target matches every overload, so overloads are reported as ambiguous by the caller.
+    """
+    fqm_n = _normalize_method_ref(fqm)
+    target_n = _normalize_method_ref(target)
+    if "(" in target_n:
+        candidate, wanted = fqm_n, target_n
+    else:
+        candidate, wanted = fqm_n.split("(")[0], target_n
+    if "." not in wanted:
+        return False
+    return candidate == wanted or candidate.endswith("." + wanted)
+
+
+def parse_openjml_output(stdout: str, stderr: str, target_method: str, max_warnings: int = 100) -> dict[str, Any]:
     summary_m = SUMMARY_RE.search(stdout)
     summary = {k: int(v) for k, v in summary_m.groupdict().items()} if summary_m else None
 
@@ -118,14 +140,13 @@ def parse_openjml_output(stdout: str, stderr: str, target_method_short: str, max
     for bm in block_re.finditer(stdout):
         method_blocks.append((bm.group("fqm"), bm.group(0)))
 
-    target_block = ""
-    for fqm, full_blk in method_blocks:
-        base_name = fqm.split("(")[0].split(".")[-1]
-        if base_name == target_method_short or fqm.startswith(target_method_short):
-            target_block = full_blk
-            break
-    if not target_block:
-        target_block = stdout
+    # Proof evidence must come from exactly one completed block for the requested method.
+    # No match (wrong class or method) or several (unqualified overloads) leaves the target
+    # block empty, so no feasibility or validation evidence is attributed to the request.
+    matching_blocks = [(fqm, blk) for fqm, blk in method_blocks if _method_matches(fqm, target_method)]
+    target_resolution = "unique" if len(matching_blocks) == 1 else ("missing" if not matching_blocks else "ambiguous")
+    target_block = matching_blocks[0][1] if target_resolution == "unique" else ""
+    matched_methods = [fqm for fqm, _ in matching_blocks]
 
     feas_checks: list[dict[str, Any]] = []
     for fm in FEAS_LINE_RE.finditer(target_block):
@@ -145,7 +166,8 @@ def parse_openjml_output(stdout: str, stderr: str, target_method_short: str, max
         for f in feas_checks
     )
     target_validated = (
-        "Method assertions are validated" in target_block
+        target_resolution == "unique"
+        and "Method assertions are validated" in target_block
         and " - no warnings" in target_block
         and len(failures) == 0
     )
@@ -206,6 +228,9 @@ def parse_openjml_output(stdout: str, stderr: str, target_method_short: str, max
         "precondition_feasible_ok": precondition_ok,
         "normal_return_feasible_ok": normal_return_ok,
         "infeasible_flagged": infeasible_flagged,
+        "target_method": target_method,
+        "target_resolution": target_resolution,
+        "matched_methods": matched_methods,
         "target_method_validated": target_validated,
         "warning_limit_saturated": len(failures) >= max_warnings,
         "warnings": warnings,
@@ -325,9 +350,6 @@ class OpenJMLAdapter(VerifierAdapter):
             else:
                 mapped[ob.id] = m
 
-        ep_parts = request.artifact.entrypoint.split("(")[0].split(".")
-        target_method_short = ep_parts[-1] if len(ep_parts) >= 2 else request.artifact.entrypoint
-
         argv = [
             WORKER_OPENJML,
             *PINNED_OPENJML_FLAGS,
@@ -343,7 +365,7 @@ class OpenJMLAdapter(VerifierAdapter):
             metadata={
                 "mapped_obligations": mapped,
                 "unmapped_reasons": unmapped_reasons,
-                "target_method_short": target_method_short,
+                "target_method": request.artifact.entrypoint,
                 "pinned_settings": {
                     "code_math": "safe",
                     "spec_math": "bigint",
@@ -374,7 +396,7 @@ class OpenJMLAdapter(VerifierAdapter):
         parsed = parse_openjml_output(
             stdout=wr.stdout,
             stderr=wr.stderr,
-            target_method_short=prepared.metadata["target_method_short"],
+            target_method=prepared.metadata["target_method"],
             max_warnings=100,
         )
         return RawVerificationOutcome(
@@ -453,6 +475,28 @@ class OpenJMLAdapter(VerifierAdapter):
             w_spec_file = m["worker_spec_file"]
             w_line = m["line"]
             ckind = m["clause_kind"]
+
+            resolution = parsed.get("target_resolution")
+            if resolution != "unique":
+                matched_methods = parsed.get("matched_methods") or []
+                detail = (
+                    f"no completed OpenJML proof block matches entrypoint {request.artifact.entrypoint!r}"
+                    if resolution == "missing"
+                    else f"entrypoint {request.artifact.entrypoint!r} matches several proof blocks {matched_methods}; "
+                    "give the parameter types, e.g. Class.method(int,int)"
+                )
+                results.append(
+                    ObligationResult(
+                        id=ob.id,
+                        status=VerdictStatus.INCONCLUSIVE,
+                        assurance=AssuranceClass.DEDUCTIVE,
+                        verified_artifact="java_source",
+                        scope=scope_str,
+                        locator=ob.locator,
+                        reason=f"Proof evidence is not attributable to the requested method: {detail}",
+                    )
+                )
+                continue
 
             if parsed.get("infeasible_flagged") or not parsed.get("precondition_feasible_ok"):
                 results.append(

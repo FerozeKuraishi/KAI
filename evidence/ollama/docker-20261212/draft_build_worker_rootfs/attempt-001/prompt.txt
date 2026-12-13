@@ -1,0 +1,312 @@
+FILE evidence/ollama/docker-20261212/SPEC.md
+<<<
+# KAI container image: build specification (orchestrator-written, 2026-12-12)
+
+Goal: one OCI image `kai-verifier` that runs the KAI HTTP service and contains both worker
+rootfs images, so verification runs need no WSL setup. Inside the container the service keeps
+its existing isolation: each verification run uses `unshare` + `pivot_root` into a read-only
+worker rootfs (worker/runner.py, Linux code path). Docker does NOT replace that sandbox.
+
+## Verified facts
+- Base image: `ubuntu:24.04@sha256:80dd3c3b9c6cecb9f1667e9290b3bc61b78c2678c02cbdae5f0fea92cc6734ab`
+  (already used by worker/Dockerfile). Its util-linux provides unshare, setpriv, prlimit;
+  coreutils provides timeout and env; bash and tar are present.
+- Pinned inputs (from worker/build_rootfs.sh, worker/build_rootfs_m2.sh, worker/image-lock.json),
+  supplied to the build as a named build context `kai-build` (a directory holding these files):
+  - ubuntu-noble-oci-amd64-root.tar.gz  sha256 9e5212c621bea2295dc0d73a237e48ef578e337214dbaee1142cc132d2450841
+  - openjml-ubuntu-24.04-21.0.30.zip    sha256 e1abe989d7e14c0d2b50e67fa15199e880fc83b67249e78594541b8e4d271c9a
+  - uv-x86_64-unknown-linux-gnu.tar.gz  sha256 22034760075b92487b326da5aa1a2a3e1917e2e766c12c0fd466fccda77013c7
+  - opa_linux_amd64_static              sha256 3985fb4814b3860511beac516f59c5509eee9fdc83dbe910b67f3999f743b901
+- docker/constraints.txt pins every Python package in the reference /opt/pylibs.
+- worker/rootfs_digest.py: `python3 worker/rootfs_digest.py <rootfs-dir>` prints `sha256:<hex>`.
+- The worker python inside a rootfs is
+  `<rootfs>/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12`.
+- worker/runner.py reads `KAI_WORKER_BASE` (absolute Linux path) and looks for
+  `${KAI_WORKER_BASE}/<image-id>`; image IDs are rootfs-m0-v1 and rootfs-m2-v1.
+- worker/runner.py reads worker/image-lock.json relative to its own file, so /app/worker must
+  hold runner.py and image-lock.json.
+- The service: `python3.12 -m uvicorn kai_verifier.api:app`, health at GET /health,
+  per-capability readiness at GET /ready (503 when any capability's tools are missing or the
+  worker cannot start). Optional bearer token env var KAI_API_TOKEN.
+- Python must never write __pycache__ into a worker rootfs (it changes the digest):
+  PYTHONDONTWRITEBYTECODE=1 everywhere, during build and at runtime.
+
+## Files to produce
+1. `docker/build_worker_rootfs.sh` (bash, runs as root in a builder stage):
+   usage `build_worker_rootfs.sh <inputs-dir> <out-dir> <repo-dir>`, where `<repo-dir>` holds
+   `worker/` (rootfs_digest.py, image-lock.json) and `docker/constraints.txt`.
+   - `set -euo pipefail`; `export PYTHONDONTWRITEBYTECODE=1`.
+   - Verify all four input hashes with `sha256sum -c` before using any of them.
+   - Extract uv to a temp dir (strip 1 component).
+   - m0 = `<out-dir>/rootfs-m0-v1`: extract the noble tar with
+     `--no-same-owner --no-same-permissions --exclude='dev/*' --exclude='./dev/*'`.
+   - `UV_PYTHON_INSTALL_DIR=<m0>/opt/uv-python uv python install 3.12.8`; locate python3.12.
+   - Extract the OpenJML zip into `<m0>/opt/openjml` with that python, preserving symlinks
+     (zip external_attr S_ISLNK) and file permission bits, exactly as build_rootfs.sh does.
+   - mkdir dev proc tmp opt work/in work/scratch .oldroot inside m0.
+   - `uv pip install --python <py> --target <m0>/opt/pylibs --constraint <repo-dir>/docker/constraints.txt`
+     the same 10 top-level packages as build_rootfs.sh.
+   - Remove every __pycache__ under m0; `chmod -R a+rX <m0>/opt`.
+   - m2 = `<out-dir>/rootfs-m2-v1`: `cp -a` of m0, then `install -D -m 0755` OPA to
+     `<m2>/opt/opa/opa`; check the first line of `opa version` is `Version: 1.0.0`
+     (capture output in a variable; do not pipe into head).
+   - Compute both digests with `<py> <repo-dir>/worker/rootfs_digest.py`, read locked digests
+     from `<repo-dir>/worker/image-lock.json` (capability_images.<id>.rootfs_digest), and write
+     `<out-dir>/BUILD-DIGESTS.json` with, per image: built, locked, match (bool).
+   - If env `KAI_REQUIRE_LOCKED_DIGEST=1` and any image does not match, exit 3. Default 0:
+     report only (the locked digests have known drift, see evidence/m5/M5-01/README.md).
+   - Never modify image-lock.json.
+2. `Dockerfile` at repo root, multi-stage:
+   - stage `worker-images` FROM the pinned base; `RUN --mount=type=bind,from=kai-build,target=/in-cache`
+     (no COPY of the 490 MB zip into a layer) plus COPY of worker/ and docker/ to /build/repo; run
+     `bash /build/repo/docker/build_worker_rootfs.sh /in-cache /opt/kai-worker /build/repo`. Build arg KAI_REQUIRE_LOCKED_DIGEST
+     (default 0) passed through.
+   - final stage FROM the same pinned base: non-root user `kai` uid/gid 10001; COPY
+     /opt/kai-worker from the builder; COPY src/, worker/, tools/ and pyproject.toml to /app;
+     ENV KAI_WORKER_BASE=/opt/kai-worker, PYTHONDONTWRITEBYTECODE=1, PYTHONUNBUFFERED=1,
+     PYTHONPATH=/opt/kai-worker/rootfs-m0-v1/opt/pylibs:/app/src:/app; USER 10001; WORKDIR /app;
+     EXPOSE 8000; HEALTHCHECK on /health using the worker python and urllib (no curl in image);
+     CMD exec-form uvicorn on 0.0.0.0:8000.
+   - OCI labels: org.opencontainers.image.title=kai-verifier, .source path note not needed.
+3. `.dockerignore` at repo root: allow-list style. Ignore everything (`*`), then re-include
+   only Dockerfile, pyproject.toml, src/, worker/, tools/, docker/; then exclude
+   `**/__pycache__` and `**/*.pyc`.
+4. Run requirements (for docs): nested user namespaces need
+   `--security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined`
+   (default seccomp blocks unshare/mount/pivot_root; masked /proc paths block mounting a new
+   procfs). Do NOT use --privileged. Without these options /ready must return 503.
+
+>>>
+
+FILE worker/build_rootfs.sh
+<<<
+#!/usr/bin/env bash
+# Build and pin the immutable KAI M0 Ubuntu 24.04 worker rootfs from SHA-256-verified cached artifacts.
+# Separates dependency acquisition (~/.cache/kai-build) from offline verification runs.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CACHE_DIR="${KAI_BUILD_CACHE:-${HOME}/.cache/kai-build}"
+IMG_BASE="${KAI_WORKER_BASE:-${HOME}/.local/share/kai-worker}"
+IMAGE_ID="rootfs-m0-v1"
+ROOTFS="${IMG_BASE}/${IMAGE_ID}"
+UV_BIN_DIR="${CACHE_DIR}/uv-bin"
+
+OPENJML_VER="21.0.30"
+OPENJML_ZIP="openjml-ubuntu-24.04-${OPENJML_VER}.zip"
+OPENJML_SHA="e1abe989d7e14c0d2b50e67fa15199e880fc83b67249e78594541b8e4d271c9a"
+
+NOBLE_TAR="ubuntu-noble-oci-amd64-root.tar.gz"
+NOBLE_SHA="9e5212c621bea2295dc0d73a237e48ef578e337214dbaee1142cc132d2450841"
+
+UV_TAR="uv-x86_64-unknown-linux-gnu.tar.gz"
+UV_SHA="22034760075b92487b326da5aa1a2a3e1917e2e766c12c0fd466fccda77013c7"
+
+cd "${CACHE_DIR}"
+echo "${OPENJML_SHA}  ${OPENJML_ZIP}" | sha256sum -c -
+echo "${NOBLE_SHA}  ${NOBLE_TAR}" | sha256sum -c -
+echo "${UV_SHA}  ${UV_TAR}" | sha256sum -c -
+
+mkdir -p "${UV_BIN_DIR}" "${IMG_BASE}"
+tar -xzf "${CACHE_DIR}/${UV_TAR}" -C "${UV_BIN_DIR}" --strip-components=1
+
+if [ ! -x "${ROOTFS}/opt/openjml/openjml" ]; then
+    rm -rf "${ROOTFS}"
+    mkdir -p "${ROOTFS}"
+    tar --no-same-owner --no-same-permissions -xzf "${CACHE_DIR}/${NOBLE_TAR}" -C "${ROOTFS}" \
+        --exclude='dev/*' --exclude='./dev/*'
+
+    python3 - <<'PY'
+import os, stat, zipfile
+cache = os.path.expanduser("~/.cache/kai-build/openjml-ubuntu-24.04-21.0.30.zip")
+dest = os.path.expanduser("~/.local/share/kai-worker/rootfs-m0-v1/opt/openjml")
+os.makedirs(dest, exist_ok=True)
+with zipfile.ZipFile(cache, "r") as zf:
+    for info in zf.infolist():
+        target = os.path.join(dest, info.filename)
+        if info.is_dir():
+            os.makedirs(target, exist_ok=True)
+            continue
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        perm = (info.external_attr >> 16) & 0o7777
+        if stat.S_ISLNK(info.external_attr >> 16):
+            link_target = zf.read(info).decode("utf-8")
+            if os.path.lexists(target):
+                os.unlink(target)
+            os.symlink(link_target, target)
+        else:
+            with zf.open(info) as src, open(target, "wb") as dst:
+                dst.write(src.read())
+            if perm:
+                os.chmod(target, perm & 0o777)
+PY
+fi
+
+mkdir -p "${ROOTFS}/dev" "${ROOTFS}/proc" "${ROOTFS}/tmp" "${ROOTFS}/opt" \
+         "${ROOTFS}/work/in" "${ROOTFS}/work/scratch" "${ROOTFS}/.oldroot"
+
+export UV_PYTHON_INSTALL_DIR="${ROOTFS}/opt/uv-python"
+"${UV_BIN_DIR}/uv" python install 3.12.8
+PY312="$(find "${ROOTFS}/opt/uv-python" -maxdepth 3 -type f -name python3.12 | head -n 1)"
+
+"${UV_BIN_DIR}/uv" pip install --python "${PY312}" --target "${ROOTFS}/opt/pylibs" --upgrade \
+    "fastapi==0.115.6" \
+    "httpx==0.28.1" \
+    "hypothesis==6.122.3" \
+    "jsonschema==4.23.0" \
+    "pydantic==2.10.3" \
+    "pytest==8.3.4" \
+    "ruamel.yaml==0.18.6" \
+    "sqlglot==25.34.0" \
+    "uvicorn==0.34.0" \
+    "z3-solver==4.13.4.0"
+
+find "${ROOTFS}/opt/pylibs" -name "__pycache__" -type d -exec rm -rf {} +
+chmod -R a+rX "${ROOTFS}/opt"
+
+# Compute deterministic content manifest digest over /opt and /usr/lib inside the rootfs
+ROOTFS_DIGEST="$(python3 - <<'PY'
+import hashlib, os
+rootfs = os.path.expanduser("~/.local/share/kai-worker/rootfs-m0-v1")
+h = hashlib.sha256()
+h.update(b"KAI-ROOTFS-V1\x00")
+entries = []
+for dirpath, dirnames, filenames in os.walk(rootfs):
+    dirnames.sort()
+    rel_dir = os.path.relpath(dirpath, rootfs).replace("\\", "/")
+    if rel_dir in (".oldroot", "proc", "tmp", "dev", "work", "work/in", "work/scratch"):
+        dirnames[:] = []
+        continue
+    for fn in sorted(filenames):
+        full = os.path.join(dirpath, fn)
+        rel = os.path.relpath(full, rootfs).replace("\\", "/")
+        if os.path.islink(full):
+            entries.append((rel, b"SYMLINK:" + os.readlink(full).encode("utf-8")))
+        elif os.path.isfile(full):
+            with open(full, "rb") as f:
+                entries.append((rel, hashlib.sha256(f.read()).digest()))
+entries.sort(key=lambda x: x[0].encode("utf-8"))
+for rel, digest in entries:
+    rb = rel.encode("utf-8")
+    h.update(len(rb).to_bytes(4, "big") + rb + digest)
+print("sha256:" + h.hexdigest())
+PY
+)"
+
+cat > "${SCRIPT_DIR}/image-lock.json" <<EOF
+{
+  "image_id": "${IMAGE_ID}",
+  "rootfs_digest": "${ROOTFS_DIGEST}",
+  "base_rootfs": {
+    "artifact": "${NOBLE_TAR}",
+    "distro": "Ubuntu 24.04 LTS (Noble)",
+    "sha256": "sha256:${NOBLE_SHA}"
+  },
+  "tools": {
+    "python": "3.12.8",
+    "z3_solver": "4.13.4.0",
+    "openjml": {
+      "version": "${OPENJML_VER}",
+      "artifact": "${OPENJML_ZIP}",
+      "sha256": "sha256:${OPENJML_SHA}"
+    },
+    "uv_installer": {
+      "artifact": "${UV_TAR}",
+      "sha256": "sha256:${UV_SHA}"
+    }
+  }
+}
+EOF
+
+echo "ROOTFS_READY digest=${ROOTFS_DIGEST}"
+
+>>>
+
+FILE worker/build_rootfs_m2.sh
+<<<
+#!/usr/bin/env bash
+# Build the rootfs-m2-v1 capability image (rootfs-m0-v1 plus OPA 1.0.0) in a staging directory
+# and compare its KAI-ROOTFS-V1 digest with worker/image-lock.json (M5-01).
+#
+# Never modifies worker/image-lock.json or the installed image. Exit codes: 0 digest matches
+# the lock, 3 digest differs (record and explain the difference before any re-pin), other
+# nonzero values are build failures.
+#
+# Environment:
+#   KAI_BUILD_CACHE   artifact cache (default ~/.cache/kai-build); must hold opa_linux_amd64_static
+#   KAI_WORKER_BASE   installed images (default ~/.local/share/kai-worker); rootfs-m0-v1 is the base
+#   KAI_STAGING_DIR   empty or absent staging directory (default: a new mktemp directory)
+#   KAI_INSTALL_TO    optional: after a digest match, copy the staged image to this new path
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CACHE_DIR="${KAI_BUILD_CACHE:-${HOME}/.cache/kai-build}"
+IMG_BASE="${KAI_WORKER_BASE:-${HOME}/.local/share/kai-worker}"
+IMAGE_ID="rootfs-m2-v1"
+BASE_ROOTFS="${IMG_BASE}/rootfs-m0-v1"
+
+OPA_VER="1.0.0"
+OPA_ARTIFACT="opa_linux_amd64_static"
+# From https://github.com/open-policy-agent/opa/releases/download/v1.0.0/opa_linux_amd64_static.sha256
+OPA_SHA="3985fb4814b3860511beac516f59c5509eee9fdc83dbe910b67f3999f743b901"
+
+if [ ! -x "${BASE_ROOTFS}/opt/openjml/openjml" ]; then
+    echo "Base image not found: ${BASE_ROOTFS} (build rootfs-m0-v1 first)" >&2
+    exit 1
+fi
+
+( cd "${CACHE_DIR}" && echo "${OPA_SHA}  ${OPA_ARTIFACT}" | sha256sum -c - )
+
+if [ -n "${KAI_STAGING_DIR:-}" ]; then
+    STAGING_DIR="${KAI_STAGING_DIR}"
+    mkdir -p "${STAGING_DIR}"
+    if [ -n "$(ls -A "${STAGING_DIR}")" ]; then
+        echo "KAI_STAGING_DIR must be empty: ${STAGING_DIR}" >&2
+        exit 1
+    fi
+else
+    mkdir -p "${HOME}/.cache"
+    STAGING_DIR="$(mktemp -d "${HOME}/.cache/kai-staging-${IMAGE_ID}.XXXXXX")"
+fi
+ROOTFS="${STAGING_DIR}/${IMAGE_ID}"
+mkdir "${ROOTFS}"
+
+cp -a "${BASE_ROOTFS}/." "${ROOTFS}/"
+# Bytecode caches are not part of a reproducible image (they record source mtimes).
+find "${ROOTFS}" -name "__pycache__" -type d -prune -exec rm -rf {} +
+
+install -D -m 0755 "${CACHE_DIR}/${OPA_ARTIFACT}" "${ROOTFS}/opt/opa/opa"
+OPA_REPORTED="$("${ROOTFS}/opt/opa/opa" version)"
+echo "${OPA_REPORTED%%$'\n'*}"
+if [ "${OPA_REPORTED%%$'\n'*}" != "Version: ${OPA_VER}" ]; then
+    echo "Unexpected OPA version output" >&2
+    exit 1
+fi
+
+BUILT_DIGEST="$(python3 "${SCRIPT_DIR}/rootfs_digest.py" "${ROOTFS}")"
+LOCKED_DIGEST="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["capability_images"]["rootfs-m2-v1"]["rootfs_digest"])' "${SCRIPT_DIR}/image-lock.json")"
+
+echo "STAGED_ROOTFS=${ROOTFS}"
+echo "OPA_VERSION=${OPA_VER} OPA_SHA256=sha256:${OPA_SHA}"
+echo "BUILT_DIGEST=${BUILT_DIGEST}"
+echo "LOCKED_DIGEST=${LOCKED_DIGEST}"
+
+if [ "${BUILT_DIGEST}" != "${LOCKED_DIGEST}" ]; then
+    echo "DIGEST_MISMATCH: record and explain before any re-pin; staged image left at ${ROOTFS}" >&2
+    exit 3
+fi
+
+if [ -n "${KAI_INSTALL_TO:-}" ]; then
+    if [ -e "${KAI_INSTALL_TO}" ]; then
+        echo "KAI_INSTALL_TO already exists: ${KAI_INSTALL_TO}" >&2
+        exit 1
+    fi
+    cp -a "${ROOTFS}" "${KAI_INSTALL_TO}"
+    echo "INSTALLED=${KAI_INSTALL_TO}"
+fi
+echo "DIGEST_MATCH"
+
+>>>
+
+TASK:
+Write docker/build_worker_rootfs.sh exactly as section 'Files to produce' item 1 of SPEC.md describes. Reuse the logic of worker/build_rootfs.sh and worker/build_rootfs_m2.sh but take every path from the three positional arguments; never use ~ or $HOME paths, and never write image-lock.json. Hash values must be copied exactly from SPEC.md. Return a single ```bash fenced block containing the whole script and nothing else.

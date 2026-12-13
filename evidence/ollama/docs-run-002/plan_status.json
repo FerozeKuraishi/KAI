@@ -1,0 +1,18 @@
+{
+  "id": "plan_status",
+  "model": "granite4.2:8b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "snippet:current plan opening (title through the Dispatch order table)": "sha256:c9031a75e6754ea8b2552ec22c49c918aa30ab2fc4104890d8fa419a7161f7eb"
+  },
+  "prompt_sha256": "sha256:99bb749fb74cbded132c5b23f2bb9b4c8b58a58ef7bc9d6ce22e6fa98ec75777",
+  "estimated_prompt_tokens": 1853,
+  "num_ctx": 16384,
+  "num_predict": 5000,
+  "wall_seconds": 26.8,
+  "prompt_eval_count": 1653,
+  "eval_count": 922,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 26.8
+}

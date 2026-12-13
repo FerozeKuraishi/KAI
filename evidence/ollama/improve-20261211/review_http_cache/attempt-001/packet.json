@@ -1,0 +1,11 @@
+{
+  "id": "review_http_cache",
+  "model": "granite4.2:8b",
+  "think": false,
+  "task": "Review this diff. Acceptance: (a) the request body byte limit applies while the body streams, and no chunk after the limit is consumed; (b) duplicate JSON keys at any depth, NaN, Infinity, -Infinity and float overflow return 422 invalid_json; (c) the cache key (KAI-CACHE-V2) covers every request field a report echoes, including specification supplier and descriptive assumptions. List at most 6 concrete defects or acceptance gaps in this diff, each one line with the hunk it concerns. If none, say NONE. No praise, no restating the diff.",
+  "context_files": [
+    "evidence/ollama/improve-20261211/review/diff_http_cache.patch"
+  ],
+  "num_ctx": 8192,
+  "num_predict": 700
+}

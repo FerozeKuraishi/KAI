@@ -1,0 +1,19 @@
+{
+  "id": "cache_key",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "src/kai_verifier/cache.py": "sha256:2cf9f987b41eac53c9bf47479a959726aca31eb729836f5736933acf8dd05d22",
+    "src/kai_verifier/models.py": "sha256:29e3ad95b8672e24a3885e58211afbf35a72ded49db1507201afc8243cac7c57"
+  },
+  "prompt_sha256": "sha256:df2b2c19a0743dde35ffb524adb6b9a5be6d4438ff675e3e56b09e4c72d61dd5",
+  "estimated_prompt_tokens": 5382,
+  "num_ctx": 16384,
+  "num_predict": 1500,
+  "wall_seconds": 15.2,
+  "prompt_eval_count": 3847,
+  "eval_count": 510,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 15.2
+}

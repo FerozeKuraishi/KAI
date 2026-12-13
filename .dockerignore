@@ -1,0 +1,10 @@
+# Allow-list: send only what the image needs (keeps evidence/, experiments/ and .git out).
+*
+!Dockerfile
+!pyproject.toml
+!src/
+!worker/
+!tools/
+!docker/
+**/__pycache__
+**/*.pyc

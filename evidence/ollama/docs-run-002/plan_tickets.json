@@ -1,0 +1,18 @@
+{
+  "id": "plan_tickets",
+  "model": "granite4.2:8b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "snippet:plan M3 and M4 sections (style reference)": "sha256:75e42ea80ee4b5b2d3f970d9461998f7ce0a9e070a9242e3ac54fa883de4e7b0"
+  },
+  "prompt_sha256": "sha256:2ac17b269dda2fcd788b279e7594b65577b0d99d29869c489bba33841068e8e5",
+  "estimated_prompt_tokens": 2768,
+  "num_ctx": 16384,
+  "num_predict": 5000,
+  "wall_seconds": 52.0,
+  "prompt_eval_count": 2220,
+  "eval_count": 1606,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 52.0
+}

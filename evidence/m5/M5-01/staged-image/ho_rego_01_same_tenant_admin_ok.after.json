@@ -1,0 +1,102 @@
+{
+  "verification_id": "kai-71c5115f7b33",
+  "contract_version": "1.0",
+  "overall_status": "CHECKED_INSTANCE",
+  "summary": {
+    "requested": 1,
+    "proven": 0,
+    "violated": 0,
+    "potential_violation": 0,
+    "bounded_verified": 0,
+    "checked_instance": 1,
+    "inconclusive": 0,
+    "unsupported": 0,
+    "error": 0
+  },
+  "results": [
+    {
+      "id": "OB-1",
+      "status": "CHECKED_INSTANCE",
+      "assurance": "instance_validation",
+      "verified_artifact": "rego_concrete_decision",
+      "scope": "Concrete OPA Rego evaluation of candidate.rego at data.authz.allow on explicit input",
+      "bounds": null,
+      "locator": null,
+      "counterexamples": [],
+      "counterexample_coverage": "none",
+      "witness_validated": null,
+      "reason": "Candidate Rego decision at 'data.authz.allow' matched approved decision (True) on concrete input"
+    }
+  ],
+  "all_requested_properties_proven": false,
+  "all_supplied_test_obligations_proven": null,
+  "ordinary_test_suite_executed": false,
+  "evidence": {
+    "artifact_hash": "sha256:a561f86964a63852748836c3bee72687ee9cc7cd9997c59062bfcf4082c6af7f",
+    "spec_hash": "sha256:b896c0413b3ab95418429e60db228b473f0c004642e1e1fc33b9d3e006b6191f",
+    "spec_id": "SPEC-ho_rego_01_same_tenant_admin_ok",
+    "spec_supplied_by": "m3-independent-corpus",
+    "engine": "opa",
+    "engine_version": "OPA 1.0.0 (/opt/opa/opa check + eval)",
+    "adapter_version": "0.1.0",
+    "worker_image_id": "rootfs-m2-v1",
+    "worker_rootfs_digest": "sha256:fbea381f9c3c1f97f23dfcac27dad8a171f6f06635ebdc7886e0ec3d03e85e1d",
+    "worker_input_bundle_hash": "sha256:fd6ff1b8fb9a365d902be799a153770955c91f61e8307954d02e238ec0393118",
+    "worker_argv": [
+      "/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12",
+      "/work/in/_kai_rego_runner.py"
+    ],
+    "entrypoint": "data.authz.allow",
+    "formal_assumptions": [],
+    "descriptive_assumptions": [],
+    "bounds": {
+      "scope": "single_explicit_concrete_input_and_data_document"
+    },
+    "unverified_dependencies": [],
+    "queue_wait_ms": 0,
+    "elapsed_ms": 210,
+    "raw_exit_code": 0,
+    "timed_out": false,
+    "warnings": [],
+    "stdout_excerpt": "{\"status\": \"CHECKED_INSTANCE\", \"decision_path\": \"data.authz.allow\", \"approved_decision\": true, \"candidate_decision\": true, \"builtins\": [], \"opa_version\": \"Version: 1.0.0\", \"reason\": \"Candidate Rego decision at 'data.authz.allow' matched approved decision (True) on concrete input\"}\n",
+    "stderr_excerpt": "",
+    "extra": {
+      "policy_file": "candidate.rego",
+      "decision_path": "data.authz.allow",
+      "input": {
+        "role": "admin",
+        "action": "delete_invoice",
+        "user_tenant": "t_acme",
+        "resource_tenant": "t_acme"
+      },
+      "data": {
+        "perms": {
+          "view_invoice": [
+            "viewer",
+            "admin"
+          ],
+          "delete_invoice": [
+            "admin"
+          ]
+        }
+      },
+      "builtins_detected": [],
+      "undefined_interpretation": null,
+      "opa_result": {
+        "status": "CHECKED_INSTANCE",
+        "decision_path": "data.authz.allow",
+        "approved_decision": true,
+        "candidate_decision": true,
+        "builtins": [],
+        "opa_version": "Version: 1.0.0",
+        "reason": "Candidate Rego decision at 'data.authz.allow' matched approved decision (True) on concrete input"
+      },
+      "provenance_key": "sha256:872e65d223894e49258da8198b9b55ae616c88e88f8d9f250608f3e83a6838c6",
+      "cache_hit": false
+    }
+  },
+  "limitations": [
+    "Concrete single-input OPA evaluation (CHECKED_INSTANCE) is not a universal proof over all possible inputs or tenant datasets.",
+    "Undefined Rego rule outcomes return INCONCLUSIVE unless an explicit undefined_interpretation is declared in the specification."
+  ]
+}

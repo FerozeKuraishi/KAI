@@ -1,0 +1,14 @@
+{
+  "id": "review_container_build",
+  "model": "granite4.2:8b",
+  "think": false,
+  "task": "Review these three files (Dockerfile, .dockerignore, docker/build_worker_rootfs.sh) against SPEC.md. Acceptance: (a) every pinned input is SHA-256 checked before use and never copied into an image layer; (b) the script never writes worker/image-lock.json in the repository and writes BUILD-DIGESTS.json plus the container's own image-lock.json naming the digests it built; (c) KAI_REQUIRE_LOCKED_DIGEST=1 fails the build with exit 3 on a mismatch; (d) the final image runs as uid 10001, sets PYTHONDONTWRITEBYTECODE=1 and KAI_WORKER_BASE=/opt/kai-worker, contains no package manager installs, and its CMD binds 0.0.0.0:8000; (e) .dockerignore sends only the listed paths. List at most 6 concrete defects or acceptance gaps, each one line naming the file. If none, say NONE. No praise.",
+  "context_files": [
+    "evidence/ollama/docker-20261212/SPEC.md",
+    "Dockerfile",
+    ".dockerignore",
+    "docker/build_worker_rootfs.sh"
+  ],
+  "num_ctx": 12288,
+  "num_predict": 2000
+}

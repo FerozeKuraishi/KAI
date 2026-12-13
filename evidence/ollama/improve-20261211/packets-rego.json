@@ -1,0 +1,11 @@
+[
+  {
+    "id": "rego_build_recipe",
+    "model": "qwen2.5-coder:14b",
+    "task": "Draft worker/build_rootfs_m2.sh, a bash build recipe for the capability image rootfs-m2-v1. Facts: rootfs-m2-v1 is a copy of the installed rootfs-m0-v1 plus the OPA 1.0.0 static binary installed at /opt/opa/opa (mode 0755). The artifact is opa_linux_amd64_static in KAI_BUILD_CACHE (default $HOME/.cache/kai-build); its SHA-256 from the official v1.0.0 release is 3985fb4814b3860511beac516f59c5509eee9fdc83dbe910b67f3999f743b901. Requirements: set -euo pipefail; verify the artifact hash with sha256sum -c before use; build in a fresh staging directory given by KAI_STAGING_DIR (default a mktemp -d under $HOME/.cache), never in the installed image; copy rootfs-m0-v1 into staging, delete every __pycache__ directory, install OPA; compute the digest with `python3 worker/rootfs_digest.py <staging-rootfs>`; compare it with capability_images[\"rootfs-m2-v1\"].rootfs_digest in worker/image-lock.json (read with python3 -c and json); print both digests; exit 0 on match and 3 on mismatch; never modify image-lock.json and never replace the installed image. Return one ```bash block.",
+    "context_files": ["worker/build_rootfs.sh", "worker/image-lock.json"],
+    "num_ctx": 12288,
+    "num_predict": 1500,
+    "extract": "bash"
+  }
+]

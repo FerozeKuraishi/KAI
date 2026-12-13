@@ -1,0 +1,49 @@
+[
+  {
+    "id": "draft_build_worker_rootfs",
+    "model": "qwen2.5-coder:14b",
+    "task": "Write docker/build_worker_rootfs.sh exactly as section 'Files to produce' item 1 of SPEC.md describes. Reuse the logic of worker/build_rootfs.sh and worker/build_rootfs_m2.sh but take every path from the three positional arguments; never use ~ or $HOME paths, and never write image-lock.json. Hash values must be copied exactly from SPEC.md. Return a single ```bash fenced block containing the whole script and nothing else.",
+    "context_files": [
+      "evidence/ollama/docker-20261212/SPEC.md",
+      "worker/build_rootfs.sh",
+      "worker/build_rootfs_m2.sh"
+    ],
+    "num_ctx": 16384,
+    "num_predict": 3500,
+    "extract": "bash"
+  },
+  {
+    "id": "draft_dockerfile",
+    "model": "qwen2.5-coder:14b",
+    "task": "Write the repository-root Dockerfile exactly as section 'Files to produce' item 2 of SPEC.md describes. Start with '# syntax=docker/dockerfile:1'. The builder stage must read the pinned inputs through RUN --mount=type=bind,from=kai-build, copy worker/ and docker/ to /build/repo, and run the script exactly as SPEC.md shows. Return a single ```dockerfile fenced block and nothing else.",
+    "context_files": [
+      "evidence/ollama/docker-20261212/SPEC.md",
+      "worker/Dockerfile"
+    ],
+    "num_ctx": 12288,
+    "num_predict": 2000,
+    "extract": "dockerfile"
+  },
+  {
+    "id": "draft_dockerignore",
+    "model": "qwen2.5-coder:14b",
+    "task": "Write the repository-root .dockerignore exactly as section 'Files to produce' item 3 of SPEC.md describes. Return a single ```text fenced block and nothing else.",
+    "context_files": [
+      "evidence/ollama/docker-20261212/SPEC.md"
+    ],
+    "num_ctx": 8192,
+    "num_predict": 400,
+    "extract": "text"
+  },
+  {
+    "id": "draft_docker_readme",
+    "model": "qwen2.5-coder:14b",
+    "task": "Write docker/README.md for engineers who will build and run the KAI container. Sections: What is in the image (service plus two worker rootfs images; the per-run unshare/pivot_root sandbox still runs inside the container); Build (docker build --build-context kai-build=<dir with the four pinned inputs> -t kai-verifier:dev . ; run it from WSL with the cache at ~/.cache/kai-build; the build needs network for uv to fetch CPython 3.12.8 and wheels; BUILD-DIGESTS.json and KAI_REQUIRE_LOCKED_DIGEST); Run (the three --security-opt flags, why each is needed, never --privileged, publish to 127.0.0.1:8000, optional KAI_API_TOKEN); Check (curl /health and /ready; /ready returns 503 without the security options). Use only facts in SPEC.md; write TODO(...) for anything missing. No marketing language. Return a single ```markdown fenced block.",
+    "context_files": [
+      "evidence/ollama/docker-20261212/SPEC.md"
+    ],
+    "num_ctx": 8192,
+    "num_predict": 1800,
+    "extract": "markdown"
+  }
+]

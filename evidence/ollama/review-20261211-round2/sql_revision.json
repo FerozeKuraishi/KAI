@@ -1,0 +1,19 @@
+{
+  "id": "sql_revision",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "evidence/ollama/review-20261211-round1/sql_review.md": "sha256:6ec71ce1d7e940f729195fdadf4716e14c87c5fde7a6d7181ad7404281f58abf",
+    "snippet:compiler initialization": "sha256:5497f3a4a31dc405ff7dff55efaab20089e7113a696daa86c0a1c27169ca16b6"
+  },
+  "prompt_sha256": "sha256:d35a964231c28a220d84331a47818a699f9886b566f2e40b63353027d90754bb",
+  "estimated_prompt_tokens": 2234,
+  "num_ctx": 16384,
+  "num_predict": 1200,
+  "wall_seconds": 64.0,
+  "prompt_eval_count": 1744,
+  "eval_count": 955,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 64.0
+}

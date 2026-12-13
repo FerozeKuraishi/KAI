@@ -1,0 +1,13 @@
+1. In `src/kai_verifier/api.py`, the `_read_body_within_limit` function accumulates chunks after exceeding the limit before returning `None`, violating the requirement that no chunk after the limit is consumed.
+
+2. In `src/kai_verifier/api.py`, `decode_strict_json` uses `object_pairs_hook=_reject_duplicate_keys` which only checks top-level duplicate keys; nested duplicate keys at any depth are not rejected.
+
+3. In `src/kai_verifier/api.py`, `_finite_float` only checks `math.isfinite` for parsed floats but does not handle JSON constants `NaN`/`Infinity` during parsing (only via `parse_constant`), which may still allow `NaN`/`Infinity` if `parse_constant` is not called for all constants (e.g., if `json.loads` uses default `parse_constant`).
+
+4. In `src/kai_verifier/cache.py`, `compute_provenance_cache_key` still includes `"semantics"` and `"bounds"` from `capability`, which are not part of the KAI-CACHE-V2 schema that ties only to every field of the validated request; these may cause cache key differences unrelated to request fields.
+
+5. In `src/kai_verifier/cache.py`, `request_cache_dimensions` modifies `dims` by popping `"files"` and adding `"bundle_hash"`, but does not include `"specification.supplier"` or `"scope.descriptive_assumptions"` if they exist in the request model, contradicting coverage of "specification supplier and descriptive assumptions".
+
+6. In `src/kai_verifier/api.py`, the readiness probe now uses `probe_capabilities(registry)` but the fallback error handling does not include the probe result details in the NOT_READY status, though this is not directly an acceptance gap; however, the cache key coverage gap is more concrete.
+
+(Only the first four are directly tied to the acceptance criteria; the fifth explicitly addresses coverage of specification supplier and descriptive assumptions.)

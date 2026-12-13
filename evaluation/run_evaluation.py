@@ -1,13 +1,22 @@
-"""Execute M3-01 frozen corpus evaluation across all 46 cases (12 dev + 34 held-out)
-and compare against an equal-budget boundary unit + seeded property-based testing baseline.
+"""Replay the frozen M3-01 corpus (46 cases: 12 dev + 34 held-out) through KAI and compare
+against an equal-budget boundary unit + seeded property-based testing baseline.
 
-Writes full per-case results, denominators, H1-H5 analysis, and handoff under evidence/m3/.
+Replay never regenerates the corpus: it checks evaluation/corpus_manifest.json against
+evaluation/corpus_manifest.sha256 and every case request against its manifest hash before
+any verifier is created, then submits the validated bytes. Results go to a fresh run
+directory, evidence/m3/runs/<run-id>/, so the historical M3-01 reports stay unchanged.
+
+Usage: python3.12 evaluation/run_evaluation.py --run-id replay-20261211
+       python3.12 evaluation/run_evaluation.py --run-id container-20261212 --url http://127.0.0.1:8000
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
+import re
 import json
 import math
+import os
 import random
 import sys
 import time
@@ -21,10 +30,55 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from evaluation.build_frozen_corpus import freeze_corpus
 from kai_verifier.adapters.sql.worker_sql_runner import eval_sql_concrete, parse_and_validate_select
 from kai_verifier.adapters.z3_constraints.grammar import audit_witness_independently, typecheck_ast
 from kai_verifier.api import create_app
+
+RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+
+
+class CorpusIntegrityError(RuntimeError):
+    """The frozen corpus on disk does not match its recorded hashes."""
+
+
+def _sha256(data: bytes) -> str:
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def load_frozen_corpus(root: Path = REPO_ROOT) -> tuple[dict[str, Any], str, dict[str, bytes]]:
+    """Verify and load the frozen corpus without modifying it.
+
+    Returns (manifest, manifest_sha256, {case_id: request_bytes}). Raises CorpusIntegrityError
+    if the manifest differs from corpus_manifest.sha256 or any request differs from its
+    manifest hash.
+    """
+    eval_dir = root / "evaluation"
+    cases_dir = (eval_dir / "cases").resolve()
+    manifest_bytes = (eval_dir / "corpus_manifest.json").read_bytes()
+    manifest_sha = _sha256(manifest_bytes)
+    recorded = (eval_dir / "corpus_manifest.sha256").read_text(encoding="utf-8").split()
+    if not recorded or recorded[0] != manifest_sha:
+        raise CorpusIntegrityError(
+            f"corpus_manifest.json hash {manifest_sha} does not match corpus_manifest.sha256 "
+            f"({recorded[0] if recorded else 'empty'})"
+        )
+    manifest = json.loads(manifest_bytes.decode("utf-8"))
+    requests: dict[str, bytes] = {}
+    for entry in manifest["cases"]:
+        path = (root / entry["request_path"]).resolve()
+        if path.parent != cases_dir:
+            raise CorpusIntegrityError(f"{entry['case_id']}: request_path outside evaluation/cases")
+        raw = path.read_bytes()
+        if _sha256(raw) != entry["request_sha256"]:
+            raise CorpusIntegrityError(
+                f"{entry['case_id']}: {entry['request_path']} hash {_sha256(raw)} != manifest {entry['request_sha256']}"
+            )
+        if entry["case_id"] in requests:
+            raise CorpusIntegrityError(f"duplicate case_id {entry['case_id']}")
+        requests[entry["case_id"]] = raw
+    if len(requests) != manifest.get("total_cases"):
+        raise CorpusIntegrityError(f"manifest lists {len(requests)} cases but total_cases={manifest.get('total_cases')}")
+    return manifest, manifest_sha, requests
 
 
 def percentile(sorted_vals: list[float], pct: float) -> float:
@@ -351,25 +405,50 @@ def summarize_subset(records: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def main() -> int:
-    # Step 1: Freeze corpus manifest & verify SHA-256 before executing any evaluation run
-    manifest_doc = freeze_corpus()
-    manifest_bytes = (REPO_ROOT / "evaluation" / "corpus_manifest.json").read_bytes()
-    frozen_manifest_sha = "sha256:" + hashlib.sha256(manifest_bytes).hexdigest()
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Replay the frozen M3-01 corpus into a fresh run directory.")
+    ap.add_argument("--run-id", required=True, help="new run directory name under evidence/m3/runs/")
+    ap.add_argument("--out-dir", type=Path, help="override the run directory (must not exist)")
+    ap.add_argument("--url", help="replay against a running KAI service (e.g. a container) instead of an in-process app")
+    ap.add_argument("--token", help="bearer token for --url (default: KAI_API_TOKEN)")
+    args = ap.parse_args(argv)
+    if not RUN_ID_RE.match(args.run_id):
+        print(f"invalid --run-id {args.run_id!r}", file=sys.stderr)
+        return 2
+    ev_dir = args.out_dir or REPO_ROOT / "evidence" / "m3" / "runs" / args.run_id
+    if ev_dir.exists():
+        print(f"run directory already exists: {ev_dir}", file=sys.stderr)
+        return 2
 
-    app = create_app()
-    client = TestClient(app)
+    # Step 1: verify the frozen manifest and every request hash before creating any verifier
+    try:
+        manifest_doc, frozen_manifest_sha, frozen_requests = load_frozen_corpus(REPO_ROOT)
+    except CorpusIntegrityError as exc:
+        print(f"CORPUS_INTEGRITY_FAILURE: {exc}", file=sys.stderr)
+        return 3
+
+    if args.url:
+        import httpx
+
+        token = args.token or os.environ.get("KAI_API_TOKEN")
+        client = httpx.Client(
+            base_url=args.url.rstrip("/"),
+            timeout=180.0,
+            headers={"Authorization": f"Bearer {token}"} if token else None,
+        )
+    else:
+        client = TestClient(create_app())
     caps_resp = client.get("/v1/capabilities").json()
 
     per_case_results: list[dict[str, Any]] = []
     for entry in manifest_doc["cases"]:
-        case_path = REPO_ROOT / entry["request_path"]
-        raw_req_bytes = case_path.read_bytes()
-        assert "sha256:" + hashlib.sha256(raw_req_bytes).hexdigest() == entry["request_sha256"]
+        raw_req_bytes = frozen_requests[entry["case_id"]]
         req_doc = json.loads(raw_req_bytes.decode("utf-8"))
 
         t0 = time.monotonic()
-        resp = client.post("/v1/verifications", json=req_doc)
+        resp = client.post(
+            "/v1/verifications", content=raw_req_bytes, headers={"Content-Type": "application/json"}
+        )
         http_ms = round((time.monotonic() - t0) * 1000, 2)
         assert resp.status_code == 200, f"Unexpected HTTP {resp.status_code} on {entry['case_id']}: {resp.text}"
         rep = resp.json()
@@ -429,16 +508,15 @@ def main() -> int:
     ho_summary = summarize_subset(ho_records)
     all_summary = summarize_subset(per_case_results)
 
-    # Hard release gate from M3-01: zero false proof claims!
-    assert all_summary["false_verification_claims"]["kai_false_proof_or_pass_claims"] == 0, (
-        "False proof claim detected on corpus — release blocked!"
-    )
+    # Hard release gate from M3-01: zero false proof claims. Results are written either way.
+    false_proofs = all_summary["false_verification_claims"]["kai_false_proof_or_pass_claims"]
 
-    ev_dir = REPO_ROOT / "evidence" / "m3"
-    ev_dir.mkdir(parents=True, exist_ok=True)
+    ev_dir.mkdir(parents=True)
 
     full_eval = {
         "ticket": "M3-01",
+        "run_id": args.run_id,
+        "service": args.url or "in-process",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "frozen_manifest_sha256": frozen_manifest_sha,
         "pinned_capabilities": caps_resp["capabilities"],
@@ -463,7 +541,8 @@ def main() -> int:
 - **Frozen Corpus Manifest:** `evaluation/corpus_manifest.json` (`{frozen_manifest_sha}`)
 - **Total Frozen Cases:** **{all_summary['total_cases']}** (`{dev_summary['total_cases']}` development regression + **`{ho_summary['total_cases']}` independently authored held-out cases**)
 - **Post-Evaluation Adapter Repairs Required:** `0` (zero held-out repairs; held-out split remains uncontaminated)
-- **Replay Command:** `python3.12 evaluation/run_evaluation.py`
+- **Run ID:** `{args.run_id}`
+- **Replay Command:** `python3.12 evaluation/run_evaluation.py --run-id <new-run-id>`
 
 ## 1. Headline Metrics (Development vs. Held-Out Splits)
 
@@ -488,34 +567,15 @@ def main() -> int:
 """
     (ev_dir / "evaluation_report.md").write_text(report_md, encoding="utf-8")
 
-    handoff = f"""# M3-01 Handoff Record
-
-```text
-Ticket and state: M3-01 DONE (MILESTONE M3 PASSED)
-Inputs and prerequisite handoff IDs: M1-05 DONE, M2-01..M2-05 DONE
-Changed files or proposed patch: evaluation/build_frozen_corpus.py, evaluation/run_evaluation.py, evaluation/corpus_manifest.json, evaluation/corpus_manifest.sha256, evaluation/cases/*.json (46 frozen cases), evidence/m3/evaluation_results.json, evidence/m3/evaluation_report.md, evidence/m3/handoff_M3-01.md
-Commands run, tool versions, working directory or image digest:
-  - wsl -d Ubuntu --exec ... python3.12 evaluation/run_evaluation.py (cwd: /mnt/e/KAI)
-  - Worker images: rootfs-m0-v1 (sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f) & rootfs-m2-v1 (sha256:fbea381f9c3c1f97f23dfcac27dad8a171f6f06635ebdc7886e0ec3d03e85e1d)
-Checks: case / expected / observed / evidence path (stdout, stderr, exit, hashes):
-  - Frozen corpus size & split / >=40 total, >=30 held-out / {all_summary['total_cases']} total ({dev_summary['total_cases']} dev + {ho_summary['total_cases']} held-out), manifest={frozen_manifest_sha} / evaluation/corpus_manifest.json
-  - False proof claims / 0 / 0 across all {all_summary['total_cases']} cases / evidence/m3/evaluation_results.json
-  - Held-out defect detection (KAI vs equal-budget baseline) / measured / KAI {ho_summary['violation_detection_on_defective']['kai_detected']}/{ho_summary['violation_detection_on_defective']['denominator']} vs baseline {ho_summary['violation_detection_on_defective']['baseline_detected']}/{ho_summary['violation_detection_on_defective']['denominator']} / evidence/m3/evaluation_report.md
-  - Witness validity / 100% / {all_summary['witness_validity']['valid_witnesses']}/{all_summary['witness_validity']['violated_denominator']} / evidence/m3/evaluation_results.json
-Limitations, unresolved decisions or blocker:
-  - Zero post-evaluation adapter repairs were needed; held-out split remains uncontaminated.
-Next eligible ticket and what its owner needs:
-  - M4-01 (Version the contract and add a CI gate) is RELEASED. Supply evidence/m3/evaluation_report.md and reviewed capabilities.
-```
-"""
-    (ev_dir / "handoff_M3-01.md").write_text(handoff, encoding="utf-8")
+    # The historical evidence/m3/handoff_M3-01.md is a record of the original run and is not rewritten.
     print(
-        f"M3_EVALUATION_PASS total={all_summary['total_cases']} held_out={ho_summary['total_cases']} "
+        f"M3_EVALUATION_{'PASS' if false_proofs == 0 else 'FAIL'} run={args.run_id} total={all_summary['total_cases']} held_out={ho_summary['total_cases']} "
         f"false_proofs={all_summary['false_verification_claims']['kai_false_proof_or_pass_claims']} "
         f"ho_defects={ho_summary['violation_detection_on_defective']['kai_detected']}/{ho_summary['violation_detection_on_defective']['denominator']} "
-        f"vs_base={ho_summary['violation_detection_on_defective']['baseline_detected']}/{ho_summary['violation_detection_on_defective']['denominator']}"
+        f"vs_base={ho_summary['violation_detection_on_defective']['baseline_detected']}/{ho_summary['violation_detection_on_defective']['denominator']} "
+        f"out={ev_dir}"
     )
-    return 0
+    return 0 if false_proofs == 0 else 1
 
 
 if __name__ == "__main__":

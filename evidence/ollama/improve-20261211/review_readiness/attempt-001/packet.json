@@ -1,0 +1,12 @@
+{
+  "id": "review_readiness",
+  "model": "granite4.2:8b",
+  "think": false,
+  "task": "Review this new readiness module and build recipe, plus the runner diff. Acceptance: (a) /ready returns 503 naming each registered capability whose tools are missing in its assigned worker image, and fails closed for a capability with no declared requirements; (b) the recipe verifies the OPA artifact hash, builds only in an empty staging directory, never edits image-lock.json or the installed image, and exits 3 on a digest mismatch; (c) KAI_WORKER_BASE must be an absolute Linux path. List at most 6 concrete defects or acceptance gaps, each one line naming the file. If none, say NONE. No praise.",
+  "context_files": [
+    "evidence/ollama/improve-20261211/review/new_readiness_and_recipe.txt",
+    "evidence/ollama/improve-20261211/review/diff_runner.patch"
+  ],
+  "num_ctx": 8192,
+  "num_predict": 700
+}

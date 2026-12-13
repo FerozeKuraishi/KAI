@@ -1,0 +1,18 @@
+{
+  "id": "http_input",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "src/kai_verifier/api.py": "sha256:bee173001bc53118666a7955c8d624f313e082ab661f24c6482926923fb869c1"
+  },
+  "prompt_sha256": "sha256:45fbc6793d534467fe34a40162b6298c76f55d36b66e3c6c4517022ff319b30b",
+  "estimated_prompt_tokens": 4474,
+  "num_ctx": 8192,
+  "num_predict": 1400,
+  "wall_seconds": 91.4,
+  "prompt_eval_count": 2818,
+  "eval_count": 335,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 91.4
+}

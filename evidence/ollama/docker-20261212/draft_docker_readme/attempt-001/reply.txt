@@ -1,0 +1,73 @@
+```markdown
+# KAI Container Image: Build and Run Instructions
+
+## What is in the Image
+
+The KAI container image `kai-verifier` includes:
+- The KAI HTTP service, running on port 8000.
+- Two worker rootfs images (`rootfs-m0-v1` and `rootfs-m2-v1`), which are used for verification runs.
+- The service maintains its existing isolation: each verification run uses `unshare` + `pivot_root` into a read-only worker rootfs.
+
+## Build
+
+To build the KAI container image, follow these steps:
+
+1. **Prepare the Build Context:**
+   - Ensure you have the four pinned inputs in a directory (`kai-build`):
+     - `ubuntu-noble-oci-amd64-root.tar.gz`
+     - `openjml-ubuntu-24.04-21.0.30.zip`
+     - `uv-x86_64-unknown-linux-gnu.tar.gz`
+     - `opa_linux_amd64_static`
+
+2. **Run the Docker Build Command:**
+   ```bash
+   docker build --build-context kai-build=<dir with the four pinned inputs> -t kai-verifier:dev .
+   ```
+   - Replace `<dir with the four pinned inputs>` with the path to your `kai-build` directory.
+   - The build process will download CPython 3.12.8 and wheels, so network access is required.
+
+3. **Build Artifacts:**
+   - `BUILD-DIGESTS.json`: Contains the built, locked, and match status for each rootfs image.
+   - `KAI_REQUIRE_LOCKED_DIGEST`: An environment variable that, when set to `1`, will cause the build to exit with code `3` if any image does not match its locked digest.
+
+## Run
+
+To run the KAI container, use the following command:
+
+```bash
+docker run --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined -p 127.0.0.1:8000:8000 -e KAI_API_TOKEN=<your_token> kai-verifier:dev
+```
+
+- **Security Options:**
+  - `--security-opt seccomp=unconfined`: Allows the use of `unshare` and `mount` system calls, which are necessary for the `unshare/pivot_root` sandbox.
+  - `--security-opt apparmor=unconfined`: Unconfines AppArmor, which is required for mounting new procfs.
+  - `--security-opt systempaths=unconfined`: Unconfines masked `/proc` paths, which are required for mounting a new procfs.
+- **Publishing Port:** The service is published to `127.0.0.1:8000`.
+- **Optional Environment Variable:** `KAI_API_TOKEN` can be set for authentication.
+
+**Important:** Do not use `--privileged`. Without the specified security options, the `/ready` endpoint will return a 503 status code.
+
+## Check
+
+To verify the health and readiness of the KAI service, use the following `curl` commands:
+
+- **Health Check:**
+  ```bash
+  curl http://127.0.0.1:8000/health
+  ```
+  - Should return a 200 status code if the service is healthy.
+
+- **Readiness Check:**
+  ```bash
+  curl http://127.0.0.1:8000/ready
+  ```
+  - Should return a 200 status code if all capabilities are ready.
+  - Will return a 503 status code if any capability's tools are missing or the worker cannot start, or if the security options are not provided.
+
+## Notes
+
+- **Nested User Namespaces:** The service requires nested user namespaces, which are enabled by the security options provided in the run command.
+- **Digest Verification:** The build process verifies the integrity of the rootfs images using their SHA-256 hashes. The `KAI_REQUIRE_LOCKED_DIGEST` environment variable can be used to enforce strict digest matching.
+
+For more detailed information, refer to the `SPEC.md` file in the repository.
+```

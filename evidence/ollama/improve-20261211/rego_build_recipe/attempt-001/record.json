@@ -1,0 +1,32 @@
+{
+  "id": "rego_build_recipe",
+  "attempt_dir": "rego_build_recipe/attempt-001",
+  "started_at": "2026-12-12T03:51:54+00:00",
+  "model": "qwen2.5-coder:14b",
+  "model_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "options": {
+    "num_ctx": 12288,
+    "num_predict": 1500,
+    "temperature": 0
+  },
+  "think": null,
+  "system_prompt_sha256": "sha256:dc925e84d905cd7f2d78a703a798215ef2f0f6697b840ffb9d4ed38785037a15",
+  "dispatcher_sha256": "sha256:5f4ce8ad82e6324800609b213d8108bb363a98802f8c4ec60e0e4b18e88432ab",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "worker/build_rootfs.sh": "sha256:43f2ec4f3e0b948fc7e4f987d0db0337b75680ede89beacda1eb28bec423cfd4",
+    "worker/image-lock.json": "sha256:07635b8264caa56455e0286c8a27364bd2bd7dd4569c5e577afd703a91363bea"
+  },
+  "prompt_sha256": "sha256:032a303e97ea575c2b59bca9cc3fad4740431a0db7be5efa732f279723bf8204",
+  "estimated_prompt_tokens": 2499,
+  "wall_seconds": 16.5,
+  "reply_model": "qwen2.5-coder:14b",
+  "reply_sha256": "sha256:61734d3bca0be6716af17b8b2d88417fa63416b02e249a52ef458f9f0b06844a",
+  "prompt_eval_count": 2902,
+  "eval_count": 447,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 16.4,
+  "draft": "draft.sh",
+  "draft_sha256": "sha256:defa5a629d7791b13201c73f3f27e78e1598b3ad5992d2ab712cac7346023b69"
+}

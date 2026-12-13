@@ -1,0 +1,96 @@
+﻿{
+    "verification_id":  "kai-3b373619a53a",
+    "contract_version":  "1.0",
+    "overall_status":  "PROVEN",
+    "summary":  {
+                    "requested":  1,
+                    "proven":  1,
+                    "violated":  0,
+                    "potential_violation":  0,
+                    "bounded_verified":  0,
+                    "checked_instance":  0,
+                    "inconclusive":  0,
+                    "unsupported":  0,
+                    "error":  0
+                },
+    "results":  [
+                    {
+                        "id":  "OB-1",
+                        "status":  "PROVEN",
+                        "assurance":  "deductive",
+                        "verified_artifact":  "sql_select_predicate",
+                        "scope":  "Single-table SELECT on orders (dialect=postgres, non_null_columns=True)",
+                        "bounds":  {
+                                       "symbolic_rows":  1
+                                   },
+                        "locator":  null,
+                        "counterexamples":  [
+
+                                            ],
+                        "counterexample_coverage":  "none",
+                        "witness_validated":  null,
+                        "reason":  "Every selected row from \u0027orders\u0027 has tenant_id == caller_tenant under non-null predicate semantics"
+                    }
+                ],
+    "all_requested_properties_proven":  true,
+    "all_supplied_test_obligations_proven":  null,
+    "ordinary_test_suite_executed":  false,
+    "evidence":  {
+                     "artifact_hash":  "sha256:fb88a0524e5de18317cbfa6c544a3c39c2b15d89e5576d20ffa3fceaa1401da8",
+                     "spec_hash":  "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+                     "spec_id":  "SPEC-dev_sql_01_tenant_ok",
+                     "spec_supplied_by":  "m3-independent-corpus",
+                     "engine":  "sql",
+                     "engine_version":  "sqlglot 25.34.0 + z3-solver 4.13.4",
+                     "adapter_version":  "0.1.0",
+                     "worker_image_id":  "rootfs-m0-v1",
+                     "worker_rootfs_digest":  "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+                     "worker_input_bundle_hash":  "sha256:402fcfb5fe480238c196df312b801d4dd5a079629ea26690ab2d87431c8841ac",
+                     "worker_argv":  [
+                                         "/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12",
+                                         "/work/in/_kai_sql_runner.py"
+                                     ],
+                     "entrypoint":  "orders.select",
+                     "formal_assumptions":  [
+
+                                            ],
+                     "descriptive_assumptions":  [
+
+                                                 ],
+                     "bounds":  {
+                                    "symbolic_rows":  1,
+                                    "note":  "Single arbitrary row quantifier suffices for pure row-level WHERE predicates"
+                                },
+                     "unverified_dependencies":  [
+
+                                                 ],
+                     "queue_wait_ms":  0,
+                     "elapsed_ms":  167,
+                     "raw_exit_code":  0,
+                     "timed_out":  false,
+                     "warnings":  [
+
+                                  ],
+                     "stdout_excerpt":  "{\"status\": \"PROVEN\", \"reason\": \"Every selected row from \u0027orders\u0027 has tenant_id == caller_tenant under non-null predicate semantics\", \"sqlglot_version\": \"25.34.0\", \"z3_version\": \"4.13.4\", \"dialect\": \"postgres\"}\n",
+                     "stderr_excerpt":  "",
+                     "extra":  {
+                                   "parser":  "sqlglot==25.34.0",
+                                   "dialect":  "postgres",
+                                   "non_null_assumption":  true,
+                                   "row_bound":  1,
+                                   "sql_worker_payload":  {
+                                                              "status":  "PROVEN",
+                                                              "reason":  "Every selected row from \u0027orders\u0027 has tenant_id == caller_tenant under non-null predicate semantics",
+                                                              "sqlglot_version":  "25.34.0",
+                                                              "z3_version":  "4.13.4",
+                                                              "dialect":  "postgres"
+                                                          },
+                                   "provenance_key":  "sha256:caab7e6e1c69e679e2543616ec8f55107b94b56b1ad59912bcfa37de0dde2acd",
+                                   "cache_hit":  false
+                               }
+                 },
+    "limitations":  [
+                        "Models strictly supported single-table WHERE predicate row-selection semantics over non-null columns.",
+                        "NULL/three-valued logic, JOINs, subqueries, CTEs, aggregates, LIKE, and arbitrary SQL functions fail closed as UNSUPPORTED."
+                    ]
+}

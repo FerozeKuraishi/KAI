@@ -1,0 +1,12 @@
+{
+  "id": "draft_dockerfile",
+  "model": "qwen2.5-coder:14b",
+  "task": "Write the repository-root Dockerfile exactly as section 'Files to produce' item 2 of SPEC.md describes. Start with '# syntax=docker/dockerfile:1'. The builder stage must read the pinned inputs through RUN --mount=type=bind,from=kai-build, copy worker/ and docker/ to /build/repo, and run the script exactly as SPEC.md shows. Return a single ```dockerfile fenced block and nothing else.",
+  "context_files": [
+    "evidence/ollama/docker-20261212/SPEC.md",
+    "worker/Dockerfile"
+  ],
+  "num_ctx": 12288,
+  "num_predict": 2000,
+  "extract": "dockerfile"
+}

@@ -1,0 +1,9 @@
+﻿{
+    "recorded_at_utc":  "2026-12-11T04:29:45.7897634Z",
+    "endpoint":  "http://127.0.0.1:18090/v1/verifications",
+    "mode":  "direct HTTP verification submissions",
+    "request_count":  5,
+    "source_requests":  "evaluation/cases",
+    "cache":  "BYPASS",
+    "ordinary_test_suite_executed":  false
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import math
 import os
 from typing import Any
 
@@ -31,7 +32,8 @@ from kai_verifier.models import (
     check_json_nesting_depth,
 )
 from kai_verifier.registry import AdapterRegistry, build_default_registry
-from kai_verifier.worker_bridge import WORKER_PYTHON, execute_in_isolated_worker, get_worker_image_lock
+from kai_verifier.readiness import probe_capabilities
+from kai_verifier.worker_bridge import get_worker_image_lock
 
 
 def _has_payload_limit_cause(exc: ValidationError) -> bool:
@@ -46,22 +48,64 @@ def _has_payload_limit_cause(exc: ValidationError) -> bool:
     return False
 
 
+class AmbiguousJSONError(ValueError):
+    """Raised for JSON the contract treats as ambiguous: duplicate keys or non-finite numbers."""
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in obj:
+            raise AmbiguousJSONError(f"Duplicate object key {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _reject_constant(name: str) -> Any:
+    raise AmbiguousJSONError(f"Non-finite JSON constant {name} is not allowed")
+
+
+def _finite_float(text: str) -> float:
+    value = float(text)
+    if not math.isfinite(value):
+        raise AmbiguousJSONError(f"Number {text} overflows a finite float")
+    return value
+
+
+def decode_strict_json(raw_body: bytes) -> Any:
+    """Decode a UTF-8 JSON body, rejecting duplicate keys, NaN/Infinity and float overflow."""
+    return json.loads(
+        raw_body.decode("utf-8"),
+        object_pairs_hook=_reject_duplicate_keys,
+        parse_constant=_reject_constant,
+        parse_float=_finite_float,
+    )
+
+
+async def _read_body_within_limit(request: Request, limit: int) -> bytes | None:
+    """Read the request body, stopping as soon as the cumulative size exceeds ``limit``.
+
+    Returns None when the limit is exceeded; the remaining body is never consumed.
+    """
+    chunks: list[bytes] = []
+    total = 0
+    async for chunk in request.stream():
+        total += len(chunk)
+        if total > limit:
+            return None
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def _default_readiness_probe(registry: AdapterRegistry) -> tuple[bool, dict[str, Any]]:
+    """Ready only when every registered capability's tools are present in its worker image."""
     try:
         lock = get_worker_image_lock()
-        probe = execute_in_isolated_worker(
-            argv=[WORKER_PYTHON, "-c", "import os, z3; print(os.path.exists('/opt/openjml/openjml'), z3.get_version_string())"],
-            files={},
-            timeout_ms=8000,
-        )
-        ok = probe.exit_code == 0 and probe.stdout.strip().startswith("True ")
+        ok, payload = probe_capabilities(registry)
         return ok, {
-            "status": "READY" if ok else "NOT_READY",
             "worker_image_id": lock["image_id"],
             "worker_rootfs_digest": lock["rootfs_digest"],
-            "registered_capabilities": [c.capability_id for c in registry.list_capabilities()],
-            "probe_exit_code": probe.exit_code,
-            "probe_output": probe.stdout.strip(),
+            **payload,
         }
     except Exception as exc:
         return False, {"status": "NOT_READY", "error": f"{type(exc).__name__}: {exc}"}
@@ -148,19 +192,19 @@ def create_app(
                 },
             )
 
-        raw_body = await request.body()
-        if len(raw_body) > config.max_request_bytes:
+        raw_body = await _read_body_within_limit(request, config.max_request_bytes)
+        if raw_body is None:
             return JSONResponse(
                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                 content={
                     "error": "payload_too_large",
-                    "detail": f"Request body size {len(raw_body)} exceeds limit {config.max_request_bytes}",
+                    "detail": f"Request body exceeds limit {config.max_request_bytes}",
                 },
             )
 
         try:
-            parsed_json = json.loads(raw_body.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            parsed_json = decode_strict_json(raw_body)
+        except ValueError as exc:  # UnicodeDecodeError, JSONDecodeError, AmbiguousJSONError, int digit limit
             return JSONResponse(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 content={"error": "invalid_json", "detail": str(exc)},

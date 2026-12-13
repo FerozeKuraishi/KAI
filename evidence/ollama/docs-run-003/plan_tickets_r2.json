@@ -1,0 +1,18 @@
+{
+  "id": "plan_tickets_r2",
+  "model": "granite4.2:8b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "evidence/ollama/docs-run-002/plan_tickets.md": "sha256:11a38f0b668e961075a2bc94a67240f36cc1a44f2c8174fe2dba2e74e2269617"
+  },
+  "prompt_sha256": "sha256:32d28723d2e7359d21e70634c47de952cdb117808a59be49bfdac6cc48ff0093",
+  "estimated_prompt_tokens": 3316,
+  "num_ctx": 16384,
+  "num_predict": 5000,
+  "wall_seconds": 78.9,
+  "prompt_eval_count": 2407,
+  "eval_count": 1635,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 78.9
+}
