@@ -15,9 +15,9 @@ with the scope and assumptions of every answer spelled out.
 ![capabilities](https://img.shields.io/badge/capabilities-7-success)
 ![false proofs](https://img.shields.io/badge/false%20proofs-0%20(self--assessed)-success)
 
-[Quick start](#quick-start) · [See it catch a bug](#see-it-catch-a-bug) · [How it works](#how-it-works) · [Capabilities](#registered-capabilities-and-verified-boundaries-m1m4-release) · [API](#endpoints-kai-api-v1-contract_version-10) · [Docker guide](docker/README.md)
+[Quick start](#quick-start) · [See it catch a bug](#see-it-catch-a-bug) · [How it works](#how-it-works) · [Capabilities](#registered-capabilities-and-verified-boundaries-m1m4-release) · [API](#endpoints-kai-api-v1-contract_version-10) · [Docker guide](docker/README.md) · [Genesis](GENESIS.md)
 
-*Break the illusion of correctness.*
+*Break the illusion of correctness.* · **[解 Read the Genesis →](GENESIS.md)**
 
 </div>
 
@@ -322,6 +322,7 @@ These launch the worker inside WSL.
 
 ## Documentation
 
+- [Genesis](GENESIS.md): why the project is called KAI, and the creed behind it
 - [Implementation plan](KAI_IMPLEMENTATION_PLAN.md): status, approval gates, tickets
 - [Project identity](KAI_PROJECT_IDENTITY.md)
 - [Technical brief (v0.4)](FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md): the file keeps its pre-rename name; its title reads KAI
