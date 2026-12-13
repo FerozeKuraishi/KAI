@@ -217,7 +217,10 @@ except OSError as exc:
     net_err = f"{type(exc).__name__}: {exc}"
 
 # Test host mounts absent
-host_paths_absent = not any(os.path.exists(p) for p in ("/mnt/c", "/mnt/e", "/home/feroze", "/root/.ssh"))
+host_paths_absent = (
+    not any(os.path.exists(p) for p in ("/mnt/c", "/mnt/e", "/root/.ssh"))
+    and (not os.path.isdir("/home") or len(os.listdir("/home")) == 0)
+)
 
 # Test /work/in read-only
 ro_enforced = False
@@ -377,7 +380,7 @@ Inputs and prerequisite handoff IDs: KAI_PROJECT_IDENTITY.md, FormalVerify_API_P
 Changed files or proposed patch: .gitattributes, .gitignore, README.md, pyproject.toml, docs/adr/0001-project-identity-and-naming.md, docs/adr/0002-isolation-runtime-and-worker-boundary.md, docs/adr/0003-verification-semantics-and-trust-boundary.md, docs/contracts/bundle-hashing.md, worker/__init__.py, worker/bundle_hash.py, worker/build_rootfs.sh, worker/Dockerfile, worker/image-lock.json, worker/runner.py, worker/verify_m0_setup.py, fixtures/authorization/ (contracts, sources, manifest.json), evidence/m0/setup/setup_report.json
 Commands run, tool versions, working directory or image digest:
   - wsl -d Ubuntu -- bash worker/build_rootfs.sh
-  - py -3.11 worker/verify_m0_setup.py (cwd: E:\\KAI)
+  - py -3.11 worker/verify_m0_setup.py (cwd: repository root)
   - Worker image: {image_lock['image_id']} ({image_lock['rootfs_digest']})
   - Worker tools: Python {obs['python_version']}, z3-solver {obs['z3_python_version']}, {obs['openjml_version']}, Bundled JDK ({obs['openjml_jdk_version'].splitlines()[0]}), Bundled solver ({obs['openjml_bundled_solver']})
 Checks: case / expected / observed / evidence path (stdout, stderr, exit, hashes):

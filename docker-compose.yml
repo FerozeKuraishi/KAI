@@ -1,0 +1,37 @@
+services:
+  kai-verifier:
+    image: kai-verifier:dev
+    build:
+      context: .
+      additional_contexts:
+        kai-build: ${KAI_BUILD_CACHE:-~/.cache/kai-build}
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      KAI_API_TOKEN: ${KAI_API_TOKEN:-}
+    security_opt:
+      - seccomp:unconfined
+    restart: unless-stopped
+
+  kai-workbench:
+    image: kai-verifier:dev
+    depends_on:
+      - kai-verifier
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      KAI_VERIFIER_URL: http://kai-verifier:8000
+      KAI_API_TOKEN: ${KAI_API_TOKEN:-}
+    volumes:
+      - ./evaluation:/app/evaluation:ro
+      - ./evidence/m3:/app/evidence/m3:ro
+    command:
+      - /opt/kai-worker/rootfs-m0-v1/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12
+      - -m
+      - uvicorn
+      - tools.workbench.server:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+    restart: unless-stopped

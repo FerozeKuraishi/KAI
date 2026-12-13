@@ -156,14 +156,13 @@ The `dev` extras add httpx, hypothesis and pytest.
 
 ## Start the service
 
-Run this inside WSL after installing the worker images. Set `KAI_ROOT` to your checkout path.
+Run this inside WSL, from the checkout directory, after installing the worker images:
 
 ```bash
-export KAI_ROOT=/mnt/e/KAI  # your checkout path inside WSL
-PYTHONPATH="$HOME/.local/share/kai-worker/rootfs-m0-v1/opt/pylibs:$KAI_ROOT/src:$KAI_ROOT" \
-  "$HOME/.local/share/kai-worker/rootfs-m0-v1/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12" \
-  -m uvicorn kai_verifier.api:app --host 127.0.0.1 --port 8000
+bash scripts/serve.sh
 ```
+
+`scripts/serve.sh` works out the checkout path from its own location. It uses the worker image's Python and packages from `KAI_WORKER_BASE` (default `~/.local/share/kai-worker`). Set `KAI_HOST` and `KAI_PORT` to change the address; the default is `127.0.0.1:8000`.
 
 ## Run in a container
 
@@ -178,6 +177,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/ready   # 200
 
 - `--security-opt seccomp=unconfined` is required. Docker's default seccomp profile blocks `unshare`, `mount` and `pivot_root`, and `/ready` then returns 503 for every capability. Do not use `--privileged`.
 - The image records the digests it built in its own `/app/worker/image-lock.json`. These do not match the repository lock yet (`rootfs-m0-v1` `sha256:3752c8a1…`, `rootfs-m2-v1` `sha256:10825327…`); re-pinning waits for M5-01 review.
+- `docker compose up -d` starts the verifier on port 8000 and the workbench UI on port 8080, using the same image and options ([docker-compose.yml](docker-compose.yml)).
 - Build evidence from 2026-12-12 (98 tests passing in the container, `/ready` results) is in [evidence/docker/build-20261212/](evidence/docker/build-20261212/).
 
 ## Authentication and limits
@@ -302,10 +302,13 @@ These launch the worker inside WSL.
 
 ### WSL (from the checkout directory)
 
-- M1 HTTP release gate: `python3.12 scripts/run_m1_release_gate.py`
-- M3 corpus evaluation (46 cases; self-assessed, see Status): `python3.12 evaluation/run_evaluation.py --run-id <new-run-id>`. It checks the frozen manifest and every request hash before running, and writes to `evidence/m3/runs/<run-id>/` without changing the corpus or the historical M3 reports.
-- M4 live CI gate check: `python3.12 scripts/verify_m4_live_ci.py`
-- Test suite: `PYTHONDONTWRITEBYTECODE=1 python3.12 -m pytest tests/ -v`. Without `PYTHONDONTWRITEBYTECODE=1`, running with `opt/pylibs` on `PYTHONPATH` writes `__pycache__` files into the worker image and changes its digest.
+`scripts/run_python.sh` runs any script or `-m` module with the worker image's Python, `PYTHONPATH` and `PYTHONDONTWRITEBYTECODE=1`, from any checkout path.
+
+- M0 toolchain replays: `bash scripts/run_python.sh experiments/z3/run_m0_z3.py --run-id <new-run-id>` (and `experiments/openjml/run_m0_openjml.py`)
+- M1 HTTP release gate: `bash scripts/run_python.sh scripts/run_m1_release_gate.py`
+- M3 corpus evaluation (46 cases; self-assessed, see Status): `bash scripts/run_python.sh evaluation/run_evaluation.py --run-id <new-run-id>`. It checks the frozen manifest and every request hash before running, and writes to `evidence/m3/runs/<run-id>/` without changing the corpus or the historical M3 reports.
+- M4 live CI gate check: `bash scripts/run_python.sh scripts/verify_m4_live_ci.py`
+- Test suite (122 tests): `bash scripts/run_python.sh -m pytest tests/`. Without `PYTHONDONTWRITEBYTECODE=1`, running with `opt/pylibs` on `PYTHONPATH` writes `__pycache__` files into the worker image and changes its digest.
 
 ## Repository layout
 
@@ -316,7 +319,7 @@ These launch the worker inside WSL.
 - `experiments/`: M0 Z3 and OpenJML experiments
 - `evaluation/`: frozen corpus and evaluator
 - `ci/`: CI gate CLI and workflow example
-- `scripts/`: release gates, live CI check, and [ollama_dispatch.py](scripts/ollama_dispatch.py), which sends drafting packets to local Ollama models. Their replies are `PROPOSED` drafts only and never decide a verification result.
+- `scripts/`: `serve.sh`, `run_python.sh`, release gates, live CI checks, and the optional [model_dispatch.py](scripts/model_dispatch.py), which sends drafting packets to any model: a local server (Ollama, or an OpenAI-compatible server such as LM Studio, vLLM or llama.cpp), a command-line model, or a cloud API (Anthropic, Gemini, OpenAI). `--prepare-only` writes the prompts without calling a model. Replies are `PROPOSED` drafts only and never decide a verification result. `ollama_dispatch.py` remains as a wrapper for existing packets.
 - `tests/`
 - `docs/`: ADRs and contracts
 - `evidence/`: handoffs and raw run records per milestone

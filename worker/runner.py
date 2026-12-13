@@ -1,40 +1,46 @@
-"""Trusted isolated worker launcher for KAI (M0-01, reused in M1+).
+"""Trusted isolated worker launcher for KAI (M0-01, hardened in M5-01 / M5-03 / M5-06).
 
-Executes verification tools inside an ephemeral WSL2 Linux user/mount/network/PID/IPC/UTS
+Executes verification tools inside an ephemeral WSL2/Linux user/mount/network/PID/IPC/UTS
 namespace pivoting into the read-only digest-pinned Ubuntu 24.04 worker rootfs.
 
 Key guarantees:
 - No host directory bind mounts into the worker; inputs are tar-streamed via stdin
   into a size-bounded tmpfs /work/in and remounted read-only (ro,noexec,nosuid,nodev).
 - Rootfs is bind-mounted read-only and entered via pivot_root with old host root unmounted.
+- Optional runtime rootfs digest enforcement (`KAI_ENFORCE_ROOTFS_DIGEST=1`) verifies the
+  on-disk `KAI-ROOTFS-V1` content digest against `worker/image-lock.json` before spawning.
 - Network namespace has no external interfaces and loopback down (offline execution).
 - Scratch space (/tmp and /work/scratch) is bounded noexec,nosuid,nodev tmpfs.
 - All Linux capabilities (effective, permitted, inheritable, bounding) are dropped and
   PR_SET_NO_NEW_PRIVS is enforced before invoking the target argv array (no shell interpolation).
-- Enforces wall-time, CPU time, address space, JVM heap, process count, file size, and
-  stdout/stderr byte limits, cleaning up unconditionally on success, failure, or timeout.
+- Streams stdout/stderr pipes with a hard byte cap (`max_output_bytes`) so runaway worker output
+  is truncated on-the-fly without unbounded memory buffering.
 """
 from __future__ import annotations
 
 import base64
+import functools
 import io
 import json
 import os
 import subprocess
 import sys
 import tarfile
+import threading
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Mapping, Sequence
+from typing import BinaryIO, Mapping, Sequence
 
 from worker.bundle_hash import BundleValidationError, compute_bundle_hash, validate_posix_relpath
+from worker.rootfs_digest import rootfs_digest as compute_rootfs_digest
 
 WORKER_DIR = Path(__file__).resolve().parent
 IMAGE_LOCK_PATH = WORKER_DIR / "image-lock.json"
 
 WORKER_PYTHON = "/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12"
 WORKER_OPENJML = "/opt/openjml/openjml"
+_PIPE_CHUNK_BYTES = 16_384
 
 
 @dataclass(frozen=True)
@@ -112,11 +118,70 @@ def build_input_tar_bytes(
     return buf.getvalue(), bundle_hash
 
 
-# Inner bootstrap executed inside WSL2 `unshare -Urmnpf --mount-proc`.
-# Receives configuration via environment variables (no shell interpolation of argv or filenames),
-# reads immutable tar from fd 0 into /work/in, remounts /work/in read-only, pivots into read-only
-# rootfs, drops all Linux capabilities (including CapEff/CapPrm/CapInh/CapBnd) and sets NO_NEW_PRIVS,
-# applies rlimits, and execs argv directly.
+@functools.lru_cache(maxsize=4)
+def _resolve_wsl_default_home(distro: str) -> str:
+    proc = subprocess.run(
+        ["wsl.exe", "-d", distro, "--exec", "sh", "-c", 'printf "%s" "$HOME"'],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    candidate = proc.stdout.strip()
+    if proc.returncode == 0 and candidate.startswith("/") and not any(c in candidate for c in "\x00\n"):
+        return candidate
+    raise RuntimeError(
+        f"Could not query WSL HOME for distro {distro!r} (set KAI_WSL_HOME explicitly): {proc.stderr.strip()}"
+    )
+
+
+def _resolve_launcher_home() -> str:
+    if sys.platform == "win32":
+        explicit = os.environ.get("KAI_WSL_HOME")
+        if explicit:
+            launcher_home = explicit
+        else:
+            distro = os.environ.get("KAI_WSL_DISTRO", "Ubuntu")
+            launcher_home = _resolve_wsl_default_home(distro)
+    else:
+        launcher_home = os.environ.get("HOME") or "/"
+    if not launcher_home.startswith("/") or any(c in launcher_home for c in "\x00\n"):
+        raise ValueError(f"Worker HOME must be an absolute Linux path: {launcher_home!r}")
+    return launcher_home
+
+
+def _resolve_linux_rootfs_dir(image_id: str) -> str:
+    worker_base = os.environ.get("KAI_WORKER_BASE")
+    if worker_base:
+        if not worker_base.startswith("/") or any(c in worker_base for c in "\x00\n"):
+            raise ValueError(f"KAI_WORKER_BASE must be an absolute Linux path: {worker_base!r}")
+        return f"{worker_base.rstrip('/')}/{image_id}"
+    return f"{_resolve_launcher_home().rstrip('/')}/.local/share/kai-worker/{image_id}"
+
+
+def verify_installed_rootfs_digest(image_id: str, expected_digest: str) -> tuple[bool, str]:
+    """Compute the on-disk KAI-ROOTFS-V1 digest of `image_id` and compare with `expected_digest`."""
+    rootfs_dir = _resolve_linux_rootfs_dir(image_id)
+    if sys.platform == "win32":
+        distro = os.environ.get("KAI_WSL_DISTRO", "Ubuntu")
+        script = Path(WORKER_DIR / "rootfs_digest.py").read_text(encoding="utf-8")
+        proc = subprocess.run(
+            ["wsl.exe", "-d", distro, "--exec", "python3", "-c", script, rootfs_dir],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        if proc.returncode != 0:
+            return False, f"error:{proc.stderr.strip() or proc.returncode}"
+        actual = proc.stdout.strip()
+    else:
+        if not os.path.isdir(rootfs_dir):
+            return False, f"missing:{rootfs_dir}"
+        actual = compute_rootfs_digest(rootfs_dir)
+    return actual == expected_digest, actual
+
+
 _INNER_SANDBOX_SCRIPT = r"""
 set -euo pipefail
 ROOTFS="${KAI_WORKER_BASE:-${HOME}/.local/share/kai-worker}/${KAI_IMAGE_ID}"
@@ -169,7 +234,6 @@ exec prlimit \
   /opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12 -c '
 import base64, ctypes, json, os, sys
 
-# Explicitly clear effective, permitted, and inheritable capability sets via capset(2)
 class CapHeader(ctypes.Structure):
     _fields_ = [("version", ctypes.c_uint32), ("pid", ctypes.c_int)]
 
@@ -177,7 +241,7 @@ class CapData(ctypes.Structure):
     _fields_ = [("effective", ctypes.c_uint32), ("permitted", ctypes.c_uint32), ("inheritable", ctypes.c_uint32)]
 
 libc = ctypes.CDLL("libc.so.6", use_errno=True)
-hdr = CapHeader(0x20080522, 0)  # _LINUX_CAPABILITY_VERSION_3
+hdr = CapHeader(0x20080522, 0)
 data = (CapData * 2)(CapData(0, 0, 0), CapData(0, 0, 0))
 if libc.capset(ctypes.byref(hdr), ctypes.byref(data)) != 0:
     err = ctypes.get_errno()
@@ -190,7 +254,23 @@ for k in list(os.environ.keys()):
         del os.environ[k]
 os.close(0)
 os.open("/dev/null", os.O_RDONLY)
-os.execvp(argv[0], argv)
+pid = os.fork()
+if pid == 0:
+    os.execvp(argv[0], argv)
+
+import signal
+def _handle_term(signum, frame):
+    try:
+        os.kill(pid, signal.SIGKILL)
+    except OSError:
+        pass
+    os._exit(124)
+
+signal.signal(signal.SIGTERM, _handle_term)
+_, st = os.waitpid(pid, 0)
+if os.WIFSIGNALED(st):
+    sys.exit(128 + os.WTERMSIG(st))
+sys.exit(os.WEXITSTATUS(st))
 '
 """
 
@@ -215,7 +295,6 @@ def _build_launcher_command(
         f"KAI_MAX_PIDS={int(limits.max_pids)}",
         f"KAI_ARGV_B64={argv_b64}",
     ]
-    # Optional alternate worker image base (a Linux path), as documented in the README.
     worker_base = os.environ.get("KAI_WORKER_BASE")
     if worker_base:
         if not worker_base.startswith("/") or any(c in worker_base for c in "\x00\n"):
@@ -236,28 +315,15 @@ def _build_launcher_command(
         "-c",
         _INNER_SANDBOX_SCRIPT,
     ]
-    timeout_wrapper = (
-        'timeout --signal=KILL "$1" "${@:2}"; rc=$?; '
-        'if [ "$rc" -eq 137 ] || [ "$rc" -eq 124 ]; then exit 124; fi; exit "$rc"'
-    )
-    # HOME only feeds the default worker base (${HOME}/.local/share/kai-worker). On Linux use the
-    # caller's HOME; from Windows the WSL user's home is not visible, so KAI_WSL_HOME may set it.
-    if sys.platform == "win32":
-        launcher_home = os.environ.get("KAI_WSL_HOME", "/home/feroze")
-    else:
-        launcher_home = os.environ.get("HOME") or "/"
-    if not launcher_home.startswith("/") or any(c in launcher_home for c in "\x00\n"):
-        raise ValueError(f"Worker HOME must be an absolute Linux path: {launcher_home!r}")
+    launcher_home = _resolve_launcher_home()
     linux_cmd = [
         "env",
         "-i",
         f"HOME={launcher_home}",
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         *env_assigns,
-        "bash",
-        "-c",
-        timeout_wrapper,
-        "kai-timeout",
+        "timeout",
+        "--kill-after=1s",
         f"{wall_ceil}s",
         *unshare_cmd,
     ]
@@ -267,11 +333,84 @@ def _build_launcher_command(
     return linux_cmd
 
 
+def _drain_stream_bounded(stream: BinaryIO | None, max_bytes: int, sink: list[ tuple[bytes, bool] ]) -> None:
+    if stream is None:
+        sink.append((b"", False))
+        return
+    kept = bytearray()
+    truncated = False
+    try:
+        while True:
+            chunk = stream.read(_PIPE_CHUNK_BYTES)
+            if not chunk:
+                break
+            if len(kept) < max_bytes:
+                room = max_bytes - len(kept)
+                if len(chunk) <= room:
+                    kept.extend(chunk)
+                else:
+                    kept.extend(chunk[:room])
+                    truncated = True
+            else:
+                truncated = True
+    finally:
+        try:
+            stream.close()
+        except OSError:
+            pass
+    sink.append((bytes(kept), truncated))
+
+
+def _communicate_bounded(
+    proc: subprocess.Popen[bytes],
+    stdin_bytes: bytes,
+    timeout_sec: float,
+    max_output_bytes: int,
+) -> tuple[bytes, bool, bytes, bool, int, bool]:
+    out_sink: list[tuple[bytes, bool]] = []
+    err_sink: list[tuple[bytes, bool]] = []
+    t_out = threading.Thread(target=_drain_stream_bounded, args=(proc.stdout, max_output_bytes, out_sink), daemon=True)
+    t_err = threading.Thread(target=_drain_stream_bounded, args=(proc.stderr, max_output_bytes, err_sink), daemon=True)
+    t_out.start()
+    t_err.start()
+
+    if proc.stdin is not None:
+        try:
+            if stdin_bytes:
+                proc.stdin.write(stdin_bytes)
+        except BrokenPipeError:
+            pass
+        finally:
+            try:
+                proc.stdin.close()
+            except OSError:
+                pass
+
+    timed_out = False
+    try:
+        exit_code = proc.wait(timeout=timeout_sec)
+        if exit_code == 124:
+            timed_out = True
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        proc.kill()
+        proc.wait()
+        exit_code = 137
+
+    t_out.join(timeout=2.0)
+    t_err.join(timeout=2.0)
+    raw_out, out_trunc = out_sink[0] if out_sink else (b"", False)
+    raw_err, err_trunc = err_sink[0] if err_sink else (b"", False)
+    return raw_out, out_trunc, raw_err, err_trunc, exit_code, timed_out
+
+
 def run_in_worker(
     argv: Sequence[str],
     files: Mapping[str, bytes] | None = None,
     limits: WorkerLimits | None = None,
     image_id_override: str | None = None,
+    *,
+    enforce_rootfs_digest: bool | None = None,
 ) -> WorkerResult:
     if not argv:
         raise ValueError("argv must be non-empty")
@@ -288,6 +427,47 @@ def run_in_worker(
     else:
         rootfs_digest = f"override:{image_id}"
 
+    should_enforce = (
+        enforce_rootfs_digest
+        if enforce_rootfs_digest is not None
+        else os.environ.get("KAI_ENFORCE_ROOTFS_DIGEST", "").strip() in ("1", "true", "TRUE", "yes")
+    )
+    if should_enforce:
+        if rootfs_digest.startswith("override:"):
+            return WorkerResult(
+                argv=list(argv),
+                input_bundle_hash=bundle_hash,
+                image_id=image_id,
+                rootfs_digest=rootfs_digest,
+                exit_code=125,
+                timed_out=False,
+                stdout="",
+                stderr=f"Unpinned worker image {image_id!r} rejected under KAI_ENFORCE_ROOTFS_DIGEST",
+                stdout_truncated=False,
+                stderr_truncated=False,
+                elapsed_ms=0,
+                limits=asdict(effective_limits),
+            )
+        matched, actual_digest = verify_installed_rootfs_digest(image_id, rootfs_digest)
+        if not matched:
+            return WorkerResult(
+                argv=list(argv),
+                input_bundle_hash=bundle_hash,
+                image_id=image_id,
+                rootfs_digest=rootfs_digest,
+                exit_code=125,
+                timed_out=False,
+                stdout="",
+                stderr=(
+                    f"Worker rootfs digest mismatch for {image_id}: "
+                    f"expected {rootfs_digest}, got {actual_digest}"
+                ),
+                stdout_truncated=False,
+                stderr_truncated=False,
+                elapsed_ms=0,
+                limits=asdict(effective_limits),
+            )
+
     cmd = _build_launcher_command(
         argv=list(argv),
         image_id=image_id,
@@ -296,35 +476,22 @@ def run_in_worker(
     )
 
     t0 = time.monotonic()
-    timed_out = False
     proc = subprocess.Popen(
         cmd,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    try:
-        raw_out, raw_err = proc.communicate(
-            input=tar_bytes if files_map else b"",
-            timeout=effective_limits.wall_timeout_sec + 3.0,
-        )
-        exit_code = proc.returncode
-        # GNU timeout with --signal=KILL exits with 137 (128+9) or 124
-        if exit_code in (124, 137):
-            timed_out = True
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        proc.kill()
-        raw_out, raw_err = proc.communicate()
-        exit_code = 137
-
+    raw_out, out_trunc, raw_err, err_trunc, exit_code, timed_out = _communicate_bounded(
+        proc=proc,
+        stdin_bytes=tar_bytes if files_map else b"",
+        timeout_sec=effective_limits.wall_timeout_sec + 3.0,
+        max_output_bytes=effective_limits.max_output_bytes,
+    )
     elapsed_ms = int(round((time.monotonic() - t0) * 1000))
-    cap = effective_limits.max_output_bytes
-    out_trunc = len(raw_out) > cap
-    err_trunc = len(raw_err) > cap
 
-    stdout_str = raw_out[:cap].decode("utf-8", errors="replace")
-    stderr_str = raw_err[:cap].decode("utf-8", errors="replace")
+    stdout_str = raw_out.decode("utf-8", errors="replace")
+    stderr_str = raw_err.decode("utf-8", errors="replace")
 
     return WorkerResult(
         argv=list(argv),

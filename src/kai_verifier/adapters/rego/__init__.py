@@ -2,4 +2,7 @@
 
 from kai_verifier.adapters.rego.rego_adapter import RegoAdapter
 
-__all__ = ["RegoAdapter"]
+ADAPTER_CLASS = RegoAdapter
+REGISTRATION_ORDER = 60
+
+__all__ = ["RegoAdapter", "ADAPTER_CLASS", "REGISTRATION_ORDER"]

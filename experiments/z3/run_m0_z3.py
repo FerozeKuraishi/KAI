@@ -5,11 +5,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(os.environ["KAI_ROOT"]).resolve() if os.environ.get("KAI_ROOT") else Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 from worker.bundle_hash import compute_bundle_hash
@@ -73,7 +74,7 @@ Ticket and state: M0-02 DONE
 Inputs and prerequisite handoff IDs: M0-01 DONE (evidence/m0/setup/handoff_M0-01.md), fixtures/authorization/manifest.json ({manifest['primary_approved_contract_digest']}), worker/image-lock.json ({res.rootfs_digest})
 Changed files or proposed patch: experiments/z3/z3_model_check.py, experiments/z3/run_m0_z3.py, evidence/m0/z3/{run_id}/ (z3_model_check.py, stdout.txt, stderr.txt, run_record.json, handoff_M0-02.md)
 Commands run, tool versions, working directory or image digest:
-  - py -3.11 experiments/z3/run_m0_z3.py --run-id {run_id} (cwd: E:\\KAI)
+  - py -3.11 experiments/z3/run_m0_z3.py --run-id {run_id} (cwd: repository root)
   - Worker argv: {argv}
   - Worker image: {res.image_id} ({res.rootfs_digest})
   - Versions: Python {parsed_output['python_version']}, z3-solver {parsed_output['z3_version']}

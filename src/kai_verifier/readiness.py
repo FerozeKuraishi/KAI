@@ -49,13 +49,16 @@ def probe_capabilities(
     timeout_ms: int = 8000,
 ) -> tuple[bool, dict[str, Any]]:
     """Probe every registered capability in its worker image; one worker start per image."""
+    adapter_by_cap = {a.capabilities().capability_id: a for a in registry.adapters}
     caps = registry.list_capabilities()
     report: dict[str, dict[str, Any]] = {}
     by_image: dict[str, dict[str, dict[str, list[str]]]] = {}
     for cap in caps:
         entry: dict[str, Any] = {"worker_image_id": cap.worker_image_id, "ready": False, "missing": []}
         report[cap.capability_id] = entry
-        req = CAPABILITY_REQUIREMENTS.get(cap.capability_id)
+        req = CAPABILITY_REQUIREMENTS.get(cap.capability_id) or getattr(
+            adapter_by_cap.get(cap.capability_id), "READINESS_REQUIREMENTS", None
+        )
         if req is None:
             entry["error"] = "no readiness requirements declared for this capability"
             continue

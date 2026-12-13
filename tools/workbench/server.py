@@ -21,7 +21,7 @@ import anyio
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(os.environ["KAI_ROOT"]).resolve() if os.environ.get("KAI_ROOT") else Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 MANIFEST_PATH = REPO_ROOT / "evaluation" / "corpus_manifest.json"
 EVAL_RESULTS_PATH = REPO_ROOT / "evidence" / "m3" / "evaluation_results.json"

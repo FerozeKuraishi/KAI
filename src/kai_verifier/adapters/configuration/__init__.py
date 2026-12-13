@@ -2,4 +2,7 @@
 
 from kai_verifier.adapters.configuration.configuration_adapter import ConfigurationAdapter
 
-__all__ = ["ConfigurationAdapter"]
+ADAPTER_CLASS = ConfigurationAdapter
+REGISTRATION_ORDER = 40
+
+__all__ = ["ConfigurationAdapter", "ADAPTER_CLASS", "REGISTRATION_ORDER"]
