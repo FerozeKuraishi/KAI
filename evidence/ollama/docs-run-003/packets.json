@@ -1,0 +1,24 @@
+[
+  {
+    "id": "plan_tickets_r2",
+    "model": "granite4.2:8b",
+    "num_ctx": 16384,
+    "num_predict": 5000,
+    "think": false,
+    "context_files": [
+      "evidence/ollama/docs-run-002/plan_tickets.md"
+    ],
+    "facts": [
+      "Finding 1 (M3-02 Work): it must not reuse the M3-01 freeze. Before running, freeze the new corpus manifest (artifact/spec hashes, sealed labels, adjudication rules) together with the release candidate commit and engine/worker image versions; only then unseal labels. Remove \"Generate fresh held-out cases for subsequent independent measurements\" from Work and keep it as the last Acceptance sentence: later independent measurements need fresh held-out cases.",
+      "Finding 2 (M3-02 Acceptance): the metrics list appears twice. List it once.",
+      "Finding 3 (M5-01 inputs): worker/build_rootfs.sh exists and builds rootfs-m0-v1. What is missing is a recipe for rootfs-m2-v1 and a pinned SHA-256 for the OPA 1.0.0 binary. Acceptance: rebuild both images from a clean cache and compare digests with worker/image-lock.json; a mismatch is recorded and explained (for example archive timestamps) before any image is re-pinned, and earlier images needed to replay M0-M4 evidence are retained.",
+      "Finding 4 (M5-02): do not claim a container image that bundles the worker rootfs. Work: the hosted-runner example calls an existing service through KAI_API_URL and the secret KAI_API_TOKEN and fails with a clear error when unset or not ready (already applied to ci/github-actions-kai-gate.yml); add a documented self-hosted runner recipe (WSL2 or Linux host with the worker images and unprivileged user namespaces); evaluate packaging the API as a container and record the decision in an ADR, since workers need user namespaces. Acceptance: one run against a ready service passes, one with KAI_API_URL unset and one against a not-ready service fail with the error message, evidence under evidence/m5/.",
+      "Finding 5 (M5-05): remove \"timing does not leak token status\" (not testable by a unit test). Acceptance: tests cover missing header, wrong scheme, wrong token and correct token on both /v1 routes; /health and /ready answer without a token; code review confirms the comparison uses hmac.compare_digest.",
+      "Finding 6 (Deferred work, async): 3 s was the measured p95 in M4, not a budget. Trigger: a supported case whose measured p95 approaches the configured request timeout, or a caller that needs asynchronous submission. Remove \"(currently under 3 s)\".",
+      "Finding 7 (Deferred work, M2-06): remove the sentence \"Perform evaluation only for cases that meet ...\". Keep: after M3-02 and M5-03 pass, one spike at a time, under the existing M2-06 rules.",
+      "Finding 8: the separator between pieces must be exactly \"=====\" (five =).",
+      "Keep all other text of the draft unchanged."
+    ],
+    "task": "Revise the draft (FILE evidence/ollama/docs-run-002/plan_tickets.md) by applying every finding. Return only the three revised pieces separated by =====, no commentary."
+  }
+]

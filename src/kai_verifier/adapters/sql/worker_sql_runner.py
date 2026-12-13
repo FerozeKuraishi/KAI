@@ -36,14 +36,28 @@ ALLOWED_WHERE_NODES: tuple[type[exp.Expression], ...] = (
     exp.Neg,
 )
 
-FORBIDDEN_SELECT_CLAUSES: tuple[str, ...] = (
-    "joins",
-    "group",
-    "having",
-    "distinct",
-    "windows",
-    "qualify",
-    "laterals",
+# Allowlist of populated SELECT arguments. Any other populated key (CTEs, joins, grouping,
+# DISTINCT, INTO, locks, ...) is rejected. Key names are version-sensitive in sqlglot
+# (e.g. "with" in 25.34 vs "with_" later), so the guard never relies on a denylisted key name.
+ALLOWED_SELECT_ARGS: frozenset[str] = frozenset(
+    {"expressions", "from", "from_", "where", "order", "limit", "offset"}
+)
+
+# Tree-wide constructs outside the verified fragment, checked by node type.
+FORBIDDEN_NODES: tuple[type[exp.Expression], ...] = (
+    exp.With,
+    exp.CTE,
+    exp.Subquery,
+    exp.Exists,
+    exp.AggFunc,
+    exp.Window,
+    exp.Join,
+    exp.Lateral,
+    exp.Union,
+    exp.Null,
+    exp.Is,
+    exp.Like,
+    exp.ILike,
 )
 
 
@@ -85,17 +99,13 @@ def parse_and_validate_select(sql_text: str, dialect: str, expected_table: str) 
     if not isinstance(stmt, exp.Select):
         raise UnsupportedSQLError(f"Only single-table SELECT is supported, got {type(stmt).__name__}")
 
-    if stmt.args.get("with_") is not None:
-        raise UnsupportedSQLError("CTEs (WITH) are unsupported in M2-01 fragment")
-
-    for clause_key in FORBIDDEN_SELECT_CLAUSES:
-        val = stmt.args.get(clause_key)
-        if val:
+    for clause_key, val in stmt.args.items():
+        if val and clause_key not in ALLOWED_SELECT_ARGS:
             raise UnsupportedSQLError(f"Unsupported SELECT clause/modifier: {clause_key}")
 
-    # Reject aggregates or subqueries anywhere in projections or predicates
+    # Reject CTEs, joins, aggregates, subqueries and NULL logic anywhere in the statement
     for sub in stmt.walk():
-        if isinstance(sub, (exp.Subquery, exp.Exists, exp.AggFunc, exp.Window, exp.Null, exp.Is, exp.Like, exp.ILike)):
+        if isinstance(sub, FORBIDDEN_NODES):
             raise UnsupportedSQLError(f"Unsupported SQL construct: {type(sub).__name__}")
 
     from_clause = stmt.args.get("from_") or stmt.args.get("from")
@@ -138,12 +148,9 @@ class Z3SQLCompiler:
             self.row_syms[col_lc] = self._mk_sym(f"row_{orig}", ctype)
 
         self.caller_sym = self._mk_sym("caller_tenant", caller_tenant_type)
+        # The declared domain is every non-null value of each sort. Strings include ''; adding
+        # length or range restrictions here would hide bypasses outside the restricted domain.
         self.constraints: list[Any] = []
-        if caller_tenant_type == "string":
-            self.constraints.append(z3.Length(self.caller_sym) > 0)
-        for col_lc, ctype in self.columns.items():
-            if ctype == "string":
-                self.constraints.append(z3.Length(self.row_syms[col_lc]) > 0)
 
         if caller_tenant_value is not None:
             self.constraints.append(self.caller_sym == self._mk_val(caller_tenant_value, caller_tenant_type))
@@ -152,8 +159,6 @@ class Z3SQLCompiler:
         for pname, ptype in self.param_types.items():
             ps = self._mk_sym(f"param_{pname}", ptype)
             self.param_syms[pname] = ps
-            if ptype == "string":
-                self.constraints.append(z3.Length(ps) > 0)
             if pname in self.bound_params:
                 self.constraints.append(ps == self._mk_val(self.bound_params[pname], ptype))
             elif caller_tenant_param and pname == caller_tenant_param:

@@ -1,0 +1,11 @@
+{
+  "id": "draft_dockerignore",
+  "model": "qwen2.5-coder:14b",
+  "task": "Write the repository-root .dockerignore exactly as section 'Files to produce' item 3 of SPEC.md describes. Return a single ```text fenced block and nothing else.",
+  "context_files": [
+    "evidence/ollama/docker-20261212/SPEC.md"
+  ],
+  "num_ctx": 8192,
+  "num_predict": 400,
+  "extract": "text"
+}

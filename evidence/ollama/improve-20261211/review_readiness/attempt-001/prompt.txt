@@ -1,0 +1,218 @@
+FILE evidence/ollama/improve-20261211/review/new_readiness_and_recipe.txt
+<<<
+"""Per-capability readiness: check each registered capability's tools in its own worker image.
+
+A capability is ready only when its assigned worker image starts and contains every tool the
+capability needs. A capability without declared requirements is reported not ready (fail
+closed), so adding an adapter requires declaring what readiness must check.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any, Callable
+
+from kai_verifier.registry import AdapterRegistry
+from kai_verifier.worker_bridge import WORKER_OPA, WORKER_OPENJML, WORKER_PYTHON, execute_in_isolated_worker
+
+# Executables (absolute paths in the worker image) and Python modules each capability needs.
+CAPABILITY_REQUIREMENTS: dict[str, dict[str, list[str]]] = {
+    "z3_constraints": {"executables": [WORKER_PYTHON], "modules": ["z3"]},
+    "openjml": {"executables": [WORKER_OPENJML], "modules": []},
+    "sql": {"executables": [WORKER_PYTHON], "modules": ["sqlglot", "z3"]},
+    "orm_capture": {"executables": [WORKER_PYTHON], "modules": ["sqlglot", "z3"]},
+    "configuration": {"executables": [WORKER_PYTHON], "modules": ["ruamel.yaml", "jsonschema"]},
+    "terraform": {"executables": [WORKER_PYTHON], "modules": []},
+    "rego": {"executables": [WORKER_PYTHON, WORKER_OPA], "modules": []},
+}
+
+# Runs inside the worker. argv[1] is {capability: {"executables": [...], "modules": [...]}}.
+_PROBE_SCRIPT = r"""
+import importlib.util, json, os, sys
+out = {}
+for cap, req in json.loads(sys.argv[1]).items():
+    missing = [p for p in req["executables"] if not (os.path.isfile(p) and os.access(p, os.X_OK))]
+    for mod in req["modules"]:
+        try:
+            found = importlib.util.find_spec(mod) is not None
+        except ImportError:
+            found = False
+        if not found:
+            missing.append("python:" + mod)
+    out[cap] = missing
+print(json.dumps(out))
+"""
+
+WorkerRunner = Callable[..., Any]
+
+
+def probe_capabilities(
+    registry: AdapterRegistry,
+    run_worker: WorkerRunner = execute_in_isolated_worker,
+    timeout_ms: int = 8000,
+) -> tuple[bool, dict[str, Any]]:
+    """Probe every registered capability in its worker image; one worker start per image."""
+    caps = registry.list_capabilities()
+    report: dict[str, dict[str, Any]] = {}
+    by_image: dict[str, dict[str, dict[str, list[str]]]] = {}
+    for cap in caps:
+        entry: dict[str, Any] = {"worker_image_id": cap.worker_image_id, "ready": False, "missing": []}
+        report[cap.capability_id] = entry
+        req = CAPABILITY_REQUIREMENTS.get(cap.capability_id)
+        if req is None:
+            entry["error"] = "no readiness requirements declared for this capability"
+            continue
+        by_image.setdefault(cap.worker_image_id, {})[cap.capability_id] = req
+
+    images: dict[str, dict[str, Any]] = {}
+    for image_id, reqs in sorted(by_image.items()):
+        try:
+            result = run_worker(
+                argv=[WORKER_PYTHON, "-c", _PROBE_SCRIPT, json.dumps(reqs, sort_keys=True)],
+                files={},
+                timeout_ms=timeout_ms,
+                image_id_override=image_id,
+            )
+            images[image_id] = {"exit_code": result.exit_code, "timed_out": result.timed_out}
+            if result.exit_code != 0 or result.timed_out:
+                detail = (result.stderr or result.stdout).strip()[:300]
+                images[image_id]["error"] = detail or "worker probe failed"
+                for cap_id in reqs:
+                    report[cap_id]["error"] = f"worker image {image_id} probe failed: {images[image_id]['error']}"
+                continue
+            missing_by_cap = json.loads(result.stdout.strip().splitlines()[-1])
+        except Exception as exc:  # noqa: BLE001 - readiness must report, never raise
+            images[image_id] = {"error": f"{type(exc).__name__}: {exc}"}
+            for cap_id in reqs:
+                report[cap_id]["error"] = f"worker image {image_id} probe failed: {type(exc).__name__}: {exc}"
+            continue
+        for cap_id in reqs:
+            missing = list(missing_by_cap.get(cap_id, ["probe returned no result"]))
+            report[cap_id]["missing"] = missing
+            report[cap_id]["ready"] = not missing
+
+    not_ready = sorted(cap_id for cap_id, entry in report.items() if not entry["ready"])
+    ok = bool(report) and not not_ready
+    return ok, {
+        "status": "READY" if ok else "NOT_READY",
+        "registered_capabilities": [c.capability_id for c in caps],
+        "not_ready_capabilities": not_ready,
+        "capabilities": report,
+        "worker_images": images,
+    }
+#!/usr/bin/env bash
+# Build the rootfs-m2-v1 capability image (rootfs-m0-v1 plus OPA 1.0.0) in a staging directory
+# and compare its KAI-ROOTFS-V1 digest with worker/image-lock.json (M5-01).
+#
+# Never modifies worker/image-lock.json or the installed image. Exit codes: 0 digest matches
+# the lock, 3 digest differs (record and explain the difference before any re-pin), other
+# nonzero values are build failures.
+#
+# Environment:
+#   KAI_BUILD_CACHE   artifact cache (default ~/.cache/kai-build); must hold opa_linux_amd64_static
+#   KAI_WORKER_BASE   installed images (default ~/.local/share/kai-worker); rootfs-m0-v1 is the base
+#   KAI_STAGING_DIR   empty or absent staging directory (default: a new mktemp directory)
+#   KAI_INSTALL_TO    optional: after a digest match, copy the staged image to this new path
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CACHE_DIR="${KAI_BUILD_CACHE:-${HOME}/.cache/kai-build}"
+IMG_BASE="${KAI_WORKER_BASE:-${HOME}/.local/share/kai-worker}"
+IMAGE_ID="rootfs-m2-v1"
+BASE_ROOTFS="${IMG_BASE}/rootfs-m0-v1"
+
+OPA_VER="1.0.0"
+OPA_ARTIFACT="opa_linux_amd64_static"
+# From https://github.com/open-policy-agent/opa/releases/download/v1.0.0/opa_linux_amd64_static.sha256
+OPA_SHA="3985fb4814b3860511beac516f59c5509eee9fdc83dbe910b67f3999f743b901"
+
+if [ ! -x "${BASE_ROOTFS}/opt/openjml/openjml" ]; then
+    echo "Base image not found: ${BASE_ROOTFS} (build rootfs-m0-v1 first)" >&2
+    exit 1
+fi
+
+( cd "${CACHE_DIR}" && echo "${OPA_SHA}  ${OPA_ARTIFACT}" | sha256sum -c - )
+
+if [ -n "${KAI_STAGING_DIR:-}" ]; then
+    STAGING_DIR="${KAI_STAGING_DIR}"
+    mkdir -p "${STAGING_DIR}"
+    if [ -n "$(ls -A "${STAGING_DIR}")" ]; then
+        echo "KAI_STAGING_DIR must be empty: ${STAGING_DIR}" >&2
+        exit 1
+    fi
+else
+    mkdir -p "${HOME}/.cache"
+    STAGING_DIR="$(mktemp -d "${HOME}/.cache/kai-staging-${IMAGE_ID}.XXXXXX")"
+fi
+ROOTFS="${STAGING_DIR}/${IMAGE_ID}"
+mkdir "${ROOTFS}"
+
+cp -a "${BASE_ROOTFS}/." "${ROOTFS}/"
+# Bytecode caches are not part of a reproducible image (they record source mtimes).
+find "${ROOTFS}" -name "__pycache__" -type d -prune -exec rm -rf {} +
+
+install -D -m 0755 "${CACHE_DIR}/${OPA_ARTIFACT}" "${ROOTFS}/opt/opa/opa"
+OPA_REPORTED="$("${ROOTFS}/opt/opa/opa" version)"
+echo "${OPA_REPORTED%%$'\n'*}"
+if [ "${OPA_REPORTED%%$'\n'*}" != "Version: ${OPA_VER}" ]; then
+    echo "Unexpected OPA version output" >&2
+    exit 1
+fi
+
+BUILT_DIGEST="$(python3 "${SCRIPT_DIR}/rootfs_digest.py" "${ROOTFS}")"
+LOCKED_DIGEST="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["capability_images"]["rootfs-m2-v1"]["rootfs_digest"])' "${SCRIPT_DIR}/image-lock.json")"
+
+echo "STAGED_ROOTFS=${ROOTFS}"
+echo "OPA_VERSION=${OPA_VER} OPA_SHA256=sha256:${OPA_SHA}"
+echo "BUILT_DIGEST=${BUILT_DIGEST}"
+echo "LOCKED_DIGEST=${LOCKED_DIGEST}"
+
+if [ "${BUILT_DIGEST}" != "${LOCKED_DIGEST}" ]; then
+    echo "DIGEST_MISMATCH: record and explain before any re-pin; staged image left at ${ROOTFS}" >&2
+    exit 3
+fi
+
+if [ -n "${KAI_INSTALL_TO:-}" ]; then
+    if [ -e "${KAI_INSTALL_TO}" ]; then
+        echo "KAI_INSTALL_TO already exists: ${KAI_INSTALL_TO}" >&2
+        exit 1
+    fi
+    cp -a "${ROOTFS}" "${KAI_INSTALL_TO}"
+    echo "INSTALLED=${KAI_INSTALL_TO}"
+fi
+echo "DIGEST_MATCH"
+
+>>>
+
+FILE evidence/ollama/improve-20261211/review/diff_runner.patch
+<<<
+diff --git a/worker/runner.py b/worker/runner.py
+index 5c33555..bc09003 100644
+--- a/worker/runner.py
++++ b/worker/runner.py
+@@ -119,7 +119,7 @@ def build_input_tar_bytes(
+ # applies rlimits, and execs argv directly.
+ _INNER_SANDBOX_SCRIPT = r"""
+ set -euo pipefail
+-ROOTFS="${HOME}/.local/share/kai-worker/${KAI_IMAGE_ID}"
++ROOTFS="${KAI_WORKER_BASE:-${HOME}/.local/share/kai-worker}/${KAI_IMAGE_ID}"
+ if [ ! -d "${ROOTFS}/opt/openjml" ]; then
+   echo "Worker rootfs not found at ${ROOTFS}" >&2
+   exit 126
+@@ -215,6 +215,12 @@ def _build_launcher_command(
+         f"KAI_MAX_PIDS={int(limits.max_pids)}",
+         f"KAI_ARGV_B64={argv_b64}",
+     ]
++    # Optional alternate worker image base (a Linux path), as documented in the README.
++    worker_base = os.environ.get("KAI_WORKER_BASE")
++    if worker_base:
++        if not worker_base.startswith("/") or any(c in worker_base for c in "\x00\n"):
++            raise ValueError(f"KAI_WORKER_BASE must be an absolute Linux path: {worker_base!r}")
++        env_assigns.append(f"KAI_WORKER_BASE={worker_base}")
+     unshare_cmd = [
+         "unshare",
+         "--user",
+
+>>>
+
+TASK:
+Review this new readiness module and build recipe, plus the runner diff. Acceptance: (a) /ready returns 503 naming each registered capability whose tools are missing in its assigned worker image, and fails closed for a capability with no declared requirements; (b) the recipe verifies the OPA artifact hash, builds only in an empty staging directory, never edits image-lock.json or the installed image, and exits 3 on a digest mismatch; (c) KAI_WORKER_BASE must be an absolute Linux path. List at most 6 concrete defects or acceptance gaps, each one line naming the file. If none, say NONE. No praise.

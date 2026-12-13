@@ -1,0 +1,3 @@
+rootfs-m0-v1 MATCH sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a
+rootfs-m2-v1 MATCH sha256:108253270997a24ab298f8ba219c931ea5e0f4916215079ad126daaf4e1d8917
+{"recipe": "docker/build_worker_rootfs.sh", "repository_lock_digests": {"rootfs-m0-v1": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f", "rootfs-m2-v1": "sha256:fbea381f9c3c1f97f23dfcac27dad8a171f6f06635ebdc7886e0ec3d03e85e1d"}, "matches_repository_lock": false}

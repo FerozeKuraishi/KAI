@@ -1,0 +1,18 @@
+{
+  "id": "java_review",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "src/kai_verifier/adapters/openjml/openjml_adapter.py": "sha256:80f8a882822204199c4c0502eb1b5705d8bc1d07a51046b0e5f2c61cf530a75a"
+  },
+  "prompt_sha256": "sha256:fd8ee27e76e04b0a113b9fa1ee2992a3c0767876215ace9f8553ad784773c818",
+  "estimated_prompt_tokens": 9409,
+  "num_ctx": 16384,
+  "num_predict": 2400,
+  "wall_seconds": 4.5,
+  "prompt_eval_count": 6056,
+  "eval_count": 23,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 4.5
+}

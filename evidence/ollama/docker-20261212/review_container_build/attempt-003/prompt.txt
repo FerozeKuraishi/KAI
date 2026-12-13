@@ -1,0 +1,314 @@
+FILE evidence/ollama/docker-20261212/SPEC.md
+<<<
+# KAI container image: build specification (orchestrator-written, 2026-12-12)
+
+Goal: one OCI image `kai-verifier` that runs the KAI HTTP service and contains both worker
+rootfs images, so verification runs need no WSL setup. Inside the container the service keeps
+its existing isolation: each verification run uses `unshare` + `pivot_root` into a read-only
+worker rootfs (worker/runner.py, Linux code path). Docker does NOT replace that sandbox.
+
+## Verified facts
+- Base image: `ubuntu:24.04@sha256:80dd3c3b9c6cecb9f1667e9290b3bc61b78c2678c02cbdae5f0fea92cc6734ab`
+  (already used by worker/Dockerfile). Its util-linux provides unshare, setpriv, prlimit;
+  coreutils provides timeout and env; bash and tar are present.
+- Pinned inputs (from worker/build_rootfs.sh, worker/build_rootfs_m2.sh, worker/image-lock.json),
+  supplied to the build as a named build context `kai-build` (a directory holding these files):
+  - ubuntu-noble-oci-amd64-root.tar.gz  sha256 9e5212c621bea2295dc0d73a237e48ef578e337214dbaee1142cc132d2450841
+  - openjml-ubuntu-24.04-21.0.30.zip    sha256 e1abe989d7e14c0d2b50e67fa15199e880fc83b67249e78594541b8e4d271c9a
+  - uv-x86_64-unknown-linux-gnu.tar.gz  sha256 22034760075b92487b326da5aa1a2a3e1917e2e766c12c0fd466fccda77013c7
+  - opa_linux_amd64_static              sha256 3985fb4814b3860511beac516f59c5509eee9fdc83dbe910b67f3999f743b901
+- docker/constraints.txt pins every Python package in the reference /opt/pylibs.
+- worker/rootfs_digest.py: `python3 worker/rootfs_digest.py <rootfs-dir>` prints `sha256:<hex>`.
+- The worker python inside a rootfs is
+  `<rootfs>/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12`.
+- worker/runner.py reads `KAI_WORKER_BASE` (absolute Linux path) and looks for
+  `${KAI_WORKER_BASE}/<image-id>`; image IDs are rootfs-m0-v1 and rootfs-m2-v1.
+- worker/runner.py reads worker/image-lock.json relative to its own file, so /app/worker must
+  hold runner.py and image-lock.json.
+- The service: `python3.12 -m uvicorn kai_verifier.api:app`, health at GET /health,
+  per-capability readiness at GET /ready (503 when any capability's tools are missing or the
+  worker cannot start). Optional bearer token env var KAI_API_TOKEN.
+- Python must never write __pycache__ into a worker rootfs (it changes the digest):
+  PYTHONDONTWRITEBYTECODE=1 everywhere, during build and at runtime.
+
+## Files to produce
+1. `docker/build_worker_rootfs.sh` (bash, runs as root in a builder stage):
+   usage `build_worker_rootfs.sh <inputs-dir> <out-dir> <repo-dir>`, where `<repo-dir>` holds
+   `worker/` (rootfs_digest.py, image-lock.json) and `docker/constraints.txt`.
+   - `set -euo pipefail`; `export PYTHONDONTWRITEBYTECODE=1`.
+   - Verify all four input hashes with `sha256sum -c` before using any of them.
+   - Extract uv to a temp dir (strip 1 component).
+   - m0 = `<out-dir>/rootfs-m0-v1`: extract the noble tar with
+     `--no-same-owner --no-same-permissions --exclude='dev/*' --exclude='./dev/*'`.
+   - `UV_PYTHON_INSTALL_DIR=<m0>/opt/uv-python uv python install 3.12.8`; locate python3.12.
+   - Extract the OpenJML zip into `<m0>/opt/openjml` with that python, preserving symlinks
+     (zip external_attr S_ISLNK) and file permission bits, exactly as build_rootfs.sh does.
+   - mkdir dev proc tmp opt work/in work/scratch .oldroot inside m0.
+   - `uv pip install --python <py> --target <m0>/opt/pylibs --constraint <repo-dir>/docker/constraints.txt`
+     the same 10 top-level packages as build_rootfs.sh.
+   - Remove every __pycache__ under m0; `chmod -R a+rX <m0>/opt`.
+   - m2 = `<out-dir>/rootfs-m2-v1`: `cp -a` of m0, then `install -D -m 0755` OPA to
+     `<m2>/opt/opa/opa`; check the first line of `opa version` is `Version: 1.0.0`
+     (capture output in a variable; do not pipe into head).
+   - Compute both digests with `<py> <repo-dir>/worker/rootfs_digest.py`, read locked digests
+     from `<repo-dir>/worker/image-lock.json` (capability_images.<id>.rootfs_digest), and write
+     `<out-dir>/BUILD-DIGESTS.json` with, per image: built, locked, match (bool).
+   - If env `KAI_REQUIRE_LOCKED_DIGEST=1` and any image does not match, exit 3. Default 0:
+     report only (the locked digests have known drift, see evidence/m5/M5-01/README.md).
+   - Never modify image-lock.json.
+2. `Dockerfile` at repo root, multi-stage:
+   - stage `worker-images` FROM the pinned base; `RUN --mount=type=bind,from=kai-build,target=/in-cache`
+     (no COPY of the 490 MB zip into a layer) plus COPY of worker/ and docker/ to /build/repo; run
+     `bash /build/repo/docker/build_worker_rootfs.sh /in-cache /opt/kai-worker /build/repo`. Build arg KAI_REQUIRE_LOCKED_DIGEST
+     (default 0) passed through.
+   - final stage FROM the same pinned base: non-root user `kai` uid/gid 10001; COPY
+     /opt/kai-worker from the builder; COPY src/, worker/, tools/ and pyproject.toml to /app;
+     ENV KAI_WORKER_BASE=/opt/kai-worker, PYTHONDONTWRITEBYTECODE=1, PYTHONUNBUFFERED=1,
+     PYTHONPATH=/opt/kai-worker/rootfs-m0-v1/opt/pylibs:/app/src:/app; USER 10001; WORKDIR /app;
+     EXPOSE 8000; HEALTHCHECK on /health using the worker python and urllib (no curl in image);
+     CMD exec-form uvicorn on 0.0.0.0:8000.
+   - OCI labels: org.opencontainers.image.title=kai-verifier, .source path note not needed.
+3. `.dockerignore` at repo root: allow-list style. Ignore everything (`*`), then re-include
+   only Dockerfile, pyproject.toml, src/, worker/, tools/, docker/; then exclude
+   `**/__pycache__` and `**/*.pyc`.
+4. Run requirements (for docs): nested user namespaces need
+   `--security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined`
+   (default seccomp blocks unshare/mount/pivot_root; masked /proc paths block mounting a new
+   procfs). Do NOT use --privileged. Without these options /ready must return 503.
+
+>>>
+
+FILE Dockerfile
+<<<
+# syntax=docker/dockerfile:1
+# KAI verifier service plus its two worker rootfs images (rootfs-m0-v1, rootfs-m2-v1).
+# Each verification still runs in the per-run unshare/pivot_root sandbox from worker/runner.py,
+# nested inside this container; see docker/README.md for the run options that requires.
+#
+# Build (from WSL, with the pinned artifacts in ~/.cache/kai-build):
+#   docker build --build-context kai-build="$HOME/.cache/kai-build" -t kai-verifier:dev .
+
+ARG BASE_IMAGE=ubuntu:24.04@sha256:80dd3c3b9c6cecb9f1667e9290b3bc61b78c2678c02cbdae5f0fea92cc6734ab
+
+FROM ${BASE_IMAGE} AS worker-images
+ENV PYTHONDONTWRITEBYTECODE=1
+COPY worker/ /build/repo/worker/
+COPY docker/ /build/repo/docker/
+ARG KAI_REQUIRE_LOCKED_DIGEST=0
+# The pinned inputs are bind-mounted read-only, never copied into a layer; the script checks
+# their SHA-256 before using them. uv downloads CPython 3.12.8 and the wheels (network needed).
+RUN --mount=type=bind,from=kai-build,target=/in-cache,readonly \
+    KAI_REQUIRE_LOCKED_DIGEST="${KAI_REQUIRE_LOCKED_DIGEST}" \
+    bash /build/repo/docker/build_worker_rootfs.sh /in-cache /opt/kai-worker /build/repo
+
+FROM ${BASE_IMAGE}
+LABEL org.opencontainers.image.title="kai-verifier" \
+      org.opencontainers.image.description="KAI headless formal verification service with pinned worker images"
+
+RUN groupadd -g 10001 kai \
+    && useradd -u 10001 -g 10001 -m -d /home/kai -s /usr/sbin/nologin kai
+
+COPY --from=worker-images /opt/kai-worker /opt/kai-worker
+COPY src/ /app/src/
+COPY worker/ /app/worker/
+# Replace the repository lock with one naming the digests built above (see BUILD-DIGESTS.json).
+COPY --from=worker-images /opt/kai-worker/image-lock.json /app/worker/image-lock.json
+COPY tools/ /app/tools/
+COPY pyproject.toml /app/
+
+ENV KAI_WORKER_BASE=/opt/kai-worker \
+    HOME=/home/kai \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/opt/kai-worker/rootfs-m0-v1/opt/pylibs:/app/src:/app
+
+USER 10001:10001
+WORKDIR /app
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD ["/opt/kai-worker/rootfs-m0-v1/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()"]
+
+CMD ["/opt/kai-worker/rootfs-m0-v1/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12", "-m", "uvicorn", "kai_verifier.api:app", "--host", "0.0.0.0", "--port", "8000"]
+
+>>>
+
+FILE .dockerignore
+<<<
+# Allow-list: send only what the image needs (keeps evidence/, experiments/ and .git out).
+*
+!Dockerfile
+!pyproject.toml
+!src/
+!worker/
+!tools/
+!docker/
+**/__pycache__
+**/*.pyc
+
+>>>
+
+FILE docker/build_worker_rootfs.sh
+<<<
+#!/usr/bin/env bash
+# Build the KAI worker rootfs images (rootfs-m0-v1, rootfs-m2-v1) inside a container build.
+# Same steps as worker/build_rootfs.sh and worker/build_rootfs_m2.sh, with every path taken
+# from the arguments. Never modifies worker/image-lock.json.
+#
+# Usage: build_worker_rootfs.sh <inputs-dir> <out-dir> <repo-dir>
+#   <inputs-dir>  the four pinned artifacts (checked against the hashes below before use)
+#   <out-dir>     new or empty directory; receives rootfs-m0-v1/, rootfs-m2-v1/, BUILD-DIGESTS.json
+#   <repo-dir>    holds worker/ (rootfs_digest.py, image-lock.json) and docker/constraints.txt
+# Environment:
+#   KAI_REQUIRE_LOCKED_DIGEST=1  exit 3 if a built digest differs from image-lock.json
+#                                (default 0: report only; see evidence/m5/M5-01/README.md)
+set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
+
+if [ "$#" -ne 3 ]; then
+    echo "usage: $0 <inputs-dir> <out-dir> <repo-dir>" >&2
+    exit 2
+fi
+INPUTS="$(cd "$1" && pwd)"
+OUT="$2"
+REPO="$(cd "$3" && pwd)"
+
+NOBLE_TAR="ubuntu-noble-oci-amd64-root.tar.gz"
+OPENJML_ZIP="openjml-ubuntu-24.04-21.0.30.zip"
+UV_TAR="uv-x86_64-unknown-linux-gnu.tar.gz"
+OPA_BIN="opa_linux_amd64_static"
+
+( cd "${INPUTS}" && sha256sum -c - <<EOF
+9e5212c621bea2295dc0d73a237e48ef578e337214dbaee1142cc132d2450841  ${NOBLE_TAR}
+e1abe989d7e14c0d2b50e67fa15199e880fc83b67249e78594541b8e4d271c9a  ${OPENJML_ZIP}
+22034760075b92487b326da5aa1a2a3e1917e2e766c12c0fd466fccda77013c7  ${UV_TAR}
+3985fb4814b3860511beac516f59c5509eee9fdc83dbe910b67f3999f743b901  ${OPA_BIN}
+EOF
+)
+
+mkdir -p "${OUT}"
+if [ -n "$(ls -A "${OUT}")" ]; then
+    echo "out-dir must be empty: ${OUT}" >&2
+    exit 1
+fi
+OUT="$(cd "${OUT}" && pwd)"
+M0="${OUT}/rootfs-m0-v1"
+M2="${OUT}/rootfs-m2-v1"
+
+UV_DIR="$(mktemp -d)"
+trap 'rm -rf "${UV_DIR}"' EXIT
+tar -xzf "${INPUTS}/${UV_TAR}" -C "${UV_DIR}" --strip-components=1
+
+# --- rootfs-m0-v1 -------------------------------------------------------------------------
+mkdir "${M0}"
+tar --no-same-owner --no-same-permissions -xzf "${INPUTS}/${NOBLE_TAR}" -C "${M0}" \
+    --exclude='dev/*' --exclude='./dev/*'
+
+UV_PYTHON_INSTALL_DIR="${M0}/opt/uv-python" "${UV_DIR}/uv" python install 3.12.8
+PY312="${M0}/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12"
+if [ ! -x "${PY312}" ]; then
+    echo "CPython 3.12.8 not found at ${PY312}" >&2
+    exit 1
+fi
+
+# OpenJML: keep symlinks and permission bits from the zip, as worker/build_rootfs.sh does.
+"${PY312}" - "${INPUTS}/${OPENJML_ZIP}" "${M0}/opt/openjml" <<'PY'
+import os, stat, sys, zipfile
+archive, dest = sys.argv[1], sys.argv[2]
+os.makedirs(dest, exist_ok=True)
+with zipfile.ZipFile(archive, "r") as zf:
+    for info in zf.infolist():
+        target = os.path.join(dest, info.filename)
+        if info.is_dir():
+            os.makedirs(target, exist_ok=True)
+            continue
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        perm = (info.external_attr >> 16) & 0o7777
+        if stat.S_ISLNK(info.external_attr >> 16):
+            link_target = zf.read(info).decode("utf-8")
+            if os.path.lexists(target):
+                os.unlink(target)
+            os.symlink(link_target, target)
+        else:
+            with zf.open(info) as src, open(target, "wb") as dst:
+                dst.write(src.read())
+            if perm:
+                os.chmod(target, perm & 0o777)
+PY
+
+mkdir -p "${M0}/dev" "${M0}/proc" "${M0}/tmp" "${M0}/opt" \
+         "${M0}/work/in" "${M0}/work/scratch" "${M0}/.oldroot"
+
+"${UV_DIR}/uv" pip install --python "${PY312}" --target "${M0}/opt/pylibs" \
+    --constraint "${REPO}/docker/constraints.txt" \
+    "fastapi==0.115.6" \
+    "httpx==0.28.1" \
+    "hypothesis==6.122.3" \
+    "jsonschema==4.23.0" \
+    "pydantic==2.10.3" \
+    "pytest==8.3.4" \
+    "ruamel.yaml==0.18.6" \
+    "sqlglot==25.34.0" \
+    "uvicorn==0.34.0" \
+    "z3-solver==4.13.4.0"
+
+find "${M0}" -name "__pycache__" -type d -prune -exec rm -rf {} +
+chmod -R a+rX "${M0}/opt"
+
+# --- rootfs-m2-v1 = rootfs-m0-v1 + OPA 1.0.0 ------------------------------------------------
+mkdir "${M2}"
+cp -a "${M0}/." "${M2}/"
+install -D -m 0755 "${INPUTS}/${OPA_BIN}" "${M2}/opt/opa/opa"
+OPA_REPORTED="$("${M2}/opt/opa/opa" version)"
+if [ "${OPA_REPORTED%%$'\n'*}" != "Version: 1.0.0" ]; then
+    echo "Unexpected OPA version output: ${OPA_REPORTED%%$'\n'*}" >&2
+    exit 1
+fi
+
+# --- digests --------------------------------------------------------------------------------
+M0_DIGEST="$("${PY312}" "${REPO}/worker/rootfs_digest.py" "${M0}")"
+M2_DIGEST="$("${PY312}" "${REPO}/worker/rootfs_digest.py" "${M2}")"
+"${PY312}" - "${REPO}/worker/image-lock.json" "${OUT}/BUILD-DIGESTS.json" \
+    "rootfs-m0-v1=${M0_DIGEST}" "rootfs-m2-v1=${M2_DIGEST}" <<'PY'
+import json, os, sys
+lock_path, out_path, *pairs = sys.argv[1:]
+lock = json.load(open(lock_path, encoding="utf-8"))
+report = {"algorithm": "KAI-ROOTFS-V1", "images": {}}
+for pair in pairs:
+    image_id, built = pair.split("=", 1)
+    locked = lock["capability_images"][image_id]["rootfs_digest"]
+    report["images"][image_id] = {"built": built, "locked": locked, "match": built == locked}
+report["all_match"] = all(v["match"] for v in report["images"].values())
+with open(out_path, "w", encoding="utf-8") as f:
+    json.dump(report, f, indent=2)
+    f.write("\n")
+print(json.dumps(report, indent=2))
+
+# The container's own lock: reports and cache keys must name the images actually in this
+# container, so its copy of image-lock.json carries the built digests. The repository's pins
+# are kept under container_build for comparison; the repository file itself is not changed.
+container_lock = json.loads(json.dumps(lock))
+built = {k: v["built"] for k, v in report["images"].items()}
+container_lock["rootfs_digest"] = built[container_lock["image_id"]]
+for image_id, digest in built.items():
+    container_lock["capability_images"][image_id]["rootfs_digest"] = digest
+container_lock["container_build"] = {
+    "recipe": "docker/build_worker_rootfs.sh",
+    "repository_lock_digests": {k: v["locked"] for k, v in report["images"].items()},
+    "matches_repository_lock": report["all_match"],
+}
+with open(os.path.join(os.path.dirname(out_path), "image-lock.json"), "w", encoding="utf-8") as f:
+    json.dump(container_lock, f, indent=2)
+    f.write("\n")
+PY
+
+if [ "${KAI_REQUIRE_LOCKED_DIGEST:-0}" = "1" ] && ! grep -q '"all_match": true' "${OUT}/BUILD-DIGESTS.json"; then
+    echo "DIGEST_MISMATCH: built worker images differ from worker/image-lock.json" >&2
+    exit 3
+fi
+echo "WORKER_IMAGES_READY out=${OUT}"
+
+>>>
+
+TASK:
+Review these three files (Dockerfile, .dockerignore, docker/build_worker_rootfs.sh) against SPEC.md. Acceptance: (a) every pinned input is SHA-256 checked before use and never copied into an image layer; (b) the script never writes worker/image-lock.json in the repository and writes BUILD-DIGESTS.json plus the container's own image-lock.json naming the digests it built; (c) KAI_REQUIRE_LOCKED_DIGEST=1 fails the build with exit 3 on a mismatch; (d) the final image runs as uid 10001, sets PYTHONDONTWRITEBYTECODE=1 and KAI_WORKER_BASE=/opt/kai-worker, contains no package manager installs, and its CMD binds 0.0.0.0:8000; (e) .dockerignore sends only the listed paths. List at most 6 concrete defects or acceptance gaps, each one line naming the file. If none, say NONE. No praise.

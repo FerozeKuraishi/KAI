@@ -1,0 +1,126 @@
+{
+  "verification_id": "kai-ea33eec5e9d2",
+  "contract_version": "1.0",
+  "overall_status": "VIOLATED",
+  "summary": {
+    "requested": 1,
+    "proven": 0,
+    "violated": 1,
+    "potential_violation": 0,
+    "bounded_verified": 0,
+    "checked_instance": 0,
+    "inconclusive": 0,
+    "unsupported": 0,
+    "error": 0
+  },
+  "results": [
+    {
+      "id": "OB-1",
+      "status": "VIOLATED",
+      "assurance": "deductive",
+      "verified_artifact": "sql_select_predicate",
+      "scope": "Single-table SELECT on orders (dialect=postgres, non_null_columns=True)",
+      "bounds": {
+        "symbolic_rows": 1
+      },
+      "locator": null,
+      "counterexamples": [
+        {
+          "input": {
+            "caller_tenant": "A",
+            "bound_parameters": {
+              "t": "A"
+            },
+            "selected_row": {
+              "id": 0,
+              "tenant_id": "",
+              "status": "",
+              "is_public": false,
+              "total": 0
+            }
+          },
+          "expected": {
+            "row_tenant": "A"
+          },
+          "actual": {
+            "row_tenant": ""
+          },
+          "trace": [],
+          "source_location": "query.sql"
+        }
+      ],
+      "counterexample_coverage": "representative",
+      "witness_validated": true,
+      "reason": "Query selects row belonging to tenant '' when caller tenant is 'A'"
+    }
+  ],
+  "all_requested_properties_proven": false,
+  "all_supplied_test_obligations_proven": null,
+  "ordinary_test_suite_executed": false,
+  "evidence": {
+    "artifact_hash": "sha256:e05bd2062859ef3c92e45540b40590576b039533d5fb6184b53e343497560793",
+    "spec_hash": "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+    "spec_id": "SPEC-dev_sql_01_tenant_ok",
+    "spec_supplied_by": "m3-independent-corpus",
+    "engine": "sql",
+    "engine_version": "sqlglot 25.34.0 + z3-solver 4.13.4",
+    "adapter_version": "0.1.0",
+    "worker_image_id": "rootfs-m0-v1",
+    "worker_rootfs_digest": "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+    "worker_input_bundle_hash": "sha256:b5b4fdf6ecb81067999c7ef709774e25bd65ba3280e20e3e26f68c4de985f2f2",
+    "worker_argv": [
+      "/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12",
+      "/work/in/_kai_sql_runner.py"
+    ],
+    "entrypoint": "orders.select",
+    "formal_assumptions": [],
+    "descriptive_assumptions": [],
+    "bounds": {
+      "symbolic_rows": 1,
+      "note": "Single arbitrary row quantifier suffices for pure row-level WHERE predicates"
+    },
+    "unverified_dependencies": [],
+    "queue_wait_ms": 0,
+    "elapsed_ms": 178,
+    "raw_exit_code": 0,
+    "timed_out": false,
+    "warnings": [],
+    "stdout_excerpt": "{\"status\": \"VIOLATED\", \"witness_validated\": true, \"witness\": {\"caller_tenant\": \"A\", \"bound_parameters\": {\"t\": \"A\"}, \"selected_row\": {\"id\": 0, \"tenant_id\": \"\", \"status\": \"\", \"is_public\": false, \"total\": 0}}, \"expected_tenant\": \"A\", \"actual_row_tenant\": \"\", \"reason\": \"Query selects row belonging to tenant '' when caller tenant is 'A'\", \"sqlglot_version\": \"25.34.0\", \"z3_version\": \"4.13.4\", \"dialect\": \"postgres\"}\n",
+    "stderr_excerpt": "",
+    "extra": {
+      "parser": "sqlglot==25.34.0",
+      "dialect": "postgres",
+      "non_null_assumption": true,
+      "row_bound": 1,
+      "sql_worker_payload": {
+        "status": "VIOLATED",
+        "witness_validated": true,
+        "witness": {
+          "caller_tenant": "A",
+          "bound_parameters": {
+            "t": "A"
+          },
+          "selected_row": {
+            "id": 0,
+            "tenant_id": "",
+            "status": "",
+            "is_public": false,
+            "total": 0
+          }
+        },
+        "expected_tenant": "A",
+        "actual_row_tenant": "",
+        "reason": "Query selects row belonging to tenant '' when caller tenant is 'A'",
+        "sqlglot_version": "25.34.0",
+        "z3_version": "4.13.4",
+        "dialect": "postgres"
+      },
+      "provenance_key": "sha256:13f761503cd2c6ab3f7de22d3c7c6aa392cfbdf1dbfede1c0c8dd12035a93e84",
+      "cache_hit": false
+    }
+  },
+  "limitations": [
+    "Models strictly supported single-table WHERE predicate row-selection semantics over non-null columns.",
+    "NULL/three-valued logic, JOINs, subqueries, CTEs, aggregates, LIKE, and arbitrary SQL functions fail closed as UNSUPPORTED."
+  ]
+}

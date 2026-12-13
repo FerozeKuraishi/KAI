@@ -1,0 +1,208 @@
+diff --git a/src/kai_verifier/api.py b/src/kai_verifier/api.py
+index f5aca8b..1755728 100644
+--- a/src/kai_verifier/api.py
++++ b/src/kai_verifier/api.py
+@@ -3,6 +3,7 @@ from __future__ import annotations
+ 
+ import hmac
+ import json
++import math
+ import os
+ from typing import Any
+ 
+@@ -31,7 +32,8 @@ from kai_verifier.models import (
+     check_json_nesting_depth,
+ )
+ from kai_verifier.registry import AdapterRegistry, build_default_registry
+-from kai_verifier.worker_bridge import WORKER_PYTHON, execute_in_isolated_worker, get_worker_image_lock
++from kai_verifier.readiness import probe_capabilities
++from kai_verifier.worker_bridge import get_worker_image_lock
+ 
+ 
+ def _has_payload_limit_cause(exc: ValidationError) -> bool:
+@@ -46,22 +48,64 @@ def _has_payload_limit_cause(exc: ValidationError) -> bool:
+     return False
+ 
+ 
++class AmbiguousJSONError(ValueError):
++    """Raised for JSON the contract treats as ambiguous: duplicate keys or non-finite numbers."""
++
++
++def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
++    obj: dict[str, Any] = {}
++    for key, value in pairs:
++        if key in obj:
++            raise AmbiguousJSONError(f"Duplicate object key {key!r}")
++        obj[key] = value
++    return obj
++
++
++def _reject_constant(name: str) -> Any:
++    raise AmbiguousJSONError(f"Non-finite JSON constant {name} is not allowed")
++
++
++def _finite_float(text: str) -> float:
++    value = float(text)
++    if not math.isfinite(value):
++        raise AmbiguousJSONError(f"Number {text} overflows a finite float")
++    return value
++
++
++def decode_strict_json(raw_body: bytes) -> Any:
++    """Decode a UTF-8 JSON body, rejecting duplicate keys, NaN/Infinity and float overflow."""
++    return json.loads(
++        raw_body.decode("utf-8"),
++        object_pairs_hook=_reject_duplicate_keys,
++        parse_constant=_reject_constant,
++        parse_float=_finite_float,
++    )
++
++
++async def _read_body_within_limit(request: Request, limit: int) -> bytes | None:
++    """Read the request body, stopping as soon as the cumulative size exceeds ``limit``.
++
++    Returns None when the limit is exceeded; the remaining body is never consumed.
++    """
++    chunks: list[bytes] = []
++    total = 0
++    async for chunk in request.stream():
++        total += len(chunk)
++        if total > limit:
++            return None
++        chunks.append(chunk)
++    return b"".join(chunks)
++
++
+ def _default_readiness_probe(registry: AdapterRegistry) -> tuple[bool, dict[str, Any]]:
++    """Ready only when every registered capability's tools are present in its worker image."""
+     try:
+         lock = get_worker_image_lock()
+-        probe = execute_in_isolated_worker(
+-            argv=[WORKER_PYTHON, "-c", "import os, z3; print(os.path.exists('/opt/openjml/openjml'), z3.get_version_string())"],
+-            files={},
+-            timeout_ms=8000,
+-        )
+-        ok = probe.exit_code == 0 and probe.stdout.strip().startswith("True ")
++        ok, payload = probe_capabilities(registry)
+         return ok, {
+-            "status": "READY" if ok else "NOT_READY",
+             "worker_image_id": lock["image_id"],
+             "worker_rootfs_digest": lock["rootfs_digest"],
+-            "registered_capabilities": [c.capability_id for c in registry.list_capabilities()],
+-            "probe_exit_code": probe.exit_code,
+-            "probe_output": probe.stdout.strip(),
++            **payload,
+         }
+     except Exception as exc:
+         return False, {"status": "NOT_READY", "error": f"{type(exc).__name__}: {exc}"}
+@@ -148,19 +192,19 @@ def create_app(
+                 },
+             )
+ 
+-        raw_body = await request.body()
+-        if len(raw_body) > config.max_request_bytes:
++        raw_body = await _read_body_within_limit(request, config.max_request_bytes)
++        if raw_body is None:
+             return JSONResponse(
+                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                 content={
+                     "error": "payload_too_large",
+-                    "detail": f"Request body size {len(raw_body)} exceeds limit {config.max_request_bytes}",
++                    "detail": f"Request body exceeds limit {config.max_request_bytes}",
+                 },
+             )
+ 
+         try:
+-            parsed_json = json.loads(raw_body.decode("utf-8"))
+-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
++            parsed_json = decode_strict_json(raw_body)
++        except ValueError as exc:  # UnicodeDecodeError, JSONDecodeError, AmbiguousJSONError, int digit limit
+             return JSONResponse(
+                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                 content={"error": "invalid_json", "detail": str(exc)},
+diff --git a/src/kai_verifier/cache.py b/src/kai_verifier/cache.py
+index b1c0e39..798f77e 100644
+--- a/src/kai_verifier/cache.py
++++ b/src/kai_verifier/cache.py
+@@ -1,12 +1,11 @@
+ """Deterministic provenance key computation and verification result cache (M4-01).
+ 
+-Ties cached results strictly to:
+-- contract_version
+-- artifact_hash (KAI-BUNDLE-V1), artifact.kind, artifact.entrypoint
+-- spec_hash (KAI-BUNDLE-V1), specification.id, specification.format
+-- obligations (ordered IDs and locators)
+-- formal_assumptions, requires_unformalized_assumptions, test_manifest
+-- unverified_dependencies (dependency identities)
++Key schema KAI-CACHE-V2 (M5-04) ties cached results strictly to:
++- every field of the validated request, in request order: contract_version; artifact kind,
++  entrypoint and bundle hash (KAI-BUNDLE-V1); specification id, format, supplied_by and
++  bundle hash; obligations (IDs, descriptions, locators); scope (entrypoint, formal and
++  descriptive assumptions, requires_unformalized_assumptions, unverified_dependencies,
++  test_manifest); options (engine, timeout_ms, max_counterexamples_per_obligation)
+ - model semantics and bounds (from CapabilityDeclaration)
+ - effective verification options (engine, timeout_ms, max_counterexamples_per_obligation)
+ - engine_version, adapter_version, worker_image_id, and worker_rootfs_digest
+@@ -27,6 +26,17 @@ from kai_verifier.models import (
+ )
+ 
+ SUPPORTED_CONTRACT_VERSIONS: frozenset[str] = frozenset({"1.0"})
++CACHE_SCHEMA = "KAI-CACHE-V2"
++
++
++def request_cache_dimensions(request: VerificationRequest, config: ServiceConfig = DEFAULT_CONFIG) -> dict:
++    """The request as keyed: every validated field, with bundle files replaced by their hashes."""
++    dims = request.model_dump(mode="json")
++    dims["artifact"].pop("files", None)
++    dims["artifact"]["bundle_hash"] = request.artifact.bundle_hash(config)
++    dims["specification"].pop("files", None)
++    dims["specification"]["bundle_hash"] = request.specification.bundle_hash(config)
++    return dims
+ 
+ 
+ def compute_provenance_cache_key(
+@@ -34,35 +44,16 @@ def compute_provenance_cache_key(
+     capability: CapabilityDeclaration,
+     config: ServiceConfig = DEFAULT_CONFIG,
+ ) -> str:
+-    """Compute canonical SHA-256 provenance key over all semantic, input, and toolchain dimensions."""
++    """Compute canonical SHA-256 provenance key over all semantic, input, and toolchain dimensions.
++
++    KAI-CACHE-V2 keys on every field of the validated request, in request order, with file
++    contents replaced by their KAI-BUNDLE-V1 hashes. Anything a report can echo from the
++    request (specification supplier, descriptive assumptions, obligation descriptions, scope
++    entrypoint, dependency order) therefore separates cache entries.
++    """
+     provenance_envelope = {
+-        "cache_schema": "KAI-CACHE-V1",
+-        "contract_version": request.contract_version,
+-        "artifact": {
+-            "kind": request.artifact.kind,
+-            "entrypoint": request.artifact.entrypoint,
+-            "bundle_hash": request.artifact.bundle_hash(config),
+-        },
+-        "specification": {
+-            "id": request.specification.id,
+-            "format": request.specification.format,
+-            "bundle_hash": request.specification.bundle_hash(config),
+-        },
+-        "obligations": [
+-            {
+-                "id": ob.id,
+-                "locator": (ob.locator.model_dump(mode="json") if ob.locator is not None else None),
+-            }
+-            for ob in request.obligations
+-        ],
+-        "formal_assumptions": request.scope.formal_assumptions,
+-        "requires_unformalized_assumptions": request.scope.requires_unformalized_assumptions,
+-        "unverified_dependencies": sorted(request.scope.unverified_dependencies),
+-        "test_manifest": (
+-            request.scope.test_manifest.model_dump(mode="json")
+-            if request.scope.test_manifest is not None
+-            else None
+-        ),
++        "cache_schema": CACHE_SCHEMA,
++        "request": request_cache_dimensions(request, config),
+         "semantics": capability.semantics,
+         "bounds": capability.bounds,
+         "effective_options": {

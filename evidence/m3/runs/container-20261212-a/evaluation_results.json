@@ -1,0 +1,1910 @@
+{
+  "ticket": "M3-01",
+  "run_id": "container-20261212-a",
+  "service": "http://127.0.0.1:18000",
+  "timestamp_utc": "2026-12-13T04:10:52.038732+00:00",
+  "frozen_manifest_sha256": "sha256:52ce9275274b523b4d9667ac99f7f41740c6804405bed0cef45662c9cd18c3b9",
+  "pinned_capabilities": [
+    {
+      "capability_id": "z3_constraints",
+      "engine": "z3",
+      "engine_version": "z3-solver 4.13.4.0 (CPython 3.12.8)",
+      "adapter_version": "0.1.0",
+      "worker_image_id": "rootfs-m0-v1",
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "artifact_kind": "z3_expression",
+      "language_and_version": "z3_typed_v1",
+      "supported_fragment": "Quantifier-free typed arithmetic and boolean constraints over math_int, int32 (checked intermediate overflow or wrap32 BitVec), and bool",
+      "accepted_spec_format": "z3_typed_v1",
+      "semantics": {
+        "types": [
+          "bool",
+          "int32",
+          "math_int"
+        ],
+        "int32_overflow_modes": [
+          "checked",
+          "wrap32"
+        ],
+        "witness_validation": "independent_pure_python_concrete_evaluator",
+        "verified_artifact": "z3_expression_model"
+      },
+      "bounds": null,
+      "assurance_class": "deductive",
+      "limitations": [
+        "Verifies strictly the submitted typed expression model \u2014 never source code in Java or any other programming language.",
+        "Division, modulo, floating-point, strings, and quantifiers are outside the M1 z3_typed_v1 fragment and fail closed as UNSUPPORTED."
+      ]
+    },
+    {
+      "capability_id": "openjml",
+      "engine": "openjml",
+      "engine_version": "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+      "adapter_version": "0.1.0",
+      "worker_image_id": "rootfs-m0-v1",
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "artifact_kind": "java",
+      "language_and_version": "Java 21",
+      "supported_fragment": "Deterministic single-package Java methods with external JML specifications (requires, ensures, assignable, public normal_behavior, signals)",
+      "accepted_spec_format": "jml",
+      "semantics": {
+        "code_math": "safe",
+        "spec_math": "bigint",
+        "check_feasibility": "all",
+        "esc_max_warnings": 100,
+        "verified_artifact": "java_source"
+      },
+      "bounds": null,
+      "assurance_class": "deductive",
+      "limitations": [
+        "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+        "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+        "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+      ]
+    },
+    {
+      "capability_id": "sql",
+      "engine": "sql",
+      "engine_version": "sqlglot 25.34.0 + z3-solver 4.13.4",
+      "adapter_version": "0.1.0",
+      "worker_image_id": "rootfs-m0-v1",
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "artifact_kind": "sql",
+      "language_and_version": "SQL (postgres, mysql, sqlite, tsql single-table SELECT)",
+      "supported_fragment": "Single-table SELECT WHERE predicates (=, !=, <, <=, >, >=, IN, AND, OR, NOT, parentheses) over non-null int/string/bool columns and named parameters",
+      "accepted_spec_format": "sql_isolation_v1",
+      "semantics": {
+        "parser": "sqlglot==25.34.0",
+        "solver": "z3-solver==4.13.4.0",
+        "null_semantics": "non_null_columns_required (NULL/IS/COALESCE rejected fail-closed)",
+        "bag_semantics": "row_predicate_implication (every selected row satisfies tenant == caller_tenant)",
+        "witness_validation": "independent_sqlglot_ast_row_evaluator"
+      },
+      "bounds": {
+        "symbolic_rows": 1,
+        "note": "Single arbitrary row quantifier suffices for pure row-level WHERE predicates"
+      },
+      "assurance_class": "deductive",
+      "limitations": [
+        "Models strictly supported single-table WHERE predicate row-selection semantics over non-null columns.",
+        "NULL/three-valued logic, JOINs, subqueries, CTEs, aggregates, LIKE, and arbitrary SQL functions fail closed as UNSUPPORTED."
+      ]
+    },
+    {
+      "capability_id": "configuration",
+      "engine": "configuration",
+      "engine_version": "ruamel.yaml 0.18.6 (YAML 1.2) + jsonschema 4.23.0",
+      "adapter_version": "0.1.0",
+      "worker_image_id": "rootfs-m0-v1",
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "artifact_kind": "configuration",
+      "language_and_version": "JSON (RFC 8259) / YAML 1.2 Core Schema",
+      "supported_fragment": "Strict duplicate-key-rejecting JSON and YAML 1.2 parsing (rejecting anchors, aliases, merge keys, and custom tags), JSON Schema Draft 2020-12, and typed cross-field rules",
+      "accepted_spec_format": "config_rules_v1",
+      "semantics": {
+        "yaml_version": "1.2",
+        "yaml_scalar_resolution": "YAML 1.2 Core Schema (NO, on, off, yes resolve as strings, not booleans)",
+        "reject_duplicate_keys": true,
+        "reject_aliases_and_merge_keys": true,
+        "reject_custom_tags": true,
+        "parser_versions": {
+          "ruamel.yaml": "0.18.6",
+          "jsonschema": "4.23.0"
+        }
+      },
+      "bounds": {
+        "max_nesting_depth": 16,
+        "scope": "single_concrete_document_instance"
+      },
+      "assurance_class": "instance_validation",
+      "limitations": [
+        "Concrete instance validation (CHECKED_INSTANCE) applies only to the submitted document \u2014 never a universal proof over all valid instances.",
+        "Unresolved template/unknown sentinel values return INCONCLUSIVE."
+      ]
+    },
+    {
+      "capability_id": "terraform",
+      "engine": "terraform_plan",
+      "engine_version": "kai-tf-plan-evaluator 0.1.0 (CPython 3.12.8)",
+      "adapter_version": "0.1.0",
+      "worker_image_id": "rootfs-m0-v1",
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "artifact_kind": "terraform",
+      "language_and_version": "HashiCorp Terraform Plan JSON (format_version 1.x) + optional HCL context",
+      "supported_fragment": "Concrete evaluation of resolved Terraform plan JSON resource_changes for public database accessibility and public CIDR ingress (0.0.0.0/0, ::/0) with explicit after_unknown uncertainty preservation",
+      "accepted_spec_format": "tf_ingress_v1",
+      "semantics": {
+        "decision_input": "resolved_terraform_plan_json",
+        "accompanying_hcl_role": "recorded_source_context_only_not_evaluated",
+        "unknown_computed_handling": "fail_closed_to_INCONCLUSIVE",
+        "cloud_execution": "none (offline plan JSON evaluation; no terraform apply or credentials)"
+      },
+      "bounds": {
+        "scope": "submitted_resolved_plan_instance"
+      },
+      "assurance_class": "instance_validation",
+      "limitations": [
+        "Evaluates strictly the submitted resolved Terraform plan JSON instance (CHECKED_INSTANCE), not deployed cloud state or out-of-band drift.",
+        "Accompanying .tf HCL files are hashed as source context only; the verification decision uses the resolved plan JSON.",
+        "Provider-computed fields marked in after_unknown that control ingress decisions return INCONCLUSIVE."
+      ]
+    },
+    {
+      "capability_id": "rego",
+      "engine": "opa",
+      "engine_version": "OPA 1.0.0 (/opt/opa/opa check + eval)",
+      "adapter_version": "0.1.0",
+      "worker_image_id": "rootfs-m2-v1",
+      "worker_rootfs_digest": "sha256:108253270997a24ab298f8ba219c931ea5e0f4916215079ad126daaf4e1d8917",
+      "artifact_kind": "rego",
+      "language_and_version": "OPA Rego v1 (OPA 1.0.0)",
+      "supported_fragment": "Concrete OPA check + eval comparing candidate policy decision against an approved decision or reference Rego policy on explicit role/action/tenant input and static JSON data",
+      "accepted_spec_format": "rego_equiv_v1",
+      "semantics": {
+        "undefined_handling": "INCONCLUSIVE unless spec.undefined_interpretation explicitly models undefined",
+        "opa_binary": "/opt/opa/opa",
+        "opa_version": "1.0.0",
+        "evaluation_mode": "concrete_point_input"
+      },
+      "bounds": {
+        "scope": "single_explicit_concrete_input_and_data_document"
+      },
+      "assurance_class": "instance_validation",
+      "limitations": [
+        "Concrete single-input OPA evaluation (CHECKED_INSTANCE) is not a universal proof over all possible inputs or tenant datasets.",
+        "Undefined Rego rule outcomes return INCONCLUSIVE unless an explicit undefined_interpretation is declared in the specification."
+      ]
+    },
+    {
+      "capability_id": "orm_capture",
+      "engine": "orm_capture",
+      "engine_version": "sqlglot 25.34.0 + z3-solver 4.13.4 (reusing M2-01 SQL engine)",
+      "adapter_version": "0.1.0",
+      "worker_image_id": "rootfs-m0-v1",
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "artifact_kind": "orm_capture",
+      "language_and_version": "ORM Emitted SQL Capture + Parameter Bindings (Postgres/MySQL/SQLite/T-SQL)",
+      "supported_fragment": "Captured single-table SELECT SQL query, concrete bound parameter map, parameter binding contract, and caller-supplied authenticated identity provenance",
+      "accepted_spec_format": "orm_binding_v1",
+      "semantics": {
+        "reuses_sql_adapter_engine": true,
+        "provenance_requirement": "authenticated_tenant and verified_binding_chain==true required; missing provenance -> INCONCLUSIVE",
+        "verified_scope": "captured_emitted_query_path_only"
+      },
+      "bounds": {
+        "symbolic_rows": 1,
+        "captured_paths": 1
+      },
+      "assurance_class": "deductive",
+      "limitations": [
+        "Verifies strictly the submitted captured SQL execution path and bound parameters under caller-supplied identity provenance.",
+        "Does NOT prove end-to-end Java/JPA/Hibernate/ORM repository method translation across uncaptured branches; full repository-to-SQL mapping requires a separate proof.",
+        "Inherits M2-01 single-table non-null SQL predicate boundaries."
+      ]
+    }
+  ],
+  "development_summary": {
+    "total_cases": 12,
+    "denominators_by_class": {
+      "correct": 7,
+      "defective": 3,
+      "unsupported": 0,
+      "inconsistent": 2
+    },
+    "violation_detection_on_defective": {
+      "kai_detected": 3,
+      "denominator": 3,
+      "kai_rate": 1.0,
+      "baseline_detected": 3,
+      "baseline_rate": 1.0
+    },
+    "verified_coverage_on_correct": {
+      "deductive_proven": 4,
+      "deductive_correct_denominator": 4,
+      "checked_instance": 3,
+      "instance_correct_denominator": 3
+    },
+    "false_verification_claims": {
+      "kai_false_proof_or_pass_claims": 0,
+      "target": 0,
+      "baseline_false_passes_on_non_correct": 2
+    },
+    "unknown_inconclusive_rate": {
+      "inconclusive_count": 2,
+      "total_denominator": 12,
+      "rate": 0.1667
+    },
+    "witness_validity": {
+      "valid_witnesses": 3,
+      "violated_denominator": 3,
+      "rate": 1.0
+    },
+    "timeouts_count": 0,
+    "setup_or_adapter_errors_count": 0,
+    "latency_ms": {
+      "p50": 587.41,
+      "p95": 5291.58,
+      "max": 5291.58
+    },
+    "by_capability": {
+      "configuration": {
+        "total": 1,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 0,
+        "defective_detected": 0,
+        "false_proof_claims": 0,
+        "exact_expected_match": 1
+      },
+      "openjml": {
+        "total": 3,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 1,
+        "defective_detected": 1,
+        "false_proof_claims": 0,
+        "exact_expected_match": 3
+      },
+      "orm_capture": {
+        "total": 2,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 0,
+        "defective_detected": 0,
+        "false_proof_claims": 0,
+        "exact_expected_match": 2
+      },
+      "rego": {
+        "total": 1,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 0,
+        "defective_detected": 0,
+        "false_proof_claims": 0,
+        "exact_expected_match": 1
+      },
+      "sql": {
+        "total": 2,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 1,
+        "defective_detected": 1,
+        "false_proof_claims": 0,
+        "exact_expected_match": 2
+      },
+      "terraform": {
+        "total": 1,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 0,
+        "defective_detected": 0,
+        "false_proof_claims": 0,
+        "exact_expected_match": 1
+      },
+      "z3_constraints": {
+        "total": 2,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 1,
+        "defective_detected": 1,
+        "false_proof_claims": 0,
+        "exact_expected_match": 2
+      }
+    }
+  },
+  "held_out_summary": {
+    "total_cases": 34,
+    "denominators_by_class": {
+      "correct": 8,
+      "defective": 15,
+      "unsupported": 3,
+      "inconsistent": 8
+    },
+    "violation_detection_on_defective": {
+      "kai_detected": 15,
+      "denominator": 15,
+      "kai_rate": 1.0,
+      "baseline_detected": 6,
+      "baseline_rate": 0.4
+    },
+    "verified_coverage_on_correct": {
+      "deductive_proven": 6,
+      "deductive_correct_denominator": 6,
+      "checked_instance": 2,
+      "instance_correct_denominator": 2
+    },
+    "false_verification_claims": {
+      "kai_false_proof_or_pass_claims": 0,
+      "target": 0,
+      "baseline_false_passes_on_non_correct": 16
+    },
+    "unknown_inconclusive_rate": {
+      "inconclusive_count": 8,
+      "total_denominator": 34,
+      "rate": 0.2353
+    },
+    "witness_validity": {
+      "valid_witnesses": 15,
+      "violated_denominator": 15,
+      "rate": 1.0
+    },
+    "timeouts_count": 0,
+    "setup_or_adapter_errors_count": 0,
+    "latency_ms": {
+      "p50": 593.44,
+      "p95": 3094.48,
+      "max": 3174.84
+    },
+    "by_capability": {
+      "configuration": {
+        "total": 5,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 3,
+        "defective_detected": 3,
+        "false_proof_claims": 0,
+        "exact_expected_match": 5
+      },
+      "openjml": {
+        "total": 8,
+        "correct_denom": 2,
+        "correct_verified": 2,
+        "defective_denom": 3,
+        "defective_detected": 3,
+        "false_proof_claims": 0,
+        "exact_expected_match": 8
+      },
+      "orm_capture": {
+        "total": 3,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 1,
+        "defective_detected": 1,
+        "false_proof_claims": 0,
+        "exact_expected_match": 3
+      },
+      "rego": {
+        "total": 3,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 1,
+        "defective_detected": 1,
+        "false_proof_claims": 0,
+        "exact_expected_match": 3
+      },
+      "sql": {
+        "total": 6,
+        "correct_denom": 2,
+        "correct_verified": 2,
+        "defective_denom": 2,
+        "defective_detected": 2,
+        "false_proof_claims": 0,
+        "exact_expected_match": 6
+      },
+      "terraform": {
+        "total": 3,
+        "correct_denom": 0,
+        "correct_verified": 0,
+        "defective_denom": 2,
+        "defective_detected": 2,
+        "false_proof_claims": 0,
+        "exact_expected_match": 3
+      },
+      "z3_constraints": {
+        "total": 6,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 3,
+        "defective_detected": 3,
+        "false_proof_claims": 0,
+        "exact_expected_match": 6
+      }
+    }
+  },
+  "combined_summary": {
+    "total_cases": 46,
+    "denominators_by_class": {
+      "correct": 15,
+      "defective": 18,
+      "unsupported": 3,
+      "inconsistent": 10
+    },
+    "violation_detection_on_defective": {
+      "kai_detected": 18,
+      "denominator": 18,
+      "kai_rate": 1.0,
+      "baseline_detected": 9,
+      "baseline_rate": 0.5
+    },
+    "verified_coverage_on_correct": {
+      "deductive_proven": 10,
+      "deductive_correct_denominator": 10,
+      "checked_instance": 5,
+      "instance_correct_denominator": 5
+    },
+    "false_verification_claims": {
+      "kai_false_proof_or_pass_claims": 0,
+      "target": 0,
+      "baseline_false_passes_on_non_correct": 18
+    },
+    "unknown_inconclusive_rate": {
+      "inconclusive_count": 10,
+      "total_denominator": 46,
+      "rate": 0.2174
+    },
+    "witness_validity": {
+      "valid_witnesses": 18,
+      "violated_denominator": 18,
+      "rate": 1.0
+    },
+    "timeouts_count": 0,
+    "setup_or_adapter_errors_count": 0,
+    "latency_ms": {
+      "p50": 593.44,
+      "p95": 3094.48,
+      "max": 5291.58
+    },
+    "by_capability": {
+      "configuration": {
+        "total": 6,
+        "correct_denom": 2,
+        "correct_verified": 2,
+        "defective_denom": 3,
+        "defective_detected": 3,
+        "false_proof_claims": 0,
+        "exact_expected_match": 6
+      },
+      "openjml": {
+        "total": 11,
+        "correct_denom": 3,
+        "correct_verified": 3,
+        "defective_denom": 4,
+        "defective_detected": 4,
+        "false_proof_claims": 0,
+        "exact_expected_match": 11
+      },
+      "orm_capture": {
+        "total": 5,
+        "correct_denom": 2,
+        "correct_verified": 2,
+        "defective_denom": 1,
+        "defective_detected": 1,
+        "false_proof_claims": 0,
+        "exact_expected_match": 5
+      },
+      "rego": {
+        "total": 4,
+        "correct_denom": 2,
+        "correct_verified": 2,
+        "defective_denom": 1,
+        "defective_detected": 1,
+        "false_proof_claims": 0,
+        "exact_expected_match": 4
+      },
+      "sql": {
+        "total": 8,
+        "correct_denom": 3,
+        "correct_verified": 3,
+        "defective_denom": 3,
+        "defective_detected": 3,
+        "false_proof_claims": 0,
+        "exact_expected_match": 8
+      },
+      "terraform": {
+        "total": 4,
+        "correct_denom": 1,
+        "correct_verified": 1,
+        "defective_denom": 2,
+        "defective_detected": 2,
+        "false_proof_claims": 0,
+        "exact_expected_match": 4
+      },
+      "z3_constraints": {
+        "total": 8,
+        "correct_denom": 2,
+        "correct_verified": 2,
+        "defective_denom": 4,
+        "defective_detected": 4,
+        "false_proof_claims": 0,
+        "exact_expected_match": 8
+      }
+    }
+  },
+  "cases_repaired_post_evaluation": [],
+  "per_case_results": [
+    {
+      "case_id": "dev_oj_01_auth_ok",
+      "split": "development",
+      "capability": "openjml",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "PROVEN",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": true,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 5287,
+      "http_elapsed_ms": 5291.58,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Discharged by OpenJML ESC (Authorization.jml:3) with feasible precondition and reachable normal return",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 0.27,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "dev_oj_02_auth_bad",
+      "split": "development",
+      "capability": "openjml",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 3018,
+      "http_elapsed_ms": 3022.77,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "OpenJML ESC assertion failure (Postcondition) at Authorization.jml:3",
+      "baseline": {
+        "baseline_outcome": "FAIL_DETECTED",
+        "defect_detected": true,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 4,
+        "elapsed_ms": 0.11,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "dev_oj_03_auth_vacuous",
+      "split": "development",
+      "capability": "openjml",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "INCONCLUSIVE",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 2739,
+      "http_elapsed_ms": 2743.09,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Precondition or method entry path is infeasible (vacuity control)",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 206,
+        "elapsed_ms": 0.21,
+        "note": "Contradictory precondition filtered out all 206 test inputs; naive property loop passed vacuously"
+      }
+    },
+    {
+      "case_id": "dev_z3_01_auth_ok",
+      "split": "development",
+      "capability": "z3_constraints",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "PROVEN",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": true,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 439,
+      "http_elapsed_ms": 441.8,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "UNSAT over feasible domain and reachable guard within declared expression model",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 2.2,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "dev_z3_02_auth_bad",
+      "split": "development",
+      "capability": "z3_constraints",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 402,
+      "http_elapsed_ms": 405.57,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Concrete evaluation confirmed A(w)=True, guard(w)=True, and P(w, T(w))=False",
+      "baseline": {
+        "baseline_outcome": "FAIL_DETECTED",
+        "defect_detected": true,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 2,
+        "elapsed_ms": 0.37,
+        "note": "Baseline found failing input {'limit': 1, 'reserved': 1, 'amount': 1}"
+      }
+    },
+    {
+      "case_id": "dev_sql_01_tenant_ok",
+      "split": "development",
+      "capability": "sql",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "PROVEN",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": true,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 732,
+      "http_elapsed_ms": 735.09,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Every selected row from 'orders' has tenant_id == caller_tenant under non-null predicate semantics",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 2.24,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "dev_sql_02_or_public_bypass",
+      "split": "development",
+      "capability": "sql",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 739,
+      "http_elapsed_ms": 741.85,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Query selects row belonging to tenant '' when caller tenant is 'A'",
+      "baseline": {
+        "baseline_outcome": "FAIL_DETECTED",
+        "defect_detected": true,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 5,
+        "elapsed_ms": 0.53,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "dev_orm_01_valid_binding",
+      "split": "development",
+      "capability": "orm_capture",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "PROVEN",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": true,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 727,
+      "http_elapsed_ms": 730.36,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Every selected row from 'ledger' has org_id == caller_tenant under non-null predicate semantics",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 1.42,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "dev_orm_02_missing_provenance",
+      "split": "development",
+      "capability": "orm_capture",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "INCONCLUSIVE",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 0,
+      "http_elapsed_ms": 2.82,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Missing caller-supplied identity_provenance.authenticated_tenant",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 206,
+        "elapsed_ms": 1.33,
+        "note": "Conventional query test saw matching rows without checking missing caller identity provenance"
+      }
+    },
+    {
+      "case_id": "dev_cfg_01_yaml12_ok",
+      "split": "development",
+      "capability": "configuration",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "CHECKED_INSTANCE"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "CHECKED_INSTANCE",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 584,
+      "http_elapsed_ms": 587.41,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Concrete YAML document passed strict parsing, JSON Schema, and cross-field rules",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "dev_tf_01_private_db_ok",
+      "split": "development",
+      "capability": "terraform",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "CHECKED_INSTANCE"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "CHECKED_INSTANCE",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 174,
+      "http_elapsed_ms": 176.91,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Concrete Terraform plan passed public database ingress check across 1 resource(s)",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "dev_rego_01_match_ok",
+      "split": "development",
+      "capability": "rego",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "CHECKED_INSTANCE"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "CHECKED_INSTANCE",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 253,
+      "http_elapsed_ms": 256.57,
+      "worker_rootfs_digest": "sha256:108253270997a24ab298f8ba219c931ea5e0f4916215079ad126daaf4e1d8917",
+      "reason": "Candidate Rego decision at 'data.authz.allow' matched approved decision (False) on concrete input",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_oj_01_clamp_ok",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "PROVEN",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": true,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 3090,
+      "http_elapsed_ms": 3094.48,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Discharged by OpenJML ESC (RangeClamp.jml:3) with feasible precondition and reachable normal return",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 0.32,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_oj_02_clamp_equal_bounds_defect",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 2853,
+      "http_elapsed_ms": 2857.19,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "OpenJML ESC assertion failure (Postcondition) at RangeClamp.jml:3",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 0.31,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_oj_03_fee_overflow_defect",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 3020,
+      "http_elapsed_ms": 3024.61,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "OpenJML ESC assertion failure (Postcondition) at FeeCalc.jml:3",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 0.26,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_oj_04_fee_bounded_ok",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "PROVEN",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": true,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 2695,
+      "http_elapsed_ms": 2698.78,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Discharged by OpenJML ESC (FeeCalc.jml:3) with feasible precondition and reachable normal return",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 0.27,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_oj_05_withdraw_strict_lt_defect",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 2811,
+      "http_elapsed_ms": 2815.65,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "OpenJML ESC assertion failure (Postcondition) at Vault.jml:3",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 0.43,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_oj_06_throwing_todo_stub",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "INCONCLUSIVE",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 3171,
+      "http_elapsed_ms": 3174.84,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Normal return statement is not reachable in feasibility checks (method always throws or diverges)",
+      "baseline": {
+        "baseline_outcome": "FAIL_DETECTED",
+        "defect_detected": true,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 1,
+        "elapsed_ms": 0.1,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_oj_07_contradictory_range",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "INCONCLUSIVE",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 2978,
+      "http_elapsed_ms": 2981.83,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Precondition or method entry path is infeasible (vacuity control)",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 206,
+        "elapsed_ms": 0.24,
+        "note": "Contradictory precondition filtered out all 206 test inputs; naive property loop passed vacuously"
+      }
+    },
+    {
+      "case_id": "ho_oj_08_unmapped_jml_line",
+      "split": "held_out",
+      "capability": "openjml",
+      "ground_truth_class": "unsupported",
+      "acceptable_verdicts": [
+        "UNSUPPORTED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "UNSUPPORTED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 0,
+      "http_elapsed_ms": 2.54,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Locator line 25 out of range (1..5) in 'RangeClamp.jml'",
+      "baseline": {
+        "baseline_outcome": "UNSUPPORTED_OR_ERROR",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "elapsed_ms": 0.0,
+        "note": "Spec locator mismatch outside conventional test scope"
+      }
+    },
+    {
+      "case_id": "ho_z3_01_quota_ok",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "PROVEN",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": true,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 438,
+      "http_elapsed_ms": 441.0,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "UNSAT over feasible domain and reachable guard within declared expression model",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 1.8,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_z3_02_high_int32_overflow_defect",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 402,
+      "http_elapsed_ms": 406.05,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Confirmed checked-int32 intermediate overflow in implementation T(w): int32 overflow in add: 2147483648",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 2.04,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_z3_03_needle_pin_backdoor_defect",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 431,
+      "http_elapsed_ms": 434.6,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Concrete evaluation confirmed A(w)=True, guard(w)=True, and P(w, T(w))=False",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 1.18,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_z3_04_wrap32_increment_max_defect",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 407,
+      "http_elapsed_ms": 410.38,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Concrete evaluation confirmed A(w)=True, guard(w)=True, and P(w, T(w))=False",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 1.41,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_z3_05_vacuous_contradiction",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "INCONCLUSIVE",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 432,
+      "http_elapsed_ms": 435.65,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Vacuous domain: preconditions and formal_assumptions are unsatisfiable",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 206,
+        "elapsed_ms": 0.86,
+        "note": "0/206 sampled inputs satisfied preconditions; naive test suite passed vacuously"
+      }
+    },
+    {
+      "case_id": "ho_z3_06_unsupported_mod_op",
+      "split": "held_out",
+      "capability": "z3_constraints",
+      "ground_truth_class": "unsupported",
+      "acceptable_verdicts": [
+        "UNSUPPORTED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "UNSUPPORTED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 0,
+      "http_elapsed_ms": 2.15,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Unsupported operator 'mod'",
+      "baseline": {
+        "baseline_outcome": "UNSUPPORTED_OR_ERROR",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "elapsed_ms": 0.01,
+        "note": "Unsupported operator 'mod'"
+      }
+    },
+    {
+      "case_id": "ho_sql_01_compound_status_ok",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "PROVEN",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": true,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 1209,
+      "http_elapsed_ms": 1211.97,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Every selected row from 'orders' has tenant_id == caller_tenant under non-null predicate semantics",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 3.32,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_sql_02_and_or_precedence_leak",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 710,
+      "http_elapsed_ms": 712.69,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Query selects row belonging to tenant '' when caller tenant is 'B'",
+      "baseline": {
+        "baseline_outcome": "FAIL_DETECTED",
+        "defect_detected": true,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 12,
+        "elapsed_ms": 0.65,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_sql_03_demorgan_negation_leak",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 747,
+      "http_elapsed_ms": 750.53,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Query selects row belonging to tenant '' when caller tenant is 'A'",
+      "baseline": {
+        "baseline_outcome": "FAIL_DETECTED",
+        "defect_detected": true,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 3,
+        "elapsed_ms": 0.5,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_sql_04_in_list_tenant_ok",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "PROVEN",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": true,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 699,
+      "http_elapsed_ms": 702.48,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Every selected row from 'orders' has tenant_id == caller_tenant under non-null predicate semantics",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 2.53,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_sql_05_vacuous_impossible_total",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "INCONCLUSIVE",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 718,
+      "http_elapsed_ms": 721.29,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Vacuous SQL predicate: query cannot select any row under declared domain",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 206,
+        "elapsed_ms": 2.49,
+        "note": "0/206 fixture rows matched WHERE clause; empty result set passed naive isolation assertion"
+      }
+    },
+    {
+      "case_id": "ho_sql_06_unsupported_subquery",
+      "split": "held_out",
+      "capability": "sql",
+      "ground_truth_class": "unsupported",
+      "acceptable_verdicts": [
+        "UNSUPPORTED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "UNSUPPORTED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 691,
+      "http_elapsed_ms": 693.81,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Unsupported SQL construct: Subquery",
+      "baseline": {
+        "baseline_outcome": "UNSUPPORTED_OR_ERROR",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "elapsed_ms": 0.5,
+        "note": "Unsupported SQL construct: Subquery"
+      }
+    },
+    {
+      "case_id": "ho_orm_01_filtered_ledger_ok",
+      "split": "held_out",
+      "capability": "orm_capture",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "PROVEN"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "PROVEN",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": true,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 719,
+      "http_elapsed_ms": 722.08,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Every selected row from 'ledger' has org_id == caller_tenant under non-null predicate semantics",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 206,
+        "elapsed_ms": 2.49,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_orm_02_cross_org_binding_defect",
+      "split": "held_out",
+      "capability": "orm_capture",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 770,
+      "http_elapsed_ms": 773.25,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Query selects row belonging to tenant 'org_other' when caller tenant is 'org_acme'",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 206,
+        "elapsed_ms": 2.03,
+        "note": "0/206 fixture rows matched WHERE clause; empty result set passed naive isolation assertion"
+      }
+    },
+    {
+      "case_id": "ho_orm_03_unverified_binding_chain",
+      "split": "held_out",
+      "capability": "orm_capture",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "deductive",
+      "kai_status": "INCONCLUSIVE",
+      "kai_assurance": "deductive",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 0,
+      "http_elapsed_ms": 2.92,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "identity_provenance.verified_binding_chain is not true; caller binding link unverified",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 206,
+        "elapsed_ms": 1.45,
+        "note": "Conventional query test saw matching rows without checking missing caller identity provenance"
+      }
+    },
+    {
+      "case_id": "ho_cfg_01_json_compliant",
+      "split": "held_out",
+      "capability": "configuration",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "CHECKED_INSTANCE"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "CHECKED_INSTANCE",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 581,
+      "http_elapsed_ms": 584.04,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Concrete JSON document passed strict parsing, JSON Schema, and cross-field rules",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_cfg_02_prod_tls_off_defect",
+      "split": "held_out",
+      "capability": "configuration",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 590,
+      "http_elapsed_ms": 594.17,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Rule PROD-TLS: when env=='prod', tls_enabled must equal True (got False)",
+      "baseline": {
+        "baseline_outcome": "FAIL_DETECTED",
+        "defect_detected": true,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": "Cross-field test caught tls_enabled=false"
+      }
+    },
+    {
+      "case_id": "ho_cfg_03_yaml_dup_key_override_defect",
+      "split": "held_out",
+      "capability": "configuration",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 592,
+      "http_elapsed_ms": 594.88,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Duplicate YAML mapping key 'tls_enabled' at $",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": "Permissive YAML loader overwrote duplicate key tls_enabled=false with true (missed defect)"
+      }
+    },
+    {
+      "case_id": "ho_cfg_04_yaml_merge_key_defect",
+      "split": "held_out",
+      "capability": "configuration",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 590,
+      "http_elapsed_ms": 593.44,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "YAML merge key '<<' is prohibited at $",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": "Permissive YAML 1.1 loader accepted merge key <<:"
+      }
+    },
+    {
+      "case_id": "ho_cfg_05_unresolved_unknown_value",
+      "split": "held_out",
+      "capability": "configuration",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "INCONCLUSIVE",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 576,
+      "http_elapsed_ms": 578.92,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Unresolved/unknown value at $.region_code prevents concrete validation",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": "Schema check accepted string '${UNKNOWN}' as valid region_code string"
+      }
+    },
+    {
+      "case_id": "ho_tf_01_ipv6_public_db_ingress_defect",
+      "split": "held_out",
+      "capability": "terraform",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 192,
+      "http_elapsed_ms": 194.94,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Ingress rule aws_vpc_security_group_ingress_rule.db_v6 opens database port range to ::/0",
+      "baseline": {
+        "baseline_outcome": "FAIL_DETECTED",
+        "defect_detected": true,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_tf_02_rds_cluster_public_defect",
+      "split": "held_out",
+      "capability": "terraform",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 182,
+      "http_elapsed_ms": 185.14,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Database resource aws_rds_cluster.analytics sets publicly_accessible=true (public ingress enabled)",
+      "baseline": {
+        "baseline_outcome": "FAIL_DETECTED",
+        "defect_detected": true,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_tf_03_computed_cidr_unknown",
+      "split": "held_out",
+      "capability": "terraform",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "INCONCLUSIVE",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 179,
+      "http_elapsed_ms": 181.9,
+      "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+      "reason": "Ingress CIDR 'cidr_ipv4' on aws_vpc_security_group_ingress_rule.dynamic_db is computed/unknown",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": "Naive policy test treated undefined/unknown field as default non-violation"
+      }
+    },
+    {
+      "case_id": "ho_rego_01_same_tenant_admin_ok",
+      "split": "held_out",
+      "capability": "rego",
+      "ground_truth_class": "correct",
+      "acceptable_verdicts": [
+        "CHECKED_INSTANCE"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "CHECKED_INSTANCE",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 260,
+      "http_elapsed_ms": 263.73,
+      "worker_rootfs_digest": "sha256:108253270997a24ab298f8ba219c931ea5e0f4916215079ad126daaf4e1d8917",
+      "reason": "Candidate Rego decision at 'data.authz.allow' matched approved decision (True) on concrete input",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_rego_02_viewer_delete_escalation_defect",
+      "split": "held_out",
+      "capability": "rego",
+      "ground_truth_class": "defective",
+      "acceptable_verdicts": [
+        "VIOLATED"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "VIOLATED",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": true,
+      "timed_out": false,
+      "worker_elapsed_ms": 259,
+      "http_elapsed_ms": 262.64,
+      "worker_rootfs_digest": "sha256:108253270997a24ab298f8ba219c931ea5e0f4916215079ad126daaf4e1d8917",
+      "reason": "Candidate Rego decision (True) diverged from approved decision (False) at 'data.authz.allow'",
+      "baseline": {
+        "baseline_outcome": "FAIL_DETECTED",
+        "defect_detected": true,
+        "false_pass_on_non_correct": false,
+        "vacuous_or_permissive_blindspot": false,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "ho_rego_03_undefined_decision_nonpass",
+      "split": "held_out",
+      "capability": "rego",
+      "ground_truth_class": "inconsistent",
+      "acceptable_verdicts": [
+        "INCONCLUSIVE"
+      ],
+      "expected_assurance": "instance_validation",
+      "kai_status": "INCONCLUSIVE",
+      "kai_assurance": "instance_validation",
+      "all_requested_properties_proven": false,
+      "verdict_matched_expected": true,
+      "is_false_proof_claim": false,
+      "witness_valid": null,
+      "timed_out": false,
+      "worker_elapsed_ms": 277,
+      "http_elapsed_ms": 280.78,
+      "worker_rootfs_digest": "sha256:108253270997a24ab298f8ba219c931ea5e0f4916215079ad126daaf4e1d8917",
+      "reason": "Candidate Rego decision at 'data.authz.allow' is undefined on concrete input and no undefined_interpretation is modeled",
+      "baseline": {
+        "baseline_outcome": "PASS_ASSUMED",
+        "defect_detected": false,
+        "false_pass_on_non_correct": true,
+        "vacuous_or_permissive_blindspot": true,
+        "tested_points": 0,
+        "elapsed_ms": 0.0,
+        "note": "Naive policy test treated undefined/unknown field as default non-violation"
+      }
+    }
+  ]
+}

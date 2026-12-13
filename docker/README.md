@@ -1,0 +1,103 @@
+# KAI container image
+
+`kai-verifier` packages the KAI HTTP service with both worker rootfs images, so a host needs
+only Docker: no WSL rootfs install, no Python setup.
+
+## What is in the image
+
+- The KAI HTTP service (`kai_verifier.api:app`) on port 8000, running as uid 10001.
+- Two worker rootfs images under `/opt/kai-worker`:
+  - `rootfs-m0-v1`: Ubuntu 24.04, CPython 3.12.8, Z3 4.13.4, OpenJML 21.0.30
+  - `rootfs-m2-v1`: the same plus OPA 1.0.0
+- The per-run sandbox from `worker/runner.py` still runs: each verification enters its own
+  user, mount, network, PID, IPC and UTS namespaces and `pivot_root`s into a read-only
+  worker rootfs. Docker is the outer layer, not a replacement for that sandbox.
+
+The service itself runs on the worker image's CPython and packages
+(`PYTHONPATH=/opt/kai-worker/rootfs-m0-v1/opt/pylibs:/app/src:/app`), so the service and the
+workers use one set of pinned packages (`docker/constraints.txt`).
+
+## Build
+
+Run from WSL (or any Linux shell with Docker), with the four pinned artifacts in a directory.
+`~/.cache/kai-build` already holds them if `worker/build_rootfs.sh` has been run:
+
+- `ubuntu-noble-oci-amd64-root.tar.gz`
+- `openjml-ubuntu-24.04-21.0.30.zip`
+- `uv-x86_64-unknown-linux-gnu.tar.gz`
+- `opa_linux_amd64_static`
+
+```bash
+docker build --build-context kai-build="$HOME/.cache/kai-build" -t kai-verifier:dev .
+```
+
+- The artifacts are bind-mounted into the build, checked against their SHA-256 hashes in
+  `docker/build_worker_rootfs.sh`, and never copied into an image layer.
+- The build needs network access: uv downloads CPython 3.12.8 and the Python wheels.
+- The build writes `/opt/kai-worker/BUILD-DIGESTS.json` (built and repository-locked
+  KAI-ROOTFS-V1 digest per image) and its own `/app/worker/image-lock.json` naming the built
+  digests, so reports, `/ready` and cache keys describe the images actually in the container.
+  The repository's `worker/image-lock.json` is not changed.
+- `--build-arg KAI_REQUIRE_LOCKED_DIGEST=1` fails the build (exit 3) unless the built digests
+  equal the repository lock. Today they do not, and cannot: the digest covers files that embed
+  the image's absolute path (see `evidence/m5/M5-01/README.md`). Leave it at the default 0
+  until the images are re-pinned.
+
+Two builds from scratch on 2026-12-12 gave the same digests:
+`rootfs-m0-v1` `sha256:3752c8a1…5a75fb2a`, `rootfs-m2-v1` `sha256:10825327…7d8917`.
+
+## Run
+
+```bash
+docker run -d --name kai -p 127.0.0.1:8000:8000 \
+  --security-opt seccomp=unconfined \
+  kai-verifier:dev
+```
+
+- `--security-opt seccomp=unconfined` is required: Docker's default seccomp profile blocks
+  `unshare`, `mount` and `pivot_root`, which the per-run sandbox needs. Without it every
+  capability reports not ready.
+- On hosts that enforce AppArmor (for example Ubuntu with Docker Engine), also add
+  `--security-opt apparmor=unconfined`; the `docker-default` profile denies mounts. Not tested
+  here: Docker Desktop's VM has no AppArmor.
+- `--security-opt systempaths=unconfined` was not needed on Docker Desktop 29.10.1.
+- Never use `--privileged`. The container runs as a non-root user and needs no capabilities.
+- Publish to `127.0.0.1` unless the service is behind authentication. Set
+  `-e KAI_API_TOKEN=<token>` to require a bearer token on the `/v1` endpoints.
+- GitHub-hosted runners: untested; they may not allow the nested user namespaces.
+
+## Check
+
+```bash
+curl -s http://127.0.0.1:8000/health
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/ready   # 200
+```
+
+`/ready` starts one worker per image and returns 200 only if every capability's tools are
+present and the sandbox starts. Without `seccomp=unconfined` it returns 503 and lists every
+capability in `not_ready_capabilities`.
+
+Replay the frozen corpus against the container from a checkout:
+
+```bash
+python3.12 evaluation/run_evaluation.py --run-id container-<date> --url http://127.0.0.1:8000
+```
+
+Run the test suite inside the image (tests and fixtures mounted read-only):
+
+```bash
+docker run --rm --security-opt seccomp=unconfined \
+  -v "$PWD/tests:/app/tests:ro" -v "$PWD/fixtures:/app/fixtures:ro" \
+  -v "$PWD/evaluation:/app/evaluation:ro" -v "$PWD/scripts:/app/scripts:ro" \
+  -v "$PWD/docs:/app/docs:ro" -v "$PWD/evidence/m0:/app/evidence/m0:ro" \
+  --entrypoint /opt/kai-worker/rootfs-m0-v1/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12 \
+  kai-verifier:dev -m pytest -p no:cacheprovider tests
+```
+
+## Limits
+
+- Image size is about 3.2 GB: OpenJML and the two near-identical rootfs trees.
+- The sandbox's resource limits are per-process rlimits (`prlimit`). Add container-level
+  limits (`--memory`, `--cpus`, `--pids-limit`) for a hard ceiling on the whole service.
+- Files that are root-only in the Ubuntu base (for example `/etc/shadow`) are unreadable to
+  the workers. The verification tools do not use them.

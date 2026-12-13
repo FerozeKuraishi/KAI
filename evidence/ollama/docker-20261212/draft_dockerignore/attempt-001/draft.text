@@ -1,0 +1,9 @@
+*
+Dockerfile
+pyproject.toml
+src/
+worker/
+tools/
+docker/
+**/__pycache__
+**/*.pyc

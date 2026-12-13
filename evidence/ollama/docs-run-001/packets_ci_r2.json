@@ -1,0 +1,16 @@
+{
+  "task": "Return the corrected workflow as one ```yaml block only.",
+  "extract": "yaml",
+  "model": "qwen2.5-coder:14b",
+  "context_files": [
+    "evidence/ollama/docs-run-001/ci_workflow.yml"
+  ],
+  "num_ctx": 16384,
+  "id": "ci_workflow_r2",
+  "num_predict": 1500,
+  "facts": [
+    "Review finding 1: the draft removed actions/checkout@v4. Without it the repository is not on the runner, so pip install -e . and ci/kai_ci_gate.py fail. Checkout must be the first step (before the URL check is fine too, but it must exist).",
+    "Review finding 2: in the readiness step, `if [ $? -ne 0 ]` after the for loop reads the status of the last command in the loop (sleep, or break), which is 0, so the error branch never runs. Use a ready flag, e.g. ready=0; for i in $(seq 1 30); do if curl -fsS \"$KAI_API_URL/ready\" >/dev/null; then ready=1; break; fi; sleep 1; done; if [ \"$ready\" -ne 1 ]; then echo ::error::...; exit 1; fi",
+    "Keep everything else in the draft unchanged: top comment, job-level env from vars/secrets, URL check, setup-python 3.12, pip install -e ., the three gate invocations and their request files, set -euo pipefail."
+  ]
+}

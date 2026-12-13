@@ -1,6 +1,6 @@
 # KAI formal verification engine implementation plan
 
-**First assignment: M0-01, the isolated toolchain and contract.** The project starts with two design documents. There is no engine, API, or recorded proof to inherit. The first deliverable is a repeatable experiment showing what Z3 can establish about an expression model and what OpenJML can establish about actual Java source. API implementation starts after that evidence exists and the M1 interface proposal has been reviewed.
+**Current state: M0–M4 are recorded DONE by agents; human approval and an independent evaluation are outstanding.** Every ticket from M0-01 to M4-01 has a `DONE` handoff, but each gate was reviewed by an agent role and the M3-01 corpus was written by the implementing agent. The next work is the [human approval gates](#human-approval-gates), [M3-02](#m3-02--evaluate-an-independently-authored-held-out-corpus) and the [M5 hardening tickets](#m5--harden-the-release). When this plan is reused for a fresh build, M0-01 is still the only ticket ready at the start: the first deliverable is a repeatable experiment showing what Z3 can establish about an expression model and what OpenJML can establish about actual Java source, and API implementation starts after that evidence exists and the M1 interface proposal has been reviewed.
 
 Use **KAI** for the product name. The proposed implementation uses Python 3, FastAPI, Pydantic, Z3, and a subprocess-based OpenJML adapter in an isolated Linux worker. Record the versions that actually work in M0. The paths and ticket boundaries below are proposed working conventions. The technical requirements and naming decision come from the [v0.4 project brief](FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md) and [KAI identity decision](KAI_PROJECT_IDENTITY.md).
 
@@ -11,10 +11,51 @@ Use **KAI** for the product name. The proposed implementation uses Python 3, Fas
 | M0 · Establish the toolchain | M0-01 → M0-02 and M0-03 in parallel → M0-04 | Reproducible Z3 and OpenJML runs, unchanged approved contract, classified negative controls |
 | M1 · Deliver the headless API | M1-01 schema review → M1-02 shared core → M1-03 and M1-04 in parallel → M1-05 endpoint and release checks | Both real engines reachable through the API, per-obligation evidence, conservative results on failure paths |
 | M2 · Extend coverage | After M1-05, integrate M2-01 through M2-04 one adapter at a time. M2-05 depends on M2-01. M2-06 is conditional research. | Each advertised fragment has a capability declaration, positive and negative controls, evidence, and a documented assurance class |
-| M3 · Evaluate | M3-01 uses the integrated release and an independently labeled, frozen corpus | Reproducible measurements, reviewed false claims and witness validity |
+| M3 · Evaluate | M3-01 uses the integrated release and a frozen corpus. M3-02 repeats the evaluation on a held-out corpus authored and adjudicated independently of the implementers. | Reproducible measurements, reviewed false claims and witness validity; human-approved labels |
 | M4 · Integrate | M4-01 uses the reviewed release and evaluation report | Versioned CI policy, reproducible provenance and tested cache invalidation |
+| M5 · Harden | M5-01 through M5-07 can run in parallel with separate write paths; M5-07 first if new adapters are planned | Reproducible images, working CI recipe, complete core and auth tests, specified cache key, portable replay |
 
-One person or agent can take successive roles. Give concurrent agents different write paths. The integration owner merges their work, owns shared interfaces, and records which gates have passed. Preserve each run's evidence under a distinct run ID.
+One person or agent can take successive roles. Give concurrent agents different write paths. The integration owner merges their work, owns shared interfaces, and records which gates have passed. Agents can prepare gate reviews, but only a named person approves a gate (see [Human approval gates](#human-approval-gates)). Preserve each run's evidence under a distinct run ID.
+
+## Status
+
+Recorded on 2026-12-10 from the handoffs in `evidence/`. Engineering state is the handoff label; human approval is tracked separately under [Human approval gates](#human-approval-gates).
+
+| Ticket | Engineering state | Handoff | Commit | Human approval |
+|---|---|---|---|---|
+| M0-01 | DONE | `evidence/m0/setup/handoff_M0-01.md` | 114a141 | Awaiting (stronger JML contract) |
+| M0-02 | DONE | `evidence/m0/z3/run-001/handoff_M0-02.md` | 114a141 | n/a |
+| M0-03 | DONE | `evidence/m0/openjml/run-001/handoff_M0-03.md` | 114a141 | n/a |
+| M0-04 | DONE | `evidence/m0/handoff_M0-04.md`, `evidence/m0/review.md` | 114a141 | Awaiting |
+| M1-01 | DONE | `evidence/m1/handoff_M1-01.md` | 108fbb8 | Awaiting |
+| M1-02 | DONE | `evidence/m1/handoff_M1-02.md` | 108fbb8 | n/a |
+| M1-03 | DONE | `evidence/m1/handoff_M1-03.md` | 108fbb8 | n/a |
+| M1-04 | DONE | `evidence/m1/handoff_M1-04.md` | 108fbb8 | n/a |
+| M1-05 | DONE | `evidence/m1/release/handoff_M1-05.md` | 108fbb8 | n/a |
+| M2-01 | DONE | `evidence/m2/handoff_M2-01.md` | b441b39 | n/a |
+| M2-02 | DONE | `evidence/m2/handoff_M2-02.md` | b441b39 | n/a |
+| M2-03 | DONE | `evidence/m2/handoff_M2-03.md` | b441b39 | n/a |
+| M2-04 | DONE | `evidence/m2/handoff_M2-04.md` | b441b39 | n/a |
+| M2-05 | DONE | `evidence/m2/handoff_M2-05.md` | b441b39 | n/a |
+| M2-06 | Not started | — | — | n/a |
+| M3-01 | DONE (self-assessed) | `evidence/m3/handoff_M3-01.md`, `evidence/m3/evaluation_report.md` | 12b2946 | Awaiting |
+| M3-02 | Not started | — | — | Required |
+| M4-01 | DONE | `evidence/m4/handoff_M4-01.md` | 6897c74 | Awaiting |
+| M5-01 … M5-07 | Not started | — | — | n/a |
+
+**Caveat.** The M3-01 corpus (12 development and 34 labelled held-out cases) was generated by the implementing agent in the same commit as the evaluation, so its held-out labels were visible to the implementer. Treat the M3-01 results as a development evaluation until M3-02 passes.
+
+## Human approval gates
+
+An agent may prepare a review packet but cannot approve a gate. Each approval is recorded in `evidence/approvals/<gate-id>.md` with the approver's name, the date, the commit and digests reviewed, and the decision. Until it is recorded, downstream work may continue, but its results are provisional and must not be presented as released.
+
+| Gate | Approver | Status |
+|---|---|---|
+| M0-01 stronger JML fixture contract and specification ownership | Specification owner | Awaiting |
+| M0-04 gate decision | Reviewer | Awaiting |
+| M1-01 interface freeze | Interface owner and reviewer | Awaiting |
+| M3 corpus labels and held-out authorship | Evaluation owner, independent of implementers | Awaiting (M3-02) |
+| M4 release that a caller gates on | Release owner | Awaiting |
 
 ## Hand a ticket to a local agent
 
@@ -22,59 +63,50 @@ For an agent with workspace and terminal tools, give it this prompt from the pro
 
 > Take ticket M0-01 from KAI_IMPLEMENTATION_PLAN.md. Read KAI_PROJECT_IDENTITY.md, FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md, the shared instructions, and the assigned ticket. Inspect the workspace and prerequisite evidence. Work only on that ticket. Run the specified checks in the permitted environment and return the handoff record. If an input, tool, or review is missing, identify it and say exactly how to resume.
 
-For a plain local Ollama session, run `ollama list` to find an installed local model. Paste the block below into PowerShell from the project root. It uses the local generation API to set an explicit context and output budget for the two source documents, shared instructions, and one ticket. A human or tool-enabled agent applies the returned patch, runs checks in isolation, and attaches observed evidence before marking the ticket done. Choose a context supported by the model and available memory. The initial 16,384-token setting is a starting choice that must be checked for each packet. [Ollama generation API](https://docs.ollama.com/api/generate), [context settings](https://docs.ollama.com/context-length)
+Plain local Ollama models draft text; they do not run checks. Use `scripts/ollama_dispatch.py` to send them work packets in parallel and record every reply. An orchestrator (a person or a tool-enabled agent) writes the packets, reviews each draft, sends a revision packet with specific findings when a draft is wrong, applies the accepted text, and runs the ticket's checks. Run `ollama list` to find installed models. [Ollama chat API](https://docs.ollama.com/api/chat), [context settings](https://docs.ollama.com/context-length)
 
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $ticket = 'M0-01'
-    $model = Read-Host 'Installed local model tag'
-    $contextTokens = 16384
-    $outputTokens = 4096
-    $sources = @('KAI_PROJECT_IDENTITY.md', 'FormalVerify_API_PROJECT_HYPOTHESIS_v0.4.md')
-    $prerequisiteFiles = @()  # Add the reviewed handoff and relevant input files for later tickets.
-    $plan = Get-Content -LiteralPath 'KAI_IMPLEMENTATION_PLAN.md' -Raw -Encoding utf8
-    $sections = $plan -split '(?m)(?=^#{2,3} )'
-    $shared = @($sections | Where-Object { $_.StartsWith('## Shared instructions') })
-    $milestone = $ticket.Split('-')[0]
-    $phase = @($sections | Where-Object { $_.StartsWith("## $milestone ") })
-    $card = @($sections | Where-Object { $_.StartsWith("### $ticket ") })
-    if ($shared.Count -ne 1 -or $phase.Count -ne 1 -or $card.Count -ne 1) {
-        throw "Missing or ambiguous instructions for $ticket"
-    }
-    $inputs = foreach ($path in ($sources + $prerequisiteFiles)) {
-        "FILE $path"
-        Get-Content -LiteralPath $path -Raw -Encoding utf8
-    }
-    $assignment = "Complete only $ticket. You have text input. Return a proposed patch and checks for the operator. Mark unexecuted work PROPOSED."
-    $prompt = (@($assignment) + $inputs + $shared + $phase + $card) -join "`n`n"
-    $body = @{
-        model = $model
-        prompt = $prompt
-        stream = $false
-        options = @{
-            num_ctx = $contextTokens
-            num_predict = $outputTokens
-            temperature = 0
-        }
-    } | ConvertTo-Json -Depth 8
-    $reply = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:11434/api/generate' `
-        -ContentType 'application/json; charset=utf-8' `
-        -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 1800
-    if (!$reply.done -or $null -eq $reply.prompt_eval_count -or $null -eq $reply.eval_count) {
-        throw 'Missing completion or usage data. Inspect the local server response.'
-    }
-    if ($reply.prompt_eval_count + $outputTokens + 512 -ge $contextTokens) {
-        throw 'Insufficient context headroom. Increase supported context or use a file-capable agent.'
-    }
-    if ($reply.done_reason -eq 'length' -or $reply.eval_count -ge $outputTokens) {
-        throw 'Output budget reached. Revise the packet or output budget and rerun.'
-    }
-    $reply.response
-}
+**Packets.** A packet file is a JSON list with one object per ticket or sub-task:
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique packet ID; names the output files |
+| `model` | Installed model tag |
+| `task` | The instruction, including the exact output shape |
+| `context_files` | Project-relative files included verbatim |
+| `context_snippets` | `{"label", "text"}` excerpts, such as one plan section |
+| `facts` | Facts the orchestrator has checked against the repository |
+| `num_ctx` / `num_predict` | Context and output budgets (defaults 16384 / 4096) |
+| `think` | `false` for reasoning models unless the reasoning is wanted; it consumes the output budget |
+| `extract` | Fence language (e.g. `yaml`): save the single fenced block as `<id>.<ext>` |
+
+Give a model only the excerpts it needs and state facts explicitly; a small model copies instruction text into its output when facts and instructions are mixed, so phrase facts as content and keep directions in `task`. A revision packet attaches the previous draft as a context file and lists each review finding as a fact.
+
+```json
+[
+  {"id": "M2-02-draft", "model": "qwen2.5-coder:14b", "num_ctx": 16384, "num_predict": 4096,
+   "context_files": ["docs/contracts/capabilities-v1.md"],
+   "context_snippets": [{"label": "ticket M2-02", "text": "### M2-02  Validate concrete JSON and YAML ..."}],
+   "facts": ["Pinned parser: ruamel.yaml 0.18.6 (YAML 1.2)"],
+   "task": "Propose the adapter module. Return one ```python block.", "extract": "python"},
+  {"id": "M2-02-handoff", "model": "granite4.2:8b", "num_ctx": 16384, "num_predict": 2000, "think": false,
+   "context_snippets": [{"label": "handoff template", "text": "Ticket and state: ..."}],
+   "task": "Draft the handoff record skeleton with every unexecuted check marked PROPOSED."}
+]
 ```
 
-For later tickets, include the referenced contracts, source files, and evidence summaries in `$prerequisiteFiles`. Confirm the actual allocated context with `ollama ps` during generation. The checks above detect some capacity failures after generation. Before accepting output, use model-specific token counting and server truncation diagnostics where available to confirm the complete packet plus output fits. Returned usage alone cannot establish complete input retention. If retention cannot be established, use a file-capable agent that reads the sources in bounded sections. Keep the approved contract, negative controls, and raw evidence accessible across sessions.
+**Run.** From the project root on the Windows host:
+
+```powershell
+py -3.11 scripts/ollama_dispatch.py --jobs packets.json --run-id run-001 --max-parallel 2
+```
+
+Use `--only <id> ...` to rerun selected packets. In PowerShell, write packet files with `ConvertTo-Json -InputObject @($packets)`; piping a one-element array produces a single object, which the dispatcher also accepts.
+
+**Outputs.** Each packet writes `evidence/ollama/<run-id>/<id>.md` (raw reply), `<id>.json` (model, input hashes, prompt hash, token counts, duration, `done_reason`, state), `<id>.thinking.txt` when the model returned reasoning, and the extracted block when requested. `PROPOSED` means a complete reply within budget. `BLOCKED` means the pre-flight size estimate exceeded the context, the reply hit its output budget, usage data was missing, or the expected fence was absent. Split a blocked packet, raise its budget or set `think: false`; never accept its partial output.
+
+**Parallelism.** Different models run at the same time when their weights and context caches fit in GPU memory; otherwise Ollama queues or offloads them. With `OLLAMA_NUM_PARALLEL=1`, requests to the same model queue. Keep `num_ctx` identical for all packets sent to one model: a different value reloads the model. Check placement with `ollama ps` and memory with `nvidia-smi`. Pair a larger coding model with a smaller writing model rather than two large ones.
+
+**Rules.** An Ollama reply is always a `PROPOSED` draft. The orchestrator verifies every fact against the repository before applying it and records review findings in the revision packet. A tool-enabled agent runs the ticket's checks and attaches observed evidence before the handoff can say `DONE`. An Ollama reply never decides a verification obligation. Keep each run's packets and outputs under a distinct run ID.
 
 ## Shared instructions
 
@@ -245,6 +277,14 @@ Specify a baseline with boundary-focused unit tests and property-based tests, in
 
 **Acceptance.** Publish the case manifest, replay command, pinned environment, per-case results and denominators. Report violation detection on labeled defects, proven coverage, false verification claims, unknown rate, witness validity, p50/p95 latency and resource use. Count setup failures and timeouts separately. Compare against conventional unit/property tests on the same cases as a research baseline. Use H1/H3 for source-level contract and missed-defect experiments, H2/H4 for assurance labels and gate behavior, and H5 for measured adapter coverage and remaining gaps. A false proof claim misses the target of zero and requires diagnosis and reevaluation before release. Publish measured outcomes even when a hypothesis fails.
 
+### M3-02  Evaluate an independently authored held-out corpus
+
+**Owner and inputs.** Evaluation owner, independent of the implementers, after M3-01. The held-out corpus has at least 30 cases derived from the capability specifications, spanning correct, defective, unsupported and intentionally inconsistent inputs. Its authors have not seen adapter code. Labels stay outside the repository, or encrypted in it, until the release candidate is frozen. The evaluation owner writes the adjudication rules before any case is run. Own `evaluation/heldout/` and `evidence/m3/heldout/`.
+
+**Work.** Freeze the new corpus manifest (artifact and spec hashes, sealed labels, adjudication rules) together with the release candidate commit and the engine and worker image versions. Only then unseal the labels. The evaluation owner, not an implementer, runs and adjudicates the cases. Use the M3-01 baseline protocol: equal per-case time and resource budgets, seeds and property translation process. Relabel the M3-01 results as a development evaluation and report development and held-out results separately, with denominators by capability and class. Document any case used to repair an adapter after evaluation; repaired cases remain regression controls.
+
+**Acceptance.** Publish the case manifest, replay command, pinned environment, per-case results and denominators. Report the M3-01 metrics: violation detection on labelled defects, proven coverage, false verification claims, unknown rate, witness validity, p50/p95 latency and resource use, with setup failures and timeouts counted separately. Publish measured outcomes even when they are worse than M3-01. A false proof claim blocks release as in M3-01. The evaluation owner records approval of the labels and adjudication in `evidence/approvals/`. Later independent measurements need fresh held-out cases.
+
 ## M4  Integrate with callers
 
 ### M4-01  Version the contract and add a CI gate
@@ -252,3 +292,68 @@ Specify a baseline with boundary-focused unit tests and property-based tests, in
 **Owner and inputs.** Integration owner after M3-01. Use the reviewed capabilities, evidence and evaluation findings. Own CI integration, contract versioning, provenance, and cache tests.
 
 **Acceptance.** Ship a CI example that consumes the API and gates on the caller's explicit assurance policy. Test universal success, confirmed violation, partial report, transport error and timeout. Tie cached results to artifact and specification hashes, obligations, formal assumptions, dependency identities, model semantics, bounds, effective options and tool/adapter versions. Test invalidation on changed input, contract, assumption, bound and engine version. Add persistent jobs, `202` and `GET /v1/verifications/{id}` only when long-running work requires them. Keep end-to-end replay available for the release a caller is gating on.
+
+## M5  Harden the release
+
+M5 closes the gaps found when reviewing the M0–M4 release. Its tickets have separate write paths and can run in parallel; run M5-07 first if new adapters are planned. Each ticket keeps its evidence under `evidence/m5/<ticket>/`.
+
+### M5-01  Reproducible worker images
+
+**Owner and inputs.** Toolchain owner. `worker/build_rootfs.sh` builds `rootfs-m0-v1`; `rootfs-m2-v1` (OPA 1.0.0 at `/opt/opa/opa`) has no build recipe in the repository, and `worker/image-lock.json` does not pin the OPA artifact's SHA-256. Own `worker/` build scripts and `worker/image-lock.json`.
+
+**Work.** Add a build recipe for `rootfs-m2-v1` that verifies a pinned OPA artifact hash. Rebuild both images from a clean cache and compare their digests with `worker/image-lock.json`.
+
+**Acceptance.** Both images build from a clean cache with every downloaded artifact verified by a pinned hash. A digest mismatch is recorded and explained, for example by archive timestamps, before any image is re-pinned. Earlier images needed to replay M0–M4 evidence are retained.
+
+### M5-02  Working CI recipe
+
+**Owner and inputs.** Integration owner. `ci/github-actions-kai-gate.yml` now calls an existing service through the repository variable `KAI_API_URL` and secret `KAI_API_TOKEN`, and fails with an error when the URL is unset or the service is not ready. Own `ci/` and a new ADR.
+
+**Work.** Document a self-hosted runner recipe: a WSL2 or Linux host with the worker images and unprivileged user namespaces. Evaluate packaging the API as a container and record the decision in an ADR, since workers need user namespaces.
+
+**Acceptance.** Run the workflow three times and keep the logs: against a ready service (passes), with `KAI_API_URL` unset (fails with the error message), and against a service that is not ready (fails with the error message).
+
+### M5-03  Core test coverage
+
+**Owner and inputs.** Core owner. M1-02's test list; the suite currently has 25 test functions across 10 files. Own `tests/`.
+
+**Work.** Add tests for every M1-02 item: path and archive limits, duplicate or unsafe paths, scratch cleanup, redaction, timeouts, missing tools, output limits, worker start failure, admission saturation, cancellation, killed workers, slot release after failure, and API responsiveness during solver work. Exercise every pair of statuses through aggregation, and check that mixed assurance cannot satisfy a universal gate.
+
+**Acceptance.** Each M1-02 item maps to at least one named test in a table in the handoff. The aggregation test enumerates all status pairs. The suite passes in the pinned environment.
+
+### M5-04  Cache key specification
+
+**Owner and inputs.** Integration owner. M4-01 requires the cache key to cover artifact and specification hashes, obligations, formal assumptions, dependency identities, model semantics, bounds, effective options, and tool and adapter versions. The M4 commit message claims a "10-dimension" cache; the M4 handoff reports invalidation tests for 6 (input, contract, assumption, bound, engine version, worker digest). Own `src/kai_verifier/cache.py`, its tests and `docs/contracts/cache-key.md`.
+
+**Work.** Write the cache key as one explicit list in `docs/contracts/cache-key.md` that covers every M4-01 dimension, and make the code match it. Add one invalidation test per dimension that changes only that dimension.
+
+**Acceptance.** The list and the code agree, and every dimension has a passing invalidation test. The handoff states which dimensions were added.
+
+### M5-05  Authentication tests
+
+**Owner and inputs.** Integration owner. `KAI_API_TOKEN` handling in `src/kai_verifier/api.py`. Own the authentication tests.
+
+**Work.** Test a missing header, the wrong scheme, a wrong token and the correct token on `GET /v1/capabilities` and `POST /v1/verifications`, with and without `KAI_API_TOKEN` set.
+
+**Acceptance.** Every failing case returns `401` with `WWW-Authenticate: Bearer`, and the correct token succeeds. `/health` and `/ready` answer without a token. Code review confirms the comparison uses `hmac.compare_digest`.
+
+### M5-06  Portable replay
+
+**Owner and inputs.** Release owner. The replay scripts and the service start command assume `/mnt/e/KAI` and an interpreter path inside the rootfs. Own `scripts/`, `experiments/` launchers and the README commands.
+
+**Work.** Read the checkout path from `KAI_ROOT`, or derive it from the script location, everywhere. Add a `scripts/serve.sh` wrapper for the service start.
+
+**Acceptance.** On a fresh clone at a different path, with the worker images installed, the M0 replays, M1 release gate, M3 evaluation and test suite reproduce the recorded results. No command contains a hard-coded checkout path.
+
+### M5-07  Per-adapter registration
+
+**Owner and inputs.** Core owner. `build_default_registry()` in `src/kai_verifier/registry.py` imports and registers all seven adapters by hand, so every M2 ticket edited the same file and M2-01 to M2-04 ran one after another. Own `src/kai_verifier/registry.py` and the registration interface.
+
+**Work.** Let each adapter package declare its own registration, for example through a per-adapter entry module or package entry points, so a new adapter needs no edit to a shared file. Keep duplicate capability IDs rejected and the registration order deterministic.
+
+**Acceptance.** All seven capabilities register as before, and `GET /v1/capabilities` output is unchanged apart from ordering, if documented. A test adds a dummy adapter without editing `registry.py`. Duplicate IDs still fail.
+
+## Deferred work
+
+- **M2-06 procedure and symbolic policy adapters.** Schedule after M3-02 and M5-03 pass, one research spike at a time under the existing M2-06 rules.
+- **Asynchronous jobs** (`202` and `GET /v1/verifications/{id}`). M4-01 deferred them because measured p95 latency was under 3 seconds. Schedule them when a supported case's measured p95 approaches the configured request timeout, or a caller needs asynchronous submission. Version the contract when adding them.

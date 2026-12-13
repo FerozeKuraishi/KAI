@@ -1,0 +1,19 @@
+{
+  "id": "java_revision",
+  "model": "granite4.2:8b",
+  "state": "BLOCKED",
+  "input_hashes": {
+    "snippet:parser selection": "sha256:1addc008dd9687b6bde88a1adaf466d1a64e0abe6404e91e8863e2649393cfab"
+  },
+  "prompt_sha256": "sha256:01b5dda0a1b9f1aab9e48b4ad23ee9adb22ce821c8ad751f3be5a35eeb33da3e",
+  "estimated_prompt_tokens": 863,
+  "num_ctx": 16384,
+  "num_predict": 1600,
+  "wall_seconds": 27.8,
+  "prompt_eval_count": 837,
+  "eval_count": 1600,
+  "done": true,
+  "done_reason": "length",
+  "total_duration_s": 27.8,
+  "reason": "output budget reached; revise the packet or raise num_predict"
+}

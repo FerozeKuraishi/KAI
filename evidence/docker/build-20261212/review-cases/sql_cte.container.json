@@ -1,0 +1,84 @@
+{
+  "verification_id": "kai-87f9549c7ed5",
+  "contract_version": "1.0",
+  "overall_status": "UNSUPPORTED",
+  "summary": {
+    "requested": 1,
+    "proven": 0,
+    "violated": 0,
+    "potential_violation": 0,
+    "bounded_verified": 0,
+    "checked_instance": 0,
+    "inconclusive": 0,
+    "unsupported": 1,
+    "error": 0
+  },
+  "results": [
+    {
+      "id": "OB-1",
+      "status": "UNSUPPORTED",
+      "assurance": "deductive",
+      "verified_artifact": "sql_select_predicate",
+      "scope": "Single-table SELECT on orders (dialect=postgres, non_null_columns=True)",
+      "bounds": {
+        "symbolic_rows": 1
+      },
+      "locator": null,
+      "counterexamples": [],
+      "counterexample_coverage": "none",
+      "witness_validated": null,
+      "reason": "Unsupported SELECT clause/modifier: with"
+    }
+  ],
+  "all_requested_properties_proven": false,
+  "all_supplied_test_obligations_proven": null,
+  "ordinary_test_suite_executed": false,
+  "evidence": {
+    "artifact_hash": "sha256:fb88a0524e5de18317cbfa6c544a3c39c2b15d89e5576d20ffa3fceaa1401da8",
+    "spec_hash": "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+    "spec_id": "SPEC-dev_sql_01_tenant_ok",
+    "spec_supplied_by": "m3-independent-corpus",
+    "engine": "sql",
+    "engine_version": "sqlglot 25.34.0 + z3-solver 4.13.4",
+    "adapter_version": "0.1.0",
+    "worker_image_id": "rootfs-m0-v1",
+    "worker_rootfs_digest": "sha256:3752c8a1a46aef43752ede2a39295a412a2d8cc288db998acf7a0b7b5a75fb2a",
+    "worker_input_bundle_hash": "sha256:9413082e38b90832a9f5deff933c23df2a2bdac58a8b268f5fb8b742e1e19fac",
+    "worker_argv": [
+      "/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12",
+      "/work/in/_kai_sql_runner.py"
+    ],
+    "entrypoint": "orders.select",
+    "formal_assumptions": [],
+    "descriptive_assumptions": [],
+    "bounds": {
+      "symbolic_rows": 1,
+      "note": "Single arbitrary row quantifier suffices for pure row-level WHERE predicates"
+    },
+    "unverified_dependencies": [],
+    "queue_wait_ms": 0,
+    "elapsed_ms": 785,
+    "raw_exit_code": 0,
+    "timed_out": false,
+    "warnings": [],
+    "stdout_excerpt": "{\"status\": \"UNSUPPORTED\", \"reason\": \"Unsupported SELECT clause/modifier: with\", \"sqlglot_version\": \"25.34.0\"}\n",
+    "stderr_excerpt": "",
+    "extra": {
+      "parser": "sqlglot==25.34.0",
+      "dialect": "postgres",
+      "non_null_assumption": true,
+      "row_bound": 1,
+      "sql_worker_payload": {
+        "status": "UNSUPPORTED",
+        "reason": "Unsupported SELECT clause/modifier: with",
+        "sqlglot_version": "25.34.0"
+      },
+      "provenance_key": "sha256:7dfb39f3b5c2c410ab0b3b342dfd0392bd315fd75e7a7990b70e5299962499bc",
+      "cache_hit": false
+    }
+  },
+  "limitations": [
+    "Models strictly supported single-table WHERE predicate row-selection semantics over non-null columns.",
+    "NULL/three-valued logic, JOINs, subqueries, CTEs, aggregates, LIKE, and arbitrary SQL functions fail closed as UNSUPPORTED."
+  ]
+}

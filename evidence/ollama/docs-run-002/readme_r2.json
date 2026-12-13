@@ -1,0 +1,18 @@
+{
+  "id": "readme_r2",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "evidence/ollama/docs-run-001/readme.md": "sha256:18fb2920b95330493ad7f9b23009dae46b761c283705fbb491f8ea5749de044a"
+  },
+  "prompt_sha256": "sha256:55b116c60302065fba9a223e3c2a17013c1d881be01dc408b0de137d98119821",
+  "estimated_prompt_tokens": 4527,
+  "num_ctx": 16384,
+  "num_predict": 5000,
+  "wall_seconds": 104.2,
+  "prompt_eval_count": 4008,
+  "eval_count": 2777,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 104.2
+}

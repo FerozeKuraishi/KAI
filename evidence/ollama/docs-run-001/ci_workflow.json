@@ -1,0 +1,18 @@
+{
+  "id": "ci_workflow",
+  "model": "qwen2.5-coder:14b",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "ci/github-actions-kai-gate.yml": "sha256:ad9544c1eb8c9ae710a73563b67e58c6120ca9bb5cc6cba0ccec570651c042de"
+  },
+  "prompt_sha256": "sha256:425dd1f39a9e9ba0f28a1e1ad11dabc07ec4cd15ccee23417be34ab2a19ee7c7",
+  "estimated_prompt_tokens": 980,
+  "num_ctx": 8192,
+  "num_predict": 1500,
+  "wall_seconds": 16.3,
+  "prompt_eval_count": 860,
+  "eval_count": 541,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 16.3
+}

@@ -1,12 +1,11 @@
 """Deterministic provenance key computation and verification result cache (M4-01).
 
-Ties cached results strictly to:
-- contract_version
-- artifact_hash (KAI-BUNDLE-V1), artifact.kind, artifact.entrypoint
-- spec_hash (KAI-BUNDLE-V1), specification.id, specification.format
-- obligations (ordered IDs and locators)
-- formal_assumptions, requires_unformalized_assumptions, test_manifest
-- unverified_dependencies (dependency identities)
+Key schema KAI-CACHE-V2 (M5-04) ties cached results strictly to:
+- every field of the validated request, in request order: contract_version; artifact kind,
+  entrypoint and bundle hash (KAI-BUNDLE-V1); specification id, format, supplied_by and
+  bundle hash; obligations (IDs, descriptions, locators); scope (entrypoint, formal and
+  descriptive assumptions, requires_unformalized_assumptions, unverified_dependencies,
+  test_manifest); options (engine, timeout_ms, max_counterexamples_per_obligation)
 - model semantics and bounds (from CapabilityDeclaration)
 - effective verification options (engine, timeout_ms, max_counterexamples_per_obligation)
 - engine_version, adapter_version, worker_image_id, and worker_rootfs_digest
@@ -27,6 +26,17 @@ from kai_verifier.models import (
 )
 
 SUPPORTED_CONTRACT_VERSIONS: frozenset[str] = frozenset({"1.0"})
+CACHE_SCHEMA = "KAI-CACHE-V2"
+
+
+def request_cache_dimensions(request: VerificationRequest, config: ServiceConfig = DEFAULT_CONFIG) -> dict:
+    """The request as keyed: every validated field, with bundle files replaced by their hashes."""
+    dims = request.model_dump(mode="json")
+    dims["artifact"].pop("files", None)
+    dims["artifact"]["bundle_hash"] = request.artifact.bundle_hash(config)
+    dims["specification"].pop("files", None)
+    dims["specification"]["bundle_hash"] = request.specification.bundle_hash(config)
+    return dims
 
 
 def compute_provenance_cache_key(
@@ -34,35 +44,16 @@ def compute_provenance_cache_key(
     capability: CapabilityDeclaration,
     config: ServiceConfig = DEFAULT_CONFIG,
 ) -> str:
-    """Compute canonical SHA-256 provenance key over all semantic, input, and toolchain dimensions."""
+    """Compute canonical SHA-256 provenance key over all semantic, input, and toolchain dimensions.
+
+    KAI-CACHE-V2 keys on every field of the validated request, in request order, with file
+    contents replaced by their KAI-BUNDLE-V1 hashes. Anything a report can echo from the
+    request (specification supplier, descriptive assumptions, obligation descriptions, scope
+    entrypoint, dependency order) therefore separates cache entries.
+    """
     provenance_envelope = {
-        "cache_schema": "KAI-CACHE-V1",
-        "contract_version": request.contract_version,
-        "artifact": {
-            "kind": request.artifact.kind,
-            "entrypoint": request.artifact.entrypoint,
-            "bundle_hash": request.artifact.bundle_hash(config),
-        },
-        "specification": {
-            "id": request.specification.id,
-            "format": request.specification.format,
-            "bundle_hash": request.specification.bundle_hash(config),
-        },
-        "obligations": [
-            {
-                "id": ob.id,
-                "locator": (ob.locator.model_dump(mode="json") if ob.locator is not None else None),
-            }
-            for ob in request.obligations
-        ],
-        "formal_assumptions": request.scope.formal_assumptions,
-        "requires_unformalized_assumptions": request.scope.requires_unformalized_assumptions,
-        "unverified_dependencies": sorted(request.scope.unverified_dependencies),
-        "test_manifest": (
-            request.scope.test_manifest.model_dump(mode="json")
-            if request.scope.test_manifest is not None
-            else None
-        ),
+        "cache_schema": CACHE_SCHEMA,
+        "request": request_cache_dimensions(request, config),
         "semantics": capability.semantics,
         "bounds": capability.bounds,
         "effective_options": {

@@ -1,0 +1,13 @@
+{
+  "id": "draft_build_worker_rootfs",
+  "model": "qwen2.5-coder:14b",
+  "task": "Write docker/build_worker_rootfs.sh exactly as section 'Files to produce' item 1 of SPEC.md describes. Reuse the logic of worker/build_rootfs.sh and worker/build_rootfs_m2.sh but take every path from the three positional arguments; never use ~ or $HOME paths, and never write image-lock.json. Hash values must be copied exactly from SPEC.md. Return a single ```bash fenced block containing the whole script and nothing else.",
+  "context_files": [
+    "evidence/ollama/docker-20261212/SPEC.md",
+    "worker/build_rootfs.sh",
+    "worker/build_rootfs_m2.sh"
+  ],
+  "num_ctx": 16384,
+  "num_predict": 3500,
+  "extract": "bash"
+}

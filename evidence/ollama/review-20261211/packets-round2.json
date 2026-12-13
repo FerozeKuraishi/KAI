@@ -1,0 +1,40 @@
+﻿[
+    {
+        "id":  "sql_revision",
+        "model":  "qwen2.5-coder:14b",
+        "num_ctx":  16384,
+        "context_snippets":  [
+                                 {
+                                     "text":  "        caller_tenant_type: str,\n        caller_tenant_value: Any | None,\n        caller_tenant_param: str | None,\n    ) -\u003e None:\n        self.columns = {k.lower(): v for k, v in columns.items()}\n        self.orig_col_names = {k.lower(): k for k in columns.keys()}\n        self.param_types = dict(param_types)\n        self.bound_params = dict(bound_params)\n\n        self.row_syms: dict[str, Any] = {}\n        for col_lc, ctype in self.columns.items():\n            orig = self.orig_col_names[col_lc]\n            self.row_syms[col_lc] = self._mk_sym(f\"row_{orig}\", ctype)\n\n        self.caller_sym = self._mk_sym(\"caller_tenant\", caller_tenant_type)\n        self.constraints: list[Any] = []\n        if caller_tenant_type == \"string\":\n            self.constraints.append(z3.Length(self.caller_sym) \u003e 0)\n        for col_lc, ctype in self.columns.items():\n            if ctype == \"string\":\n                self.constraints.append(z3.Length(self.row_syms[col_lc]) \u003e 0)\n\n        if caller_tenant_value is not None:\n            self.constraints.append(self.caller_sym == self._mk_val(caller_tenant_value, caller_tenant_type))\n\n        self.param_syms: dict[str, Any] = {}\n        for pname, ptype in self.param_types.items():\n            ps = self._mk_sym(f\"param_{pname}\", ptype)\n            self.param_syms[pname] = ps\n            if ptype == \"string\":\n                self.constraints.append(z3.Length(ps) \u003e 0)\n            if pname in self.bound_params:\n                self.constraints.append(ps == self._mk_val(self.bound_params[pname], ptype))\n            elif caller_tenant_param and pname == caller_tenant_param:\n                self.constraints.append(ps == self.caller_sym)\n\n    def _mk_sym(self, name: str, t: str) -\u003e Any:\n        if t == \"int\":\n            return z3.Int(name)\n        if t == \"string\":\n            return z3.String(name)\n        if t == \"bool\":\n            return z3.Bool(name)\n        raise UnsupportedSQLError(f\"Unsupported column/param sort: {t!r}\")\n\n    def _mk_val(self, val: Any, t: str) -\u003e Any:\n        if t == \"bool\":\n            if not isinstance(val, bool):\n                raise SQLSemanticError(f\"Expected bool value, got {val!r}\")\n            return z3.BoolVal(val)",
+                                     "label":  "compiler initialization"
+                                 }
+                             ],
+        "num_predict":  1200,
+        "facts":  [
+                      "Live HTTP returned PROVEN incorrectly for SELECT id FROM orders WHERE tenant_id = :t OR tenant_id = \u0027\u0027",
+                      "Pinned sqlglot version is 25.34.0. Reject exp.CTE or exp.With nodes structurally to avoid with versus with_ keys."
+                  ],
+        "context_files":  [
+                              "evidence/ollama/review-20261211-round1/sql_review.md"
+                          ],
+        "task":  "Revise your proposal. Your previous patch had invalid indentation, did not remove any hidden string constraints and repeated the ineffective CTE guard. Return only corrected replacement snippets: compiler initialization with ALL three Length\u003e0 assumptions removed, and a structural CTE guard. Preserve bound parameter and caller binding equalities. No new SQL feature restrictions."
+    },
+    {
+        "id":  "java_revision",
+        "model":  "granite4.2:8b",
+        "num_ctx":  16384,
+        "think":  false,
+        "num_predict":  1600,
+        "context_snippets":  [
+                                 {
+                                     "text":  "        failures.append(d)\n\n    # Extract method-scoped sections between `Starting proof of \u003cfq_method\u003e` and `Completed proof of \u003cfq_method\u003e`\n    method_blocks: list[tuple[str, str]] = []\n    block_re = re.compile(\n        r\"Starting proof of (?P\u003cfqm\u003e\\S+) with prover (?P\u003cprover\u003e\\S+)\\n(?P\u003cbody\u003e.*?)\"\n        r\"Completed proof of (?P=fqm) with prover \\S+ - (?P\u003coutcome\u003e[^\\n]+)\",\n        re.DOTALL,\n    )\n    for bm in block_re.finditer(stdout):\n        method_blocks.append((bm.group(\"fqm\"), bm.group(0)))\n\n    target_block = \"\"\n    for fqm, full_blk in method_blocks:\n        base_name = fqm.split(\"(\")[0].split(\".\")[-1]\n        if base_name == target_method_short or fqm.startswith(target_method_short):\n            target_block = full_blk\n            break\n    if not target_block:\n        target_block = stdout\n\n    feas_checks: list[dict[str, Any]] = []\n    for fm in FEAS_LINE_RE.finditer(target_block):\n        fd = fm.groupdict()\n        fd[\"line\"] = int(fd[\"line\"])\n        fd[\"num\"] = int(fd[\"num\"])\n        fd[\"desc\"] = fd[\"desc\"].strip()\n        feas_checks.append(fd)\n\n    infeasible_flagged = \" - INFEASIBLE\" in target_block or (summary is not None and summary[\"infeasible\"] \u003e 0)\n    precondition_ok = (\n        any(f[\"desc\"] == \"end of preconditions\" and f[\"status\"] == \"OK\" for f in feas_checks)\n        or (\"Specification case: precondition true\" in target_block and not infeasible_flagged)\n    )\n    normal_return_ok = any(\n        f[\"desc\"] in (\"at return statement\", \"at implicit return\") and f[\"status\"] == \"OK\"\n        for f in feas_checks\n    )\n    target_validated = (\n        \"Method assertions are validated\" in target_block\n        and \" - no warnings\" in target_block\n        and len(failures) == 0\n    )\n\n    warnings: list[str] = []\n    for wm in WARNING_LINE_RE.finditer(stdout + \"\\n\" + stderr):\n        line_txt = wm.group(0).strip()",
+                                     "label":  "parser selection"
+                                 }
+                             ],
+        "facts":  [
+                      "The adapter currently passes only the short method name. A request for Missing.approve was incorrectly PROVEN using Authorization.approve(int,int,int) output.",
+                      "Callers normally supply Authorization.approve. An explicit complete signature may disambiguate overloads."
+                  ],
+        "task":  "Write replacement target-block selection code using the full entrypoint from request. Accept exactly one fully qualified class.method match, or exact full signature if supplied. Zero or multiple matches must yield empty target block and a reason so normalization returns INCONCLUSIVE before any witness use. Also list minimal call-site changes. Return actual code, not a TODO."
+    }
+]

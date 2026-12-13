@@ -1,0 +1,18 @@
+[
+  {
+    "id": "http_input",
+    "model": "qwen2.5-coder:14b",
+    "task": "Draft a short Python replacement for the body read and JSON decoding in post_verifications. Include two or three small decoder hooks if useful. Apply the byte limit before copying an incoming chunk. Preserve UTF-8, 413 payload_too_large and 422 invalid_json. Reject duplicate object keys, non-finite constants and floating point overflow. Use only the standard library. Omit unrelated functions.",
+    "context_files": ["src/kai_verifier/api.py"],
+    "num_ctx": 8192,
+    "num_predict": 1400
+  },
+  {
+    "id": "dispatch_attempts",
+    "model": "qwen2.5-coder:14b",
+    "task": "Draft concise Python code for three changes in this file: reserve retry attempt directories safely across concurrent CLI invocations, preserve the raw reply and extracted artifact and metadata separately for JSON and Markdown, and reject unknown --only packet IDs before submitting work. Include input safety for Windows filenames. Limit the reply to the relevant changes.",
+    "context_files": ["scripts/ollama_dispatch.py"],
+    "num_ctx": 8192,
+    "num_predict": 1500
+  }
+]

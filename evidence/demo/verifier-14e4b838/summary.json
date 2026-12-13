@@ -1,0 +1,602 @@
+﻿[
+    {
+        "case":  "dev_oj_01_auth_ok",
+        "http_status":  200,
+        "cache":  "BYPASS",
+        "status":  "PROVEN",
+        "all_proven":  true,
+        "ordinary_tests":  false,
+        "results":  [
+                        {
+                            "id":  "OB-1",
+                            "status":  "PROVEN",
+                            "assurance":  "deductive",
+                            "verified_artifact":  "java_source",
+                            "scope":  "Java source Authorization.approve under JML SPEC-dev_oj_01_auth_ok (code-math=safe, spec-math=bigint, check-feasibility=all)",
+                            "bounds":  null,
+                            "locator":  {
+                                            "file":  "Authorization.jml",
+                                            "line":  3,
+                                            "clause_kind":  "ensures"
+                                        },
+                            "counterexamples":  [
+
+                                                ],
+                            "counterexample_coverage":  "none",
+                            "witness_validated":  null,
+                            "reason":  "Discharged by OpenJML ESC (Authorization.jml:3) with feasible precondition and reachable normal return"
+                        }
+                    ],
+        "evidence":  {
+                         "artifact_hash":  "sha256:ca19f2bbc3bee471fb465dde19e2bfa0ffe3f5b6e54a83d30ffb08efbd7e62b8",
+                         "spec_hash":  "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+                         "spec_id":  "SPEC-dev_oj_01_auth_ok",
+                         "spec_supplied_by":  "m3-independent-corpus",
+                         "engine":  "openjml",
+                         "engine_version":  "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+                         "adapter_version":  "0.1.0",
+                         "worker_image_id":  "rootfs-m0-v1",
+                         "worker_rootfs_digest":  "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+                         "worker_input_bundle_hash":  "sha256:6c782b3748fe91bdb1968aaf73edb7d1c15d42eb73e03a64b249b5b7c5e0401c",
+                         "worker_argv":  [
+                                             "/opt/openjml/openjml",
+                                             "--esc",
+                                             "--code-math=safe",
+                                             "--spec-math=bigint",
+                                             "--check-feasibility=all",
+                                             "--esc-max-warnings=100",
+                                             "--counterexample",
+                                             "--subexpressions",
+                                             "--progress",
+                                             "--show-skipped",
+                                             "--show-summary",
+                                             "--specs-path",
+                                             "/work/in/specs",
+                                             "/work/in/src/Authorization.java"
+                                         ],
+                         "entrypoint":  "Authorization.approve",
+                         "formal_assumptions":  [
+
+                                                ],
+                         "descriptive_assumptions":  [
+
+                                                     ],
+                         "bounds":  null,
+                         "unverified_dependencies":  [
+
+                                                     ],
+                         "queue_wait_ms":  0,
+                         "elapsed_ms":  3817,
+                         "raw_exit_code":  0,
+                         "timed_out":  false,
+                         "warnings":  [
+
+                                      ],
+                         "stdout_excerpt":  "Proving methods in Authorization\nStarting proof of Authorization.Authorization() with prover z3-5.1.0\nMethod assertions are validated [0.11 secs]\n/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]\nCompleted proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.32 secs]\nStarting proof of Authorization.approve(int,int,int) with prover z3-5.1.0\nMethod assertions are validated [0.03 secs]\n/work/in/src/Authorization.java:2:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #4 - after field approve(int,int,int).limit : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #5 - after field approve(int,int,int).reserved : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #6 - after field approve(int,int,int).amount : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #7 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #8 - after invariants for receiver of approve(int,int,int) : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #9 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:3:Feasibility check #10 - at return statement : OK [0.01 secs]\n/work/in/src/Authorization.java:4:Feasibility check #11 - at program exit : OK [0.01 secs]\nCompleted proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - no warnings [0.14 secs]\nCompleted proving methods in Authorization [0.46 secs]\nSummary:\n  Valid:        2\n  Invalid:      0\n  Infeasible:   0\n  Timeout:      0\n  Error:        0\n  Skipped:      0\n TOTAL METHODS: 2\n Classes:       1 proved of 1\n DURATION:          0.5 secs\n\n",
+                         "stderr_excerpt":  "Picked up JAVA_TOOL_OPTIONS: -Xmx768m -XX:MaxMetaspaceSize=192m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=48m\n",
+                         "extra":  {
+                                       "verified_artifact":  "java_source",
+                                       "pinned_settings":  {
+                                                               "code_math":  "safe",
+                                                               "spec_math":  "bigint",
+                                                               "check_feasibility":  "all",
+                                                               "esc_max_warnings":  100
+                                                           },
+                                       "obligation_mappings":  {
+                                                                   "OB-1":  {
+                                                                                "obligation_id":  "OB-1",
+                                                                                "spec_rel_file":  "Authorization.jml",
+                                                                                "worker_spec_file":  "/work/in/specs/Authorization.jml",
+                                                                                "line":  3,
+                                                                                "clause_kind":  "ensures",
+                                                                                "clause_text":  "//@ ensures \\result == (amount \u003c= limit - reserved);"
+                                                                            }
+                                                               },
+                                       "openjml_summary":  {
+                                                               "valid":  2,
+                                                               "invalid":  0,
+                                                               "infeasible":  0,
+                                                               "timeout":  0,
+                                                               "error":  0,
+                                                               "skipped":  0
+                                                           },
+                                       "precondition_feasible_ok":  true,
+                                       "normal_return_feasible_ok":  true,
+                                       "failures":  [
+
+                                                    ],
+                                       "provenance_key":  "sha256:bb12a5272bd1a33b2e29b0ace7e08780adbfcd24852929fd024ad0d2f5661799",
+                                       "cache_hit":  false
+                                   }
+                     },
+        "limitations":  [
+                            "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+                            "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+                            "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+                        ]
+    },
+    {
+        "case":  "dev_oj_02_auth_bad",
+        "http_status":  200,
+        "cache":  "BYPASS",
+        "status":  "VIOLATED",
+        "all_proven":  false,
+        "ordinary_tests":  false,
+        "results":  [
+                        {
+                            "id":  "OB-1",
+                            "status":  "VIOLATED",
+                            "assurance":  "deductive",
+                            "verified_artifact":  "java_source",
+                            "scope":  "Java source Authorization.approve under JML SPEC-dev_oj_02_auth_bad (code-math=safe, spec-math=bigint, check-feasibility=all)",
+                            "bounds":  null,
+                            "locator":  {
+                                            "file":  "Authorization.jml",
+                                            "line":  3,
+                                            "clause_kind":  "ensures"
+                                        },
+                            "counterexamples":  [
+                                                    {
+                                                        "input":  {
+                                                                      "limit":  1,
+                                                                      "reserved":  1,
+                                                                      "amount":  1
+                                                                  },
+                                                        "expected":  "//@ ensures \\result == (amount \u003c= limit - reserved);",
+                                                        "actual":  true,
+                                                        "trace":  [
+                                                                      "TRACE of Authorization.approve(int,int,int)",
+                                                                      "/work/in/src/Authorization.java:2: \tSpecification case: precondition true",
+                                                                      "/work/in/src/Authorization.java:2: \trequires 0 \u003c= reserved \u0026\u0026 reserved \u003c= limit \u0026\u0026 0 \u003c amount;",
+                                                                      "VALUE: 0\t === 0",
+                                                                      "VALUE: reserved\t === 1",
+                                                                      "VALUE: 0 \u003c= reserved\t === true",
+                                                                      "VALUE: reserved\t === 1",
+                                                                      "VALUE: limit\t === 1",
+                                                                      "VALUE: reserved \u003c= limit\t === true",
+                                                                      "VALUE: 0 \u003c= reserved \u0026\u0026 reserved \u003c= limit\t === true",
+                                                                      "VALUE: 0\t === 0",
+                                                                      "VALUE: amount\t === 1",
+                                                                      "VALUE: 0 \u003c amount\t === true",
+                                                                      "VALUE: 0 \u003c= reserved \u0026\u0026 reserved \u003c= limit \u0026\u0026 0 \u003c amount\t === true",
+                                                                      "/work/in/src/Authorization.java:3: \treturn amount \u003c= limit;",
+                                                                      "VALUE: amount\t === 1",
+                                                                      "VALUE: limit\t === 1",
+                                                                      "VALUE: amount \u003c= limit\t === true",
+                                                                      "/work/in/src/Authorization.java:3: \tensures \\result == (amount \u003c= limit - reserved);",
+                                                                      "VALUE: \\result\t === true",
+                                                                      "VALUE: amount\t === 1",
+                                                                      "VALUE: limit\t === 1",
+                                                                      "VALUE: reserved\t === 1",
+                                                                      "VALUE: limit - reserved\t === 0"
+                                                                  ],
+                                                        "source_location":  "Authorization.java:3"
+                                                    }
+                                                ],
+                            "counterexample_coverage":  "representative",
+                            "witness_validated":  true,
+                            "reason":  "OpenJML ESC assertion failure (Postcondition) at Authorization.jml:3"
+                        }
+                    ],
+        "evidence":  {
+                         "artifact_hash":  "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+                         "spec_hash":  "sha256:cd2bb2a12803eadd0264a1a562682a65ba4c5796e34b2e28faf1318bfdfd838b",
+                         "spec_id":  "SPEC-dev_oj_02_auth_bad",
+                         "spec_supplied_by":  "m3-independent-corpus",
+                         "engine":  "openjml",
+                         "engine_version":  "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+                         "adapter_version":  "0.1.0",
+                         "worker_image_id":  "rootfs-m0-v1",
+                         "worker_rootfs_digest":  "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+                         "worker_input_bundle_hash":  "sha256:2897a8f6d31be6b3155a89c08ffe6c215a35d0d7d2fe891f0408cdace136cd2a",
+                         "worker_argv":  [
+                                             "/opt/openjml/openjml",
+                                             "--esc",
+                                             "--code-math=safe",
+                                             "--spec-math=bigint",
+                                             "--check-feasibility=all",
+                                             "--esc-max-warnings=100",
+                                             "--counterexample",
+                                             "--subexpressions",
+                                             "--progress",
+                                             "--show-skipped",
+                                             "--show-summary",
+                                             "--specs-path",
+                                             "/work/in/specs",
+                                             "/work/in/src/Authorization.java"
+                                         ],
+                         "entrypoint":  "Authorization.approve",
+                         "formal_assumptions":  [
+
+                                                ],
+                         "descriptive_assumptions":  [
+
+                                                     ],
+                         "bounds":  null,
+                         "unverified_dependencies":  [
+
+                                                     ],
+                         "queue_wait_ms":  0,
+                         "elapsed_ms":  2540,
+                         "raw_exit_code":  6,
+                         "timed_out":  false,
+                         "warnings":  [
+
+                                      ],
+                         "stdout_excerpt":  "Proving methods in Authorization\nStarting proof of Authorization.Authorization() with prover z3-5.1.0\nMethod assertions are validated [0.06 secs]\n/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]\nCompleted proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.23 secs]\nStarting proof of Authorization.approve(int,int,int) with prover z3-5.1.0\nMethod assertions are INVALID\n/work/in/src/Authorization.java:3: verify: The prover cannot establish an assertion (Postcondition: /work/in/specs/Authorization.jml:3:) in method approve\n        return amount \u003c= limit;\n        ^\n/work/in/specs/Authorization.jml:3: verify: Associated declaration: /work/in/src/Authorization.java:3:\n    //@ ensures \\result == (amount \u003c= limit - reserved);\n        ^\n\nTRACE of Authorization.approve(int,int,int)\n/work/in/src/Authorization.java:2: \tSpecification case: precondition true\n/work/in/src/Authorization.java:2: \trequires 0 \u003c= reserved \u0026\u0026 reserved \u003c= limit \u0026\u0026 0 \u003c amount; \n\t\t\tVALUE: 0\t === 0\n\t\t\tVALUE: reserved\t === 1\n\t\t\tVALUE: 0 \u003c= reserved\t === true\n\t\t\tVALUE: reserved\t === 1\n\t\t\tVALUE: limit\t === 1\n\t\t\tVALUE: reserved \u003c= limit\t === true\n\t\t\tVALUE: 0 \u003c= reserved \u0026\u0026 reserved \u003c= limit\t === true\n\t\t\tVALUE: 0\t === 0\n\t\t\tVALUE: amount\t === 1\n\t\t\tVALUE: 0 \u003c amount\t === true\n\t\t\tVALUE: 0 \u003c= reserved \u0026\u0026 reserved \u003c= limit \u0026\u0026 0 \u003c amount\t === true\n/work/in/src/Authorization.java:3: \treturn amount \u003c= limit;\n\t\t\tVALUE: amount\t === 1\n\t\t\tVALUE: limit\t === 1\n\t\t\tVALUE: amount \u003c= limit\t === true\n/work/in/src/Authorization.java:3: \tensures \\result == (amount \u003c= limit - reserved); \n\t\t\tVALUE: \\result\t === true\n\t\t\tVALUE: amount\t === 1\n\t\t\tVALUE: limit\t === 1\n\t\t\tVALUE: reserved\t === 1\n\t\t\tVALUE: limit - reserved\t === 0\n\t\t\tVALUE: amount \u003c= limit - reserved\t === false\n\t\t\tVALUE: (amount \u003c= limit - reserved)\t === false\n\t\t\tVALUE: \\result == (amount \u003c= limit - reserved)\t === false\n/work/in/src/Authorization.java:3: Invalid assertion (Postcondition)\n: /work/in/specs/Authorization.jml:3: Associated location\n\n\nCOUNTEREXAMPLE\nlimit_67_67___10 = 1\nreserved_78_78___11 = 1\namount_92_92___12 = 1\nAuthorization__heap___0_55___14 = 1\nlimit_0_0___5 = 0\nreserved_0_0___6 = 0\namount_0_0___7 = 0\n`exception_55_55___8 = NULL\n`terminationPosition_55_55___9 = 0\n__JML_FeasCheck_ = 0\n`result_55_55___13 = false\nASSERT_1_55 = true\nASSERT_2_55 = true\nASSERT_3_55 = true\nASSERT_5_55 = true\nASSERT_7_55 = true\nASSERT_9_55 = true\nASSERT_10_55 = true\nASSERT_11_55 = true\n_JML__tmp`0 = true\n_JML__tmp`1 = true\nPre_1_81_37___15 = true\n\nCompleted proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - with warnings [0.21 secs]\nCompleted proving methods in Authorization [0.44 secs]\nSummary:\n  Valid:        1\n  Invalid:      1\n  Infeasible:   0\n  Timeout:      0\n  Error:        0\n  Skipped:      0\n TOTAL METHODS: 2\n Classes:       0 proved of 1\n DURATION:          0.5 secs\n\n2 verification failures\n",
+                         "stderr_excerpt":  "Picked up JAVA_TOOL_OPTIONS: -Xmx768m -XX:MaxMetaspaceSize=192m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=48m\n",
+                         "extra":  {
+                                       "verified_artifact":  "java_source",
+                                       "pinned_settings":  {
+                                                               "code_math":  "safe",
+                                                               "spec_math":  "bigint",
+                                                               "check_feasibility":  "all",
+                                                               "esc_max_warnings":  100
+                                                           },
+                                       "obligation_mappings":  {
+                                                                   "OB-1":  {
+                                                                                "obligation_id":  "OB-1",
+                                                                                "spec_rel_file":  "Authorization.jml",
+                                                                                "worker_spec_file":  "/work/in/specs/Authorization.jml",
+                                                                                "line":  3,
+                                                                                "clause_kind":  "ensures",
+                                                                                "clause_text":  "//@ ensures \\result == (amount \u003c= limit - reserved);"
+                                                                            }
+                                                               },
+                                       "openjml_summary":  {
+                                                               "valid":  1,
+                                                               "invalid":  1,
+                                                               "infeasible":  0,
+                                                               "timeout":  0,
+                                                               "error":  0,
+                                                               "skipped":  0
+                                                           },
+                                       "precondition_feasible_ok":  true,
+                                       "normal_return_feasible_ok":  false,
+                                       "failures":  [
+                                                        {
+                                                            "file":  "/work/in/src/Authorization.java",
+                                                            "line":  3,
+                                                            "kind":  "Postcondition",
+                                                            "assoc_file":  "/work/in/specs/Authorization.jml",
+                                                            "assoc_line":  3,
+                                                            "method":  "approve"
+                                                        }
+                                                    ],
+                                       "provenance_key":  "sha256:dc91415c4b5e1df8d106d442941053a978926c45645b66a35fe23f9dcdc71ce7",
+                                       "cache_hit":  false
+                                   }
+                     },
+        "limitations":  [
+                            "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+                            "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+                            "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+                        ]
+    },
+    {
+        "case":  "dev_oj_03_auth_vacuous",
+        "http_status":  200,
+        "cache":  "BYPASS",
+        "status":  "INCONCLUSIVE",
+        "all_proven":  false,
+        "ordinary_tests":  false,
+        "results":  [
+                        {
+                            "id":  "OB-1",
+                            "status":  "INCONCLUSIVE",
+                            "assurance":  "deductive",
+                            "verified_artifact":  "java_source",
+                            "scope":  "Java source Authorization.approve under JML SPEC-dev_oj_03_auth_vacuous (code-math=safe, spec-math=bigint, check-feasibility=all)",
+                            "bounds":  null,
+                            "locator":  {
+                                            "file":  "Authorization.jml",
+                                            "line":  3,
+                                            "clause_kind":  "ensures"
+                                        },
+                            "counterexamples":  [
+
+                                                ],
+                            "counterexample_coverage":  "none",
+                            "witness_validated":  null,
+                            "reason":  "Precondition or method entry path is infeasible (vacuity control)"
+                        }
+                    ],
+        "evidence":  {
+                         "artifact_hash":  "sha256:675eac1b0a63399a1f283d91ac471b5f2a49321d063c4bb1caa5bd3bccc049be",
+                         "spec_hash":  "sha256:b872498cc4682a0f977ae4d872a76a6ea4a245a1bd0fba7a2c033dbf306cdee9",
+                         "spec_id":  "SPEC-dev_oj_03_auth_vacuous",
+                         "spec_supplied_by":  "m3-independent-corpus",
+                         "engine":  "openjml",
+                         "engine_version":  "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+                         "adapter_version":  "0.1.0",
+                         "worker_image_id":  "rootfs-m0-v1",
+                         "worker_rootfs_digest":  "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+                         "worker_input_bundle_hash":  "sha256:9f5faa6c410a51f769ec879dbffbdca629cd2afb9bfa77df2ec290cd101d5fa7",
+                         "worker_argv":  [
+                                             "/opt/openjml/openjml",
+                                             "--esc",
+                                             "--code-math=safe",
+                                             "--spec-math=bigint",
+                                             "--check-feasibility=all",
+                                             "--esc-max-warnings=100",
+                                             "--counterexample",
+                                             "--subexpressions",
+                                             "--progress",
+                                             "--show-skipped",
+                                             "--show-summary",
+                                             "--specs-path",
+                                             "/work/in/specs",
+                                             "/work/in/src/Authorization.java"
+                                         ],
+                         "entrypoint":  "Authorization.approve",
+                         "formal_assumptions":  [
+
+                                                ],
+                         "descriptive_assumptions":  [
+
+                                                     ],
+                         "bounds":  null,
+                         "unverified_dependencies":  [
+
+                                                     ],
+                         "queue_wait_ms":  0,
+                         "elapsed_ms":  2430,
+                         "raw_exit_code":  6,
+                         "timed_out":  false,
+                         "warnings":  [
+
+                                      ],
+                         "stdout_excerpt":  "Proving methods in Authorization\nStarting proof of Authorization.Authorization() with prover z3-5.1.0\nMethod assertions are validated [0.06 secs]\n/work/in/src/Authorization.java:1:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #4 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #5 - after invariants for receiver of Authorization() : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #6 - end of preconditions : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #7 - before call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #8 - after call : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #9 - at implicit return : OK [0.01 secs]\n/work/in/src/Authorization.java:1:Feasibility check #10 - at program exit : OK [0.01 secs]\nCompleted proof of Authorization.Authorization() with prover z3-5.1.0 - no warnings [0.23 secs]\nStarting proof of Authorization.approve(int,int,int) with prover z3-5.1.0\nMethod assertions are validated [0.03 secs]\n/work/in/src/Authorization.java:2:Feasibility check #1 - after static initialization : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #2 - after static initial state assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #3 - after inherited fields : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #4 - after field approve(int,int,int).limit : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #5 - after field approve(int,int,int).reserved : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #6 - after field approve(int,int,int).amount : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #7 - after allocation assumption : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #8 - after invariants for receiver of approve(int,int,int) : OK [0.01 secs]\n/work/in/src/Authorization.java:2:Feasibility check #9 - end of preconditions : infeasible [0.01 secs]\n/work/in/src/Authorization.java:2: verify: Invariants+Preconditions appear to be contradictory in method Authorization.approve(int,int,int)\n    public static boolean approve(int limit, int reserved, int amount) {\n                          ^\nCompleted proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - INFEASIBLE [0.13 secs]\nCompleted proving methods in Authorization [0.36 secs]\nSummary:\n  Valid:        1\n  Invalid:      0\n  Infeasible:   1\n  Timeout:      0\n  Error:        0\n  Skipped:      0\n TOTAL METHODS: 2\n Classes:       0 proved of 1\n DURATION:          0.4 secs\n\n1 verification failure\n",
+                         "stderr_excerpt":  "Picked up JAVA_TOOL_OPTIONS: -Xmx768m -XX:MaxMetaspaceSize=192m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=48m\n",
+                         "extra":  {
+                                       "verified_artifact":  "java_source",
+                                       "pinned_settings":  {
+                                                               "code_math":  "safe",
+                                                               "spec_math":  "bigint",
+                                                               "check_feasibility":  "all",
+                                                               "esc_max_warnings":  100
+                                                           },
+                                       "obligation_mappings":  {
+                                                                   "OB-1":  {
+                                                                                "obligation_id":  "OB-1",
+                                                                                "spec_rel_file":  "Authorization.jml",
+                                                                                "worker_spec_file":  "/work/in/specs/Authorization.jml",
+                                                                                "line":  3,
+                                                                                "clause_kind":  "ensures",
+                                                                                "clause_text":  "//@ ensures \\result == (amount \u003c= limit - reserved);"
+                                                                            }
+                                                               },
+                                       "openjml_summary":  {
+                                                               "valid":  1,
+                                                               "invalid":  0,
+                                                               "infeasible":  1,
+                                                               "timeout":  0,
+                                                               "error":  0,
+                                                               "skipped":  0
+                                                           },
+                                       "precondition_feasible_ok":  false,
+                                       "normal_return_feasible_ok":  false,
+                                       "failures":  [
+
+                                                    ],
+                                       "provenance_key":  "sha256:2f41752930d9759303426f7ac473451be04df436b990f5e199fe1d2386b5d656",
+                                       "cache_hit":  false
+                                   }
+                     },
+        "limitations":  [
+                            "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+                            "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+                            "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+                        ]
+    },
+    {
+        "case":  "dev_sql_01_tenant_ok",
+        "http_status":  200,
+        "cache":  "BYPASS",
+        "status":  "PROVEN",
+        "all_proven":  true,
+        "ordinary_tests":  false,
+        "results":  [
+                        {
+                            "id":  "OB-1",
+                            "status":  "PROVEN",
+                            "assurance":  "deductive",
+                            "verified_artifact":  "sql_select_predicate",
+                            "scope":  "Single-table SELECT on orders (dialect=postgres, non_null_columns=True)",
+                            "bounds":  {
+                                           "symbolic_rows":  1
+                                       },
+                            "locator":  null,
+                            "counterexamples":  [
+
+                                                ],
+                            "counterexample_coverage":  "none",
+                            "witness_validated":  null,
+                            "reason":  "Every selected row from \u0027orders\u0027 has tenant_id == caller_tenant under non-null predicate semantics"
+                        }
+                    ],
+        "evidence":  {
+                         "artifact_hash":  "sha256:7b8ea4620a39926ff54c09e19a05fd845f358b29e6642daf87ebf29dd71c6094",
+                         "spec_hash":  "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+                         "spec_id":  "SPEC-dev_sql_01_tenant_ok",
+                         "spec_supplied_by":  "m3-independent-corpus",
+                         "engine":  "sql",
+                         "engine_version":  "sqlglot 25.34.0 + z3-solver 4.13.4",
+                         "adapter_version":  "0.1.0",
+                         "worker_image_id":  "rootfs-m0-v1",
+                         "worker_rootfs_digest":  "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+                         "worker_input_bundle_hash":  "sha256:778957ae8cf6e8f14b40df6ee87ea0427a7ccf37258e8cb31b179856d843a2b5",
+                         "worker_argv":  [
+                                             "/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12",
+                                             "/work/in/_kai_sql_runner.py"
+                                         ],
+                         "entrypoint":  "orders.select",
+                         "formal_assumptions":  [
+
+                                                ],
+                         "descriptive_assumptions":  [
+
+                                                     ],
+                         "bounds":  {
+                                        "symbolic_rows":  1,
+                                        "note":  "Single arbitrary row quantifier suffices for pure row-level WHERE predicates"
+                                    },
+                         "unverified_dependencies":  [
+
+                                                     ],
+                         "queue_wait_ms":  0,
+                         "elapsed_ms":  214,
+                         "raw_exit_code":  0,
+                         "timed_out":  false,
+                         "warnings":  [
+
+                                      ],
+                         "stdout_excerpt":  "{\"status\": \"PROVEN\", \"reason\": \"Every selected row from \u0027orders\u0027 has tenant_id == caller_tenant under non-null predicate semantics\", \"sqlglot_version\": \"25.34.0\", \"z3_version\": \"4.13.4\", \"dialect\": \"postgres\"}\n",
+                         "stderr_excerpt":  "",
+                         "extra":  {
+                                       "parser":  "sqlglot==25.34.0",
+                                       "dialect":  "postgres",
+                                       "non_null_assumption":  true,
+                                       "row_bound":  1,
+                                       "sql_worker_payload":  {
+                                                                  "status":  "PROVEN",
+                                                                  "reason":  "Every selected row from \u0027orders\u0027 has tenant_id == caller_tenant under non-null predicate semantics",
+                                                                  "sqlglot_version":  "25.34.0",
+                                                                  "z3_version":  "4.13.4",
+                                                                  "dialect":  "postgres"
+                                                              },
+                                       "provenance_key":  "sha256:63056d5961ff293f67984f7ee8bb142375cabbec2d4e8e947ffff60c244946ab",
+                                       "cache_hit":  false
+                                   }
+                     },
+        "limitations":  [
+                            "Models strictly supported single-table WHERE predicate row-selection semantics over non-null columns.",
+                            "NULL/three-valued logic, JOINs, subqueries, CTEs, aggregates, LIKE, and arbitrary SQL functions fail closed as UNSUPPORTED."
+                        ]
+    },
+    {
+        "case":  "dev_sql_02_or_public_bypass",
+        "http_status":  200,
+        "cache":  "BYPASS",
+        "status":  "VIOLATED",
+        "all_proven":  false,
+        "ordinary_tests":  false,
+        "results":  [
+                        {
+                            "id":  "OB-1",
+                            "status":  "VIOLATED",
+                            "assurance":  "deductive",
+                            "verified_artifact":  "sql_select_predicate",
+                            "scope":  "Single-table SELECT on orders (dialect=postgres, non_null_columns=True)",
+                            "bounds":  {
+                                           "symbolic_rows":  1
+                                       },
+                            "locator":  null,
+                            "counterexamples":  [
+                                                    {
+                                                        "input":  {
+                                                                      "caller_tenant":  "A",
+                                                                      "bound_parameters":  {
+                                                                                               "t":  "A"
+                                                                                           },
+                                                                      "selected_row":  {
+                                                                                           "id":  0,
+                                                                                           "tenant_id":  "B",
+                                                                                           "status":  "C",
+                                                                                           "is_public":  true,
+                                                                                           "total":  0
+                                                                                       }
+                                                                  },
+                                                        "expected":  {
+                                                                         "row_tenant":  "A"
+                                                                     },
+                                                        "actual":  {
+                                                                       "row_tenant":  "B"
+                                                                   },
+                                                        "trace":  [
+
+                                                                  ],
+                                                        "source_location":  "query.sql"
+                                                    }
+                                                ],
+                            "counterexample_coverage":  "representative",
+                            "witness_validated":  true,
+                            "reason":  "Query selects row belonging to tenant \u0027B\u0027 when caller tenant is \u0027A\u0027"
+                        }
+                    ],
+        "evidence":  {
+                         "artifact_hash":  "sha256:f77152abb46c62c91d458a3e0c0c856a3d0a6bc8dc04b0d72ce8eb44c426a6fe",
+                         "spec_hash":  "sha256:1f57ef6acc4099b40a2068b6ad5cc8d50b031a4c80131198d3ee14e668a448ca",
+                         "spec_id":  "SPEC-dev_sql_02_or_public_bypass",
+                         "spec_supplied_by":  "m3-independent-corpus",
+                         "engine":  "sql",
+                         "engine_version":  "sqlglot 25.34.0 + z3-solver 4.13.4",
+                         "adapter_version":  "0.1.0",
+                         "worker_image_id":  "rootfs-m0-v1",
+                         "worker_rootfs_digest":  "sha256:1311f7ae635fd7938320b97440adaccb1566d7f86ce28379f0daad2319cf9b4f",
+                         "worker_input_bundle_hash":  "sha256:750f9077809c3a66f95d0a427f5e6f13d1a305e1eb0ca113661521a3f1b577c9",
+                         "worker_argv":  [
+                                             "/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12",
+                                             "/work/in/_kai_sql_runner.py"
+                                         ],
+                         "entrypoint":  "orders.select",
+                         "formal_assumptions":  [
+
+                                                ],
+                         "descriptive_assumptions":  [
+
+                                                     ],
+                         "bounds":  {
+                                        "symbolic_rows":  1,
+                                        "note":  "Single arbitrary row quantifier suffices for pure row-level WHERE predicates"
+                                    },
+                         "unverified_dependencies":  [
+
+                                                     ],
+                         "queue_wait_ms":  0,
+                         "elapsed_ms":  171,
+                         "raw_exit_code":  0,
+                         "timed_out":  false,
+                         "warnings":  [
+
+                                      ],
+                         "stdout_excerpt":  "{\"status\": \"VIOLATED\", \"witness_validated\": true, \"witness\": {\"caller_tenant\": \"A\", \"bound_parameters\": {\"t\": \"A\"}, \"selected_row\": {\"id\": 0, \"tenant_id\": \"B\", \"status\": \"C\", \"is_public\": true, \"total\": 0}}, \"expected_tenant\": \"A\", \"actual_row_tenant\": \"B\", \"reason\": \"Query selects row belonging to tenant \u0027B\u0027 when caller tenant is \u0027A\u0027\", \"sqlglot_version\": \"25.34.0\", \"z3_version\": \"4.13.4\", \"dialect\": \"postgres\"}\n",
+                         "stderr_excerpt":  "",
+                         "extra":  {
+                                       "parser":  "sqlglot==25.34.0",
+                                       "dialect":  "postgres",
+                                       "non_null_assumption":  true,
+                                       "row_bound":  1,
+                                       "sql_worker_payload":  {
+                                                                  "status":  "VIOLATED",
+                                                                  "witness_validated":  true,
+                                                                  "witness":  {
+                                                                                  "caller_tenant":  "A",
+                                                                                  "bound_parameters":  {
+                                                                                                           "t":  "A"
+                                                                                                       },
+                                                                                  "selected_row":  {
+                                                                                                       "id":  0,
+                                                                                                       "tenant_id":  "B",
+                                                                                                       "status":  "C",
+                                                                                                       "is_public":  true,
+                                                                                                       "total":  0
+                                                                                                   }
+                                                                              },
+                                                                  "expected_tenant":  "A",
+                                                                  "actual_row_tenant":  "B",
+                                                                  "reason":  "Query selects row belonging to tenant \u0027B\u0027 when caller tenant is \u0027A\u0027",
+                                                                  "sqlglot_version":  "25.34.0",
+                                                                  "z3_version":  "4.13.4",
+                                                                  "dialect":  "postgres"
+                                                              },
+                                       "provenance_key":  "sha256:45dcf759c8f6afb8fd59996bd2e36c8f5ad0ab8163cc760d93371781eb4dd08e",
+                                       "cache_hit":  false
+                                   }
+                     },
+        "limitations":  [
+                            "Models strictly supported single-table WHERE predicate row-selection semantics over non-null columns.",
+                            "NULL/three-valued logic, JOINs, subqueries, CTEs, aggregates, LIKE, and arbitrary SQL functions fail closed as UNSUPPORTED."
+                        ]
+    }
+]

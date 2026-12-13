@@ -1,0 +1,19 @@
+{
+  "id": "plan_tickets",
+  "model": "granite4.2:8b",
+  "state": "BLOCKED",
+  "input_hashes": {
+    "snippet:plan M3 and M4 sections (style reference)": "sha256:75e42ea80ee4b5b2d3f970d9461998f7ce0a9e070a9242e3ac54fa883de4e7b0"
+  },
+  "prompt_sha256": "sha256:2ac17b269dda2fcd788b279e7594b65577b0d99d29869c489bba33841068e8e5",
+  "estimated_prompt_tokens": 2768,
+  "num_ctx": 16384,
+  "num_predict": 4000,
+  "wall_seconds": 238.6,
+  "prompt_eval_count": 2220,
+  "eval_count": 4000,
+  "done": true,
+  "done_reason": "length",
+  "total_duration_s": 238.5,
+  "reason": "output budget reached; revise the packet or raise num_predict"
+}

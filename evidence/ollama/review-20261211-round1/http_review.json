@@ -1,0 +1,20 @@
+{
+  "id": "http_review",
+  "model": "granite4.2:8b",
+  "state": "BLOCKED",
+  "input_hashes": {
+    "src/kai_verifier/api.py": "sha256:bee173001bc53118666a7955c8d624f313e082ab661f24c6482926923fb869c1",
+    "src/kai_verifier/config.py": "sha256:06fe1380184086272d75aae296c0ed524ca5b42d981600c573cd1b55d02d6716"
+  },
+  "prompt_sha256": "sha256:ef7b653fd3e9f46c51d11b08b6cda59adbe65919a8c53153f77648b5d61642d0",
+  "estimated_prompt_tokens": 4760,
+  "num_ctx": 16384,
+  "num_predict": 2200,
+  "wall_seconds": 74.3,
+  "prompt_eval_count": 3897,
+  "eval_count": 2200,
+  "done": true,
+  "done_reason": "length",
+  "total_duration_s": 74.3,
+  "reason": "output budget reached; revise the packet or raise num_predict"
+}

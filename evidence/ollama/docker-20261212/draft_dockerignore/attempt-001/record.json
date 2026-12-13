@@ -1,0 +1,31 @@
+{
+  "id": "draft_dockerignore",
+  "attempt_dir": "draft_dockerignore/attempt-001",
+  "started_at": "2026-12-13T04:01:59+00:00",
+  "model": "qwen2.5-coder:14b",
+  "model_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 400,
+    "temperature": 0
+  },
+  "think": null,
+  "system_prompt_sha256": "sha256:dc925e84d905cd7f2d78a703a798215ef2f0f6697b840ffb9d4ed38785037a15",
+  "dispatcher_sha256": "sha256:5f4ce8ad82e6324800609b213d8108bb363a98802f8c4ec60e0e4b18e88432ab",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "evidence/ollama/docker-20261212/SPEC.md": "sha256:66cc4c056d040210081d19ecc1387b096338634ba59585c561c3d8b89a2997b1"
+  },
+  "prompt_sha256": "sha256:9901b967f9512f3214f8f5fa766051e3686751a58c5f5cbd10dd3c317f7a6842",
+  "estimated_prompt_tokens": 2009,
+  "wall_seconds": 67.3,
+  "reply_model": "qwen2.5-coder:14b",
+  "reply_sha256": "sha256:d745a4a35dd6f82285c913bbf8490307252b051491467937f20e38d3915df506",
+  "prompt_eval_count": 2054,
+  "eval_count": 33,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 67.3,
+  "draft": "draft.text",
+  "draft_sha256": "sha256:9c3c75eb4ff560e91252aecceda1eeff850912db4e2a520fe8dcc9358017e61a"
+}

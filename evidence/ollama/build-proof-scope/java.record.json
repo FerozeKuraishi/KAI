@@ -1,0 +1,8 @@
+﻿{
+    "done_reason":  "stop",
+    "packet_sha256":  "1F094A0CA85501604E2552F676F4345D4F79EF6BB1B02FE216DF3772BA924F06",
+    "prompt_tokens":  516,
+    "model":  "qwen2.5-coder:14b",
+    "state":  "PROPOSED",
+    "generated_tokens":  490
+}

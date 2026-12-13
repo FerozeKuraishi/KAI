@@ -1,0 +1,82 @@
+We need to draft three Markdown pieces for KAI_IMPLEMENTATION_PLAN.md, separated by a line containing only '====='.
+
+We must use only supplied facts; cannot invent tool versions, results, file paths or evidence. Must not weaken any contract, verdict rule or limitation. Return only the three pieces.
+
+We need to produce:
+
+1. Replacement for opening paragraph that begins '**First assignment: M0-01**'. It should say that M0-M4 tickets are recorded DONE by agents, that human approval and an independent evaluation are still outstanding, and that the next work is listed under 'Human approval gates', M3-02 and M5. Two to four sentences.
+
+We must be careful: "M3-02 and M5" - M5 is not defined in the plan? The plan mentions M0-01..M0-04, M1-01..M1-05, M2-01..M2-05, M3-01, M4-01. M3-02 and M5 are mentioned as next work under Human approval gates. We should phrase accordingly.
+
+We need to say: "M0-M4 tickets are recorded DONE by agents" (i.e., handoff records state DONE). "human approval and an independent evaluation are still outstanding". "the next work is listed under 'Human approval gates', M3-02 and M5". Two to four sentences.
+
+2. A section '## Status' containing a table with columns Ticket | Engineering state | Handoff | Commit | Human approval. One row per ticket M0-01..M0-04, M1-01..M1-05, M2-01..M2-06, M3-01, M4-01. For M2-06 use 'Not started'. For the Human approval column use 'Awaiting' for gate tickets M0-01 (stronger JML contract), M0-04, M1-01, M3-01 and M4-01, and 'n/a' for the others.
+
+We need to define Engineering state? Not specified; we can infer from handoff records? The handoff records are DONE for all tickets except M2-06 not started. So engineering state could be "Done" for those that are DONE, and "Not started" for M2-06? But we need to produce a table with rows for each ticket. We need to decide appropriate values for Engineering state and Handoff column. Handoff column likely refers to the handoff record path? The column "Handoff" maybe expects something like "handoff_M0-01.md" etc. But we need to follow plan's terse style. We can put something like "handoff_M0-01.md" for M0-01 etc. However we must not invent file paths? The handoff paths are given: e.g., M0-01 evidence/m0/setup/handoff_M0-01.md; M0-02 evidence/m0/z3/run-001/handoff_M0-02.md; etc. We can use those paths as handoff values. But we need to be consistent and not invent. We can use the handoff record name (e.g., "handoff_M0-01.md") or the path? The column "Handoff" likely expects something like "evidence/m0/setup/handoff_M0-01.md". However the plan says "Preserve each run's evidence under a distinct run ID." But for simplicity, we can put the handoff record name (e.g., "handoff_M0-01.md") or the path relative to evidence? The safest is to use the handoff record file name as given: e.g., "handoff_M0-01.md". But note that M0-02 and M0-03 have replay directories; but handoff record is handoff_M0-02.md etc. So we can put "handoff_M0-01.md" for M0-01, "handoff_M0-02.md" for M0-02, etc. However M0-02 and M0-03 have handoff files in evidence/m0/z3/run-001/handoff_M0-02.md and evidence/m0/openjml/run-001/handoff_M0-03.md. So we can put the relative path "evidence/m0/z3/run-001/handoff_M0-02.md"? But the column "Handoff" might just want the handoff record identifier. Since we are drafting, we can use the handoff record name (e.g., "handoff_M0-01.md") and commit column with commit hash.
+
+Commit column: we have milestone commits: M0 114a141, M1 108fbb8, M2 b441b39, M3 12b2946, M4 6897c74. But each ticket belongs to a milestone? M0-01..M0-04 belong to M0; M1-01..M1-05 belong to M1; M2-01..M2-05 and M2-06 belong to M2; M3-01 belongs to M3; M4-01 belongs to M4. So we can put the milestone commit for that milestone. That seems reasonable.
+
+Human approval column: "Awaiting" for gate tickets M0-01, M0-04, M1-01, M3-01, M4-01; "n/a" for others.
+
+Gate tickets: M0-01 (stronger JML contract), M0-04 gate decision, M1-01 interface freeze, M3-01 corpus labels and held-out authorship, M4-01 release caller gates. So M0-01, M0-04, M1-01, M3-01, M4-01 get "Awaiting". Others get "n/a".
+
+We need to list rows for M0-01..M0-04 (4 tickets), M1-01..M1-05 (5 tickets), M2-01..M2-06 (6 tickets, with M2-06 Not started), M3-01 (1), M4-01 (1). Total rows = 4+5+6+1+1 = 17 rows.
+
+We need to decide Engineering state: likely "Done" for tickets that are DONE (i.e., M0-01..M0-04, M1-01..M1-05, M2-01..M2-05) and "Not started" for M2-06. But M2-06 not started, so state "Not started". For others, "Done". Handoff column: we can put the handoff record file name (e.g., "handoff_M0-01.md") or the path? Let's use the handoff record file name (e.g., "handoff_M0-01.md") for simplicity. However note that M0-02 and M0-03 have handoff files in subdirectories; but the file name is still handoff_M0-02.md etc. So we can put "handoff_M0-01.md". That seems consistent.
+
+But the column "Handoff" might be expected to show the handoff record path? The plan says "Preserve each run's evidence under a distinct run ID." But for status table, we can just put the handoff record identifier. We'll put something like "handoff_M0-01.md". That should be fine.
+
+Commit column: use milestone commit. For M0 tickets, commit 114a141; M1 tickets commit 108fbb8; M2 tickets commit b441b39; M3-01 commit 12b2946; M4-01 commit 6897c74.
+
+Human approval column: "Awaiting" for gate tickets, "n/a" for others.
+
+Now we need to list rows in order? Probably list all tickets in order M0-01..M0-04, M1-01..M1-05, M2-01..M2-06, M3-01, M4-01. We'll follow that order.
+
+Now we need to add a 'Caveat' sentence below the table: "the M3-01 corpus was generated by the implementing agent and is self-assessed."
+
+3. A section '## Human approval gates'. Rules: an agent may prepare a review packet but cannot approve a gate; list each gate (stronger JML fixture contract and spec ownership in M0-01, M0-04 gate decision, M1-01 interface freeze, M3 corpus labels and held-out authorship, M4 release a caller gates on) with who approves (specification owner, reviewer, interface owner, evaluation owner independent of implementers, release owner); approval is recorded in evidence/approvals/<gate-id>.md with approver name, date, the digests or commit reviewed, and the decision; until recorded, downstream work may continue but its results are provisional and must not be presented as released. Match the plan's terse style.
+
+We need to list each gate with who approves. We need to define gate IDs? Probably something like "M0-01-JML", "M0-04-gate", "M1-01-interface", "M3-corpus", "M4-release". But we must be concise and match terse style. We can list them as bullet points or short lines.
+
+We need to include the rule that an agent may prepare a review packet but cannot approve a gate. And mention that approval is recorded in evidence/approvals/<gate-id>.md with approver name, date, digests or commit reviewed, decision. Until recorded, downstream work may continue but results are provisional and must not be presented as released.
+
+We need to list each gate with who approves: specification owner, reviewer, interface owner, evaluation owner independent of implementers, release owner. So we can say:
+
+- Gate M0-01 (stronger JML fixture contract & spec ownership): approved by Specification Owner.
+- Gate M0-04 (gate decision): approved by Specification Owner or Reviewer? The plan says "M0-04 gate decision". Likely the gate decision is made by Specification Owner or Reviewer? We'll say "Specification Owner" or "Reviewer"? The plan mentions "M0-04 gate decision". We'll say "Specification Owner" (or maybe "Reviewer"?). But we need to follow "who approves (specification owner, reviewer, interface owner, evaluation owner independent of implementers, release owner)". So each gate should be assigned to one of those roles. We can assign:
+
+- M0-01 (stronger JML fixture contract and spec ownership): Specification Owner.
+- M0-04 gate decision: Specification Owner (or maybe Reviewer?). We'll say Specification Owner.
+- M1-01 interface freeze: Interface Owner.
+- M3 corpus labels and held-out authorship: Evaluation Owner (independent of implementers).
+- M4 release caller gates: Release Owner.
+
+But we need to list each gate with who approves. We'll list them as:
+
+- M0-01 (stronger JML fixture contract & spec ownership) – approved by Specification Owner.
+- M0-04 (gate decision) – approved by Specification Owner.
+- M1-01 (interface freeze) – approved by Interface Owner.
+- M3-01 (corpus labels & held-out authorship) – approved by Evaluation Owner.
+- M4-01 (release caller gates) – approved by Release Owner.
+
+But note M4-01 is a ticket, not a gate? The plan says "M4 release a caller gates on". So gate M4 release caller gates. We'll call it "M4-release". We'll list as "M4-release (caller gates)" – approved by Release Owner.
+
+We must ensure we mention that an agent may prepare a review packet but cannot approve a gate. So we can start the section with a short rule statement.
+
+Now we need to produce three Markdown pieces separated by a line containing only '====='.
+
+We must not include extra text like "Piece 1:" etc. Just the three pieces in order.
+
+Let's draft each piece carefully.
+
+Piece 1: Replacement for opening paragraph that begins '**First assignment: M0-01**'.
+
+We need to start with "**First assignment: M0-01**" exactly? The instruction says "A replacement for the opening paragraph that begins '**First assignment: M0-01**'". So the paragraph should begin with that phrase. So we should start with "**First assignment: M0-01**" and then continue.
+
+We need to say that M0-M4 tickets are recorded DONE by agents, that human approval and an independent evaluation are still outstanding, and that the next work is listed under 'Human approval gates', M3-02 and M5. Two to four sentences.
+
+Let's craft: "**First assignment: M0-01**. All M0‑M4 tickets have handoff records marked DONE by agents. Human approval for the gate decisions and an independent evaluation have not yet been recorded. The next work is listed under the Human approval gates, covering M3‑02 and M5."
+
+That's three sentences after the phrase? Actually the phrase "**First assignment: M0-01**" is part of the paragraph. We need to start with that phrase. So we can write:
+
+**First assignment: M0-01**. All M0‑M4 tickets have handoff records marked DONE by agents. Human approval for the gate decisions and an independent evaluation have not yet

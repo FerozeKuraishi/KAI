@@ -1,0 +1,26 @@
+diff --git a/worker/runner.py b/worker/runner.py
+index 5c33555..bc09003 100644
+--- a/worker/runner.py
++++ b/worker/runner.py
+@@ -119,7 +119,7 @@ def build_input_tar_bytes(
+ # applies rlimits, and execs argv directly.
+ _INNER_SANDBOX_SCRIPT = r"""
+ set -euo pipefail
+-ROOTFS="${HOME}/.local/share/kai-worker/${KAI_IMAGE_ID}"
++ROOTFS="${KAI_WORKER_BASE:-${HOME}/.local/share/kai-worker}/${KAI_IMAGE_ID}"
+ if [ ! -d "${ROOTFS}/opt/openjml" ]; then
+   echo "Worker rootfs not found at ${ROOTFS}" >&2
+   exit 126
+@@ -215,6 +215,12 @@ def _build_launcher_command(
+         f"KAI_MAX_PIDS={int(limits.max_pids)}",
+         f"KAI_ARGV_B64={argv_b64}",
+     ]
++    # Optional alternate worker image base (a Linux path), as documented in the README.
++    worker_base = os.environ.get("KAI_WORKER_BASE")
++    if worker_base:
++        if not worker_base.startswith("/") or any(c in worker_base for c in "\x00\n"):
++            raise ValueError(f"KAI_WORKER_BASE must be an absolute Linux path: {worker_base!r}")
++        env_assigns.append(f"KAI_WORKER_BASE={worker_base}")
+     unshare_cmd = [
+         "unshare",
+         "--user",

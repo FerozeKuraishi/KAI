@@ -119,7 +119,7 @@ def build_input_tar_bytes(
 # applies rlimits, and execs argv directly.
 _INNER_SANDBOX_SCRIPT = r"""
 set -euo pipefail
-ROOTFS="${HOME}/.local/share/kai-worker/${KAI_IMAGE_ID}"
+ROOTFS="${KAI_WORKER_BASE:-${HOME}/.local/share/kai-worker}/${KAI_IMAGE_ID}"
 if [ ! -d "${ROOTFS}/opt/openjml" ]; then
   echo "Worker rootfs not found at ${ROOTFS}" >&2
   exit 126
@@ -215,6 +215,12 @@ def _build_launcher_command(
         f"KAI_MAX_PIDS={int(limits.max_pids)}",
         f"KAI_ARGV_B64={argv_b64}",
     ]
+    # Optional alternate worker image base (a Linux path), as documented in the README.
+    worker_base = os.environ.get("KAI_WORKER_BASE")
+    if worker_base:
+        if not worker_base.startswith("/") or any(c in worker_base for c in "\x00\n"):
+            raise ValueError(f"KAI_WORKER_BASE must be an absolute Linux path: {worker_base!r}")
+        env_assigns.append(f"KAI_WORKER_BASE={worker_base}")
     unshare_cmd = [
         "unshare",
         "--user",
@@ -234,10 +240,18 @@ def _build_launcher_command(
         'timeout --signal=KILL "$1" "${@:2}"; rc=$?; '
         'if [ "$rc" -eq 137 ] || [ "$rc" -eq 124 ]; then exit 124; fi; exit "$rc"'
     )
+    # HOME only feeds the default worker base (${HOME}/.local/share/kai-worker). On Linux use the
+    # caller's HOME; from Windows the WSL user's home is not visible, so KAI_WSL_HOME may set it.
+    if sys.platform == "win32":
+        launcher_home = os.environ.get("KAI_WSL_HOME", "/home/feroze")
+    else:
+        launcher_home = os.environ.get("HOME") or "/"
+    if not launcher_home.startswith("/") or any(c in launcher_home for c in "\x00\n"):
+        raise ValueError(f"Worker HOME must be an absolute Linux path: {launcher_home!r}")
     linux_cmd = [
         "env",
         "-i",
-        "HOME=/home/feroze",
+        f"HOME={launcher_home}",
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         *env_assigns,
         "bash",

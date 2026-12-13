@@ -168,7 +168,7 @@ def test_openjml_unmapped_id_warning_on_exit_zero_and_witnessless_failure():
         "Completed proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - no warnings [0.10 secs]\n"
         "Summary:\n  Valid:        1\n  Invalid:      0\n  Infeasible:   0\n  Timeout:      0\n  Error:        0\n  Skipped:      0\n"
     )
-    parsed_warn = openjml_adapter.parse_openjml_output(warn_stdout, "", "approve")
+    parsed_warn = openjml_adapter.parse_openjml_output(warn_stdout, "", "Authorization.approve")
     wr_warn = WorkerResult(
         argv=prepared.worker_argv,
         input_bundle_hash="sha256:" + "3" * 64,
@@ -198,7 +198,7 @@ def test_openjml_unmapped_id_warning_on_exit_zero_and_witnessless_failure():
         "Completed proof of Authorization.approve(int,int,int) with prover z3-5.1.0 - with warnings [0.10 secs]\n"
         "Summary:\n  Valid:        0\n  Invalid:      1\n  Infeasible:   0\n  Timeout:      0\n  Error:        0\n  Skipped:      0\n"
     )
-    parsed_nowit = openjml_adapter.parse_openjml_output(no_witness_stdout, "", "approve")
+    parsed_nowit = openjml_adapter.parse_openjml_output(no_witness_stdout, "", "Authorization.approve")
     wr_nowit = WorkerResult(
         argv=prepared.worker_argv,
         input_bundle_hash="sha256:" + "5" * 64,

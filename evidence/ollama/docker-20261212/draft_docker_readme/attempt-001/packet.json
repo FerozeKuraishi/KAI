@@ -1,0 +1,11 @@
+{
+  "id": "draft_docker_readme",
+  "model": "qwen2.5-coder:14b",
+  "task": "Write docker/README.md for engineers who will build and run the KAI container. Sections: What is in the image (service plus two worker rootfs images; the per-run unshare/pivot_root sandbox still runs inside the container); Build (docker build --build-context kai-build=<dir with the four pinned inputs> -t kai-verifier:dev . ; run it from WSL with the cache at ~/.cache/kai-build; the build needs network for uv to fetch CPython 3.12.8 and wheels; BUILD-DIGESTS.json and KAI_REQUIRE_LOCKED_DIGEST); Run (the three --security-opt flags, why each is needed, never --privileged, publish to 127.0.0.1:8000, optional KAI_API_TOKEN); Check (curl /health and /ready; /ready returns 503 without the security options). Use only facts in SPEC.md; write TODO(...) for anything missing. No marketing language. Return a single ```markdown fenced block.",
+  "context_files": [
+    "evidence/ollama/docker-20261212/SPEC.md"
+  ],
+  "num_ctx": 8192,
+  "num_predict": 1800,
+  "extract": "markdown"
+}

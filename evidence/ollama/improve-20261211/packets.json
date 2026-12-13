@@ -1,0 +1,18 @@
+[
+  {
+    "id": "sql_domain",
+    "model": "qwen2.5-coder:14b",
+    "task": "In worker_sql_runner.py, the capability declares only non-null column, caller and parameter values, but Z3SQLCompiler.__init__ adds z3.Length(...) > 0 for string callers, rows and parameters, which hides empty-string tenant bypasses such as `tenant_id = :t OR tenant_id = ''`. Also, parse_and_validate_select checks stmt.args.get('with_'), but pinned sqlglot 25.34.0 stores a CTE under the key 'with', so CTE queries are accepted. Draft minimal replacement code for (1) the constructor constraint block without the hidden length restrictions and (2) a version-independent guard in parse_and_validate_select that rejects any SELECT argument outside an explicit allowlist (expressions, from, where, order, limit, offset) and any exp.With or exp.CTE node anywhere in the tree, raising UnsupportedSQLError. Return only the changed functions in one ```python block.",
+    "context_files": ["src/kai_verifier/adapters/sql/worker_sql_runner.py"],
+    "num_ctx": 16384,
+    "num_predict": 1800
+  },
+  {
+    "id": "cache_key",
+    "model": "qwen2.5-coder:14b",
+    "task": "The report built from a request carries the specification supplier and the descriptive assumptions, but compute_provenance_cache_key does not include them, so a cache HIT can return a report naming a different supplier. Draft a replacement compute_provenance_cache_key that bumps cache_schema to KAI-CACHE-V2 and adds every request field that can appear in the report: specification supplier and assumptions, obligation descriptions, and scope fields. Keep existing dimensions and list order. Use model_dump(mode='json') where it avoids hand-listing fields. Return only the function in one ```python block.",
+    "context_files": ["src/kai_verifier/cache.py", "src/kai_verifier/models.py"],
+    "num_ctx": 16384,
+    "num_predict": 1500
+  }
+]
