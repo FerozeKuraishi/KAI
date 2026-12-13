@@ -1,6 +1,6 @@
 # KAI provenance cache key (`KAI-CACHE-V2`)
 
-- **Status:** Draft for M5-04 review. Replaces the implicit `KAI-CACHE-V1` key from M4-01.
+- **Status:** Implemented (`M5-04`). Replaces the `KAI-CACHE-V1` key from M4-01.
 - **Code:** `compute_provenance_cache_key` and `request_cache_dimensions` in [`src/kai_verifier/cache.py`](../../src/kai_verifier/cache.py)
 - **Tests:** [`tests/test_cache_key_v2.py`](../../tests/test_cache_key_v2.py)
 

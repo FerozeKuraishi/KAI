@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "exit_code": 0,
+  "overall_status": "PROVEN",
+  "assurance_summary": {
+    "deductive": 1
+  },
+  "reasons": [
+    "All obligations satisfied caller assurance policy"
+  ],
+  "verification_id": "kai-a6a4182bdfc6"
+}
+{
+  "passed": true,
+  "exit_code": 0,
+  "overall_status": "PROVEN",
+  "assurance_summary": {
+    "deductive": 1
+  },
+  "reasons": [
+    "All obligations satisfied caller assurance policy"
+  ],
+  "verification_id": "kai-22b716e12118"
+}
+{
+  "passed": true,
+  "exit_code": 0,
+  "overall_status": "CHECKED_INSTANCE",
+  "assurance_summary": {
+    "instance_validation": 1
+  },
+  "reasons": [
+    "All obligations satisfied caller assurance policy"
+  ],
+  "verification_id": "kai-b06c6f68a819"
+}
+CI_WORKFLOW_ALL_GATES_PASSED

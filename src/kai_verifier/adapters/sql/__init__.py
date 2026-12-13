@@ -2,4 +2,7 @@
 
 from kai_verifier.adapters.sql.sql_adapter import SQLAdapter
 
-__all__ = ["SQLAdapter"]
+ADAPTER_CLASS = SQLAdapter
+REGISTRATION_ORDER = 30
+
+__all__ = ["SQLAdapter", "ADAPTER_CLASS", "REGISTRATION_ORDER"]

@@ -1,0 +1,28 @@
+=== 1. Running M5-02 3-run live CI workflow verification ===
+M5_02_CI_WORKFLOW_CHECKS_PASS
+=== 2. Running M5-06 fresh-path portable clone check at /tmp/kai-m5-06-portable ===
+Portable pwd: /tmp/kai-m5-06-portable
+M0-02_OK run_id=m5-06-portable input_hash=sha256:ed636145c6e788d9789b88808ae216957646a053984addf816fceedb92d399e6
+M1_RELEASE_GATE_PASS
+============================= test session starts ==============================
+platform linux -- Python 3.12.8, pytest-8.3.4, pluggy-1.7.0
+rootdir: /tmp/kai-m5-06-portable
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.122.3
+collected 44 items
+
+tests/test_evaluation_replay.py ......                                   [ 13%]
+tests/test_adapter_registration.py ...                                   [ 20%]
+tests/test_auth_m5.py ..........                                         [ 43%]
+tests/test_model_dispatch.py .....                                       [ 54%]
+tests/test_ollama_dispatch.py ..............                             [ 86%]
+tests/test_m5_core_coverage.py ......                                    [100%]
+
+=============================== warnings summary ===============================
+../../home/feroze/.local/share/kai-worker/rootfs-m0-v1/opt/pylibs/starlette/testclient.py:40
+  /home/feroze/.local/share/kai-worker/rootfs-m0-v1/opt/pylibs/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 44 passed, 1 warning in 2.07s =========================
+M5_02_AND_M5_06_VERIFICATIONS_ALL_PASSED

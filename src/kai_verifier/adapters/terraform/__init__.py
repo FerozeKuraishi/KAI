@@ -2,4 +2,7 @@
 
 from kai_verifier.adapters.terraform.terraform_adapter import TerraformAdapter
 
-__all__ = ["TerraformAdapter"]
+ADAPTER_CLASS = TerraformAdapter
+REGISTRATION_ORDER = 50
+
+__all__ = ["TerraformAdapter", "ADAPTER_CLASS", "REGISTRATION_ORDER"]

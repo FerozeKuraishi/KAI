@@ -1,0 +1,18 @@
+{
+  "ticket": "M5-02",
+  "timestamp_utc": "2026-12-13T15:40:00.835028+00:00",
+  "runs": {
+    "run1_ready_service": {
+      "exit_code": 0,
+      "log": "evidence/m5/M5-02/run1_ready_service.log"
+    },
+    "run2_unset_url": {
+      "exit_code": 1,
+      "log": "evidence/m5/M5-02/run2_unset_url.log"
+    },
+    "run3_not_ready_service": {
+      "exit_code": 1,
+      "log": "evidence/m5/M5-02/run3_not_ready_service.log"
+    }
+  }
+}

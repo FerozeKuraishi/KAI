@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(os.environ["KAI_ROOT"]).resolve() if os.environ.get("KAI_ROOT") else Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 from worker.bundle_hash import compute_bundle_hash
@@ -501,7 +502,7 @@ Ticket and state: M0-03 DONE
 Inputs and prerequisite handoff IDs: M0-01 DONE (evidence/m0/setup/handoff_M0-01.md), fixtures/authorization/manifest.json ({manifest['primary_approved_contract_digest']}), worker/image-lock.json ({image_lock['rootfs_digest']})
 Changed files or proposed patch: experiments/openjml/run_m0_openjml.py, evidence/m0/openjml/{run_id}/ (12 case directories with stdout.txt, stderr.txt, case_record.json, plus run_record.json and handoff_M0-03.md)
 Commands run, tool versions, working directory or image digest:
-  - py -3.11 experiments/openjml/run_m0_openjml.py --run-id {run_id} (cwd: E:\\KAI)
+  - py -3.11 experiments/openjml/run_m0_openjml.py --run-id {run_id} (cwd: repository root)
   - Worker image: {image_lock['image_id']} ({image_lock['rootfs_digest']})
   - Tool versions: OpenJML 21.0.30, bundled OpenJDK 21, bundled prover z3-5.1.0
   - Pinned ESC flags: --esc --code-math=safe --spec-math=bigint --check-feasibility=all --esc-max-warnings=100 --counterexample --subexpressions --progress --show-skipped --show-summary

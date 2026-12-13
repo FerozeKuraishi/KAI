@@ -2,7 +2,9 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-KAI_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+KAI_ROOT="${KAI_ROOT:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
+export KAI_ROOT
+export PYTHONDONTWRITEBYTECODE=1
 WORKER_BASE="${KAI_WORKER_BASE:-${HOME}/.local/share/kai-worker}"
 PY="${WORKER_BASE}/rootfs-m0-v1/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12"
 

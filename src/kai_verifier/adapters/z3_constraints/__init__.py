@@ -2,4 +2,7 @@
 
 from kai_verifier.adapters.z3_constraints.z3_adapter import Z3ConstraintAdapter
 
-__all__ = ["Z3ConstraintAdapter"]
+ADAPTER_CLASS = Z3ConstraintAdapter
+REGISTRATION_ORDER = 10
+
+__all__ = ["Z3ConstraintAdapter", "ADAPTER_CLASS", "REGISTRATION_ORDER"]

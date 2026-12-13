@@ -1,0 +1,37 @@
+Portable checkout: /tmp/kai-m5-06-full
+=== M0 Z3 replay ===
+M0-02_OK run_id=m5-06-full input_hash=sha256:ed636145c6e788d9789b88808ae216957646a053984addf816fceedb92d399e6
+=== M0 OpenJML replay ===
+[09_two_postconditions_max1_truncated] exit=6 elapsed=2570ms verdicts={'AUTH-002': 'INCONCLUSIVE', 'AUTH-001': 'VIOLATED'}
+[10_overflow_unchecked_safe_math] exit=6 elapsed=2671ms verdicts={'OVF-001': 'VIOLATED', 'OVF-002': 'INCONCLUSIVE'}
+[11_overflow_unchecked_java_math] exit=6 elapsed=2571ms verdicts={'OVF-001': 'VIOLATED', 'OVF-002': 'INCONCLUSIVE'}
+[12_overflow_bounded_safe_math] exit=0 elapsed=2420ms verdicts={'OVF-001': 'PROVEN', 'OVF-002': 'PROVEN'}
+M0-03_OK run_id=m5-06-full
+=== M1 release gate ===
+M1_RELEASE_GATE_PASS
+=== M3 evaluation (46 cases) ===
+[held_out   ] ho_cfg_05_unresolved_unknown_value     gt=inconsistent kai=INCONCLUSIVE        base=PASS_ASSUMED  (219ms)
+[held_out   ] ho_tf_01_ipv6_public_db_ingress_defect gt=defective    kai=VIOLATED            base=FAIL_DETECTED (119ms)
+[held_out   ] ho_tf_02_rds_cluster_public_defect     gt=defective    kai=VIOLATED            base=FAIL_DETECTED (120ms)
+[held_out   ] ho_tf_03_computed_cidr_unknown         gt=inconsistent kai=INCONCLUSIVE        base=PASS_ASSUMED  (120ms)
+[held_out   ] ho_rego_01_same_tenant_admin_ok        gt=correct      kai=CHECKED_INSTANCE    base=PASS_ASSUMED  (222ms)
+[held_out   ] ho_rego_02_viewer_delete_escalation_defect gt=defective    kai=VIOLATED            base=FAIL_DETECTED (170ms)
+[held_out   ] ho_rego_03_undefined_decision_nonpass  gt=inconsistent kai=INCONCLUSIVE        base=PASS_ASSUMED  (118ms)
+M3_EVALUATION_PASS run=m5-06-full total=46 held_out=34 false_proofs=0 ho_defects=15/15 vs_base=6/15 out=/tmp/kai-m5-06-full/evidence/m3/runs/m5-06-full
+## 1. Headline Metrics (Development vs. Held-Out Splits)
+
+| Metric | Development (`n=12`) | Held-Out (`n=34`) | Combined (`n=46`) | Equal-Budget Baseline (Held-Out) |
+|---|---|---|---|---|
+| **False Proof / False Pass Claims (Target = 0)** | **0** | **0** | **0** | 16 false passes |
+| **Violation Detection on Labeled Defects** | 3/3 | **15/15 (100.0%)** | 18/18 (100.0%) | 6/15 (40.0%) |
+| **Deductive `PROVEN` Coverage (Eligible Correct)** | 4/4 | **6/6** | 10/10 | 0/6 (finite sampling only) |
+| **Concrete `CHECKED_INSTANCE` (Eligible Correct)** | 3/3 | **2/2** | 5/5 | N/A |
+| **Counterexample Witness Validity** | 3/3 | **15/15 (100.0%)** | 18/18 (100.0%) | N/A |
+| **Unknown / `INCONCLUSIVE` Rate** | 2/12 | 8/34 (23.5%) | 10/46 (21.7%) | — |
+| **Timeouts / Setup Errors** | 0 / 0 | 0 / 0 | 0 / 0 | — |
+| **Latency `p50` / `p95` (ms)** | 168.0 / 2574.53 | **168.35 / 2775.83** | 168.35 / 2676.66 | — |
+
+## 2. Research Hypothesis Adjudication (`H1`–`H5`)
+=== Full test suite ===
+..........................................................................................................................
+M5_06_FULL_PORTABLE_CHECK_PASSED
