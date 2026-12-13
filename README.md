@@ -13,6 +13,7 @@ with the scope and assumptions of every answer spelled out.
 ![docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)
 ![engines](https://img.shields.io/badge/engines-Z3%20%C2%B7%20OpenJML%20%C2%B7%20OPA-6f42c1)
 ![capabilities](https://img.shields.io/badge/capabilities-7-success)
+![license](https://img.shields.io/badge/license-MIT-blue)
 ![false proofs](https://img.shields.io/badge/false%20proofs-0%20(self--assessed)-success)
 
 [Quick start](#quick-start) · [See it catch a bug](#see-it-catch-a-bug) · [How it works](#how-it-works) · [Capabilities](#registered-capabilities-and-verified-boundaries-m1m4-release) · [API](#endpoints-kai-api-v1-contract_version-10) · [Docker guide](docker/README.md) · [Genesis](GENESIS.md)
@@ -340,4 +341,6 @@ These launch the worker inside WSL.
 
 ## License
 
-TODO: not yet chosen.
+KAI is released under the [MIT License](LICENSE).
+
+The worker images bundle third-party tools under their own licenses, including Z3, OpenJML, OPA and the pinned Python packages. Those licenses apply to the tools themselves.
