@@ -1,10 +1,111 @@
-# KAI — Formal Verification Engine
+<div align="center">
 
-> AI generates. KAI verifies.
->
-> KAI is an independent, API-first verification service that uses formal reasoning to establish specified properties of software and configuration artifacts or expose counterexamples. It reports the scope, assumptions and limitations of every result, separating proven, violated and inconclusive obligations.
+# KAI
+
+### AI generates. KAI verifies.
+
+**A formal verification service for code and configuration.**<br>
+Send an artifact and a specification. Get back a proof, a concrete counterexample, or an honest *"can't tell"*,<br>
+with the scope and assumptions of every answer spelled out.
+
+![status](https://img.shields.io/badge/status-pre--release-orange)
+![python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)
+![engines](https://img.shields.io/badge/engines-Z3%20%C2%B7%20OpenJML%20%C2%B7%20OPA-6f42c1)
+![capabilities](https://img.shields.io/badge/capabilities-7-success)
+![false proofs](https://img.shields.io/badge/false%20proofs-0%20(self--assessed)-success)
+
+[Quick start](#quick-start) · [See it catch a bug](#see-it-catch-a-bug) · [How it works](#how-it-works) · [Capabilities](#registered-capabilities-and-verified-boundaries-m1m4-release) · [API](#endpoints-kai-api-v1-contract_version-10) · [Docker guide](docker/README.md)
 
 *Break the illusion of correctness.*
+
+</div>
+
+---
+
+## Why KAI
+
+AI writes code faster than anyone can review it. Tests show that code works on the inputs someone thought to try. KAI checks it against a specification for **every input the model covers**, and when the property fails, it hands back the input that breaks it.
+
+| | |
+|---|---|
+| **Proof or counterexample** | Z3, OpenJML and OPA do the reasoning. Every `VIOLATED` comes with a witness, and KAI replays that witness independently before reporting it. |
+| **Fails closed** | Anything outside a capability's verified boundary returns `UNSUPPORTED` or `INCONCLUSIVE`. It is never reported as `PROVEN`. |
+| **Honest about scope** | Each result states what was checked, under which assumptions and bounds, and how strong the assurance is: `deductive` or `instance_validation`. |
+| **Sandboxed per run** | Every verification runs in fresh Linux user, mount, network and PID namespaces, with no network and a read-only, digest-pinned toolchain. |
+| **Reproducible evidence** | Reports carry hashes of the artifact, spec, input bundle and worker image, so a result can be traced back to exactly what was checked. |
+| **Built for CI** | One HTTP call, and a gate script that turns the report into an exit code for your pipeline. |
+
+## See it catch a bug
+
+A multi-tenant query must only return rows that belong to the caller's tenant. Here are three variants, verified through the HTTP API inside the container:
+
+```sql
+SELECT id FROM orders WHERE tenant_id = :t
+-- PROVEN        for every caller and every row
+
+SELECT id FROM orders WHERE tenant_id = :t OR tenant_id = ''
+-- VIOLATED      witness: caller 'A' receives a row owned by tenant ''
+
+WITH orders AS (SELECT id, tenant_id FROM other_orders)
+SELECT id FROM orders WHERE tenant_id = :t
+-- UNSUPPORTED   CTEs are outside the verified boundary, so KAI refuses to guess
+```
+
+The `VIOLATED` report includes the exact counterexample, already validated against the query:
+
+```json
+{
+  "status": "VIOLATED",
+  "assurance": "deductive",
+  "counterexamples": [{
+    "input":    { "caller_tenant": "A", "bound_parameters": { "t": "A" },
+                  "selected_row": { "id": 0, "tenant_id": "" } },
+    "expected": { "row_tenant": "A" },
+    "actual":   { "row_tenant": "" }
+  }],
+  "witness_validated": true,
+  "reason": "Query selects row belonging to tenant '' when caller tenant is 'A'"
+}
+```
+
+Full report: [evidence/docker/build-20261212/review-cases/sql_empty_string_bypass.container.json](evidence/docker/build-20261212/review-cases/sql_empty_string_bypass.container.json).
+
+## Quick start
+
+With Docker, there's nothing else to install. Build the image once; [docker/README.md](docker/README.md) lists the four pinned artifacts the build needs.
+
+```bash
+docker build --build-context kai-build="$HOME/.cache/kai-build" -t kai-verifier:dev .
+docker run -d --name kai -p 127.0.0.1:8000:8000 --security-opt seccomp=unconfined kai-verifier:dev
+
+curl -s http://127.0.0.1:8000/ready            # every capability reports ready
+curl -sS -X POST http://127.0.0.1:8000/v1/verifications \
+  -H 'Content-Type: application/json' \
+  -d @evaluation/cases/dev_z3_01_auth_ok.json  # run a verification
+```
+
+To run without Docker on Windows 11 with WSL2, see [Prerequisites and worker images](#prerequisites-and-worker-images) and [Start the service](#start-the-service).
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Artifact + spec<br/>(SQL, Java, Rego, Terraform, ...)"] -->|POST /v1/verifications| B["KAI API<br/>validation · limits · cache"]
+    B --> C["Isolated worker<br/>unshare + pivot_root<br/>no network · read-only rootfs"]
+    C --> D{"Engine<br/>Z3 · OpenJML · OPA<br/>sqlglot · plan / config checks"}
+    D --> E["Witness audit<br/>replay every counterexample"]
+    E --> F["Report<br/>PROVEN · VIOLATED · CHECKED_INSTANCE<br/>INCONCLUSIVE · UNSUPPORTED"]
+    F --> G["CI gate<br/>exit 0 / 1 / 2"]
+```
+
+| Verdict | Meaning |
+|---|---|
+| `PROVEN` | The property holds for every input within the stated scope. |
+| `VIOLATED` | A concrete, independently validated counterexample exists. |
+| `CHECKED_INSTANCE` | This concrete configuration, plan or policy input satisfies the rules. This is not a proof over all inputs. |
+| `INCONCLUSIVE` | The engine could not decide, for example on a timeout, an unknown value or missing evidence. |
+| `UNSUPPORTED` | The input is outside the capability's verified boundary, so KAI declines it instead of guessing. |
 
 ---
 
