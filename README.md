@@ -1,24 +1,22 @@
 <div align="center">
 
-# KAI
-
-### AI generates. KAI verifies.
+<img src="docs/assets/kai-hero.svg" width="100%" alt="KAI: The Genjutsu Breaker. AI generates. KAI verifies. A passing test suite is cracked by one counterexample. Break the illusion of correctness.">
 
 **A formal verification service for code and configuration.**<br>
 Send an artifact and a specification. Get back a proof, a concrete counterexample, or an honest *"can't tell"*,<br>
 with the scope and assumptions of every answer spelled out.
 
-![status](https://img.shields.io/badge/status-pre--release-orange)
-![python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
-![docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)
-![engines](https://img.shields.io/badge/engines-Z3%20%C2%B7%20OpenJML%20%C2%B7%20OPA-6f42c1)
-![capabilities](https://img.shields.io/badge/capabilities-7-success)
-![license](https://img.shields.io/badge/license-MIT-blue)
-![false proofs](https://img.shields.io/badge/false%20proofs-0%20(self--assessed)-success)
+![status](https://img.shields.io/badge/status-pre--release-DC2626?style=for-the-badge&labelColor=09090C)
+![python](https://img.shields.io/badge/python-3.12-27272A?style=for-the-badge&logo=python&logoColor=F4F4F5&labelColor=09090C)
+![docker](https://img.shields.io/badge/docker-ready-27272A?style=for-the-badge&logo=docker&logoColor=F4F4F5&labelColor=09090C)
+![license](https://img.shields.io/badge/license-MIT-27272A?style=for-the-badge&labelColor=09090C)<br>
+![engines](https://img.shields.io/badge/engines-Z3%20%C2%B7%20OpenJML%20%C2%B7%20OPA-27272A?style=for-the-badge&labelColor=09090C)
+![capabilities](https://img.shields.io/badge/capabilities-7-27272A?style=for-the-badge&labelColor=09090C)
+![false proofs](https://img.shields.io/badge/false%20proofs-0%20(self--assessed)-7F1D1D?style=for-the-badge&labelColor=09090C)
 
-[Quick start](#quick-start) · [See it catch a bug](#see-it-catch-a-bug) · [How it works](#how-it-works) · [Capabilities](#registered-capabilities-and-verified-boundaries-m1m4-release) · [API](#endpoints-kai-api-v1-contract_version-10) · [Docker guide](docker/README.md) · [Genesis](GENESIS.md)
+**[QUICK START](#quick-start)** &nbsp;//&nbsp; **[CATCH A BUG](#see-it-catch-a-bug)** &nbsp;//&nbsp; **[HOW IT WORKS](#how-it-works)** &nbsp;//&nbsp; **[CAPABILITIES](#registered-capabilities-and-verified-boundaries-m1m4-release)** &nbsp;//&nbsp; **[API](#endpoints-kai-api-v1-contract_version-10)** &nbsp;//&nbsp; **[DOCKER](docker/README.md)**
 
-*Break the illusion of correctness.* · **[解 Read the Genesis →](GENESIS.md)**
+**[解 &nbsp;Read the Genesis →](GENESIS.md)**
 
 </div>
 
@@ -41,6 +39,11 @@ AI writes code faster than anyone can review it. Tests show that code works on t
 
 A multi-tenant query must only return rows that belong to the caller's tenant. Here are three variants, verified through the HTTP API inside the container:
 
+<img src="docs/assets/kai-catch.svg" width="100%" alt="Three versions of a multi-tenant query: the plain tenant filter is PROVEN; adding OR tenant_id = '' is VIOLATED with a witness; wrapping it in a CTE is UNSUPPORTED.">
+
+<details>
+<summary>The three queries as text</summary>
+
 ```sql
 SELECT id FROM orders WHERE tenant_id = :t
 -- PROVEN        for every caller and every row
@@ -52,6 +55,8 @@ WITH orders AS (SELECT id, tenant_id FROM other_orders)
 SELECT id FROM orders WHERE tenant_id = :t
 -- UNSUPPORTED   CTEs are outside the verified boundary, so KAI refuses to guess
 ```
+
+</details>
 
 The `VIOLATED` report includes the exact counterexample, already validated against the query:
 
@@ -91,6 +96,7 @@ To run without Docker on Windows 11 with WSL2, see [Prerequisites and worker ima
 ## How it works
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#09090C', 'primaryTextColor': '#F4F4F5', 'primaryBorderColor': '#3F3F46', 'lineColor': '#DC2626', 'secondaryColor': '#18181B', 'tertiaryColor': '#18181B', 'edgeLabelBackground': '#18181B', 'fontFamily': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'}}}%%
 flowchart LR
     A["Artifact + spec<br/>(SQL, Java, Rego, Terraform, ...)"] -->|POST /v1/verifications| B["KAI API<br/>validation · limits · cache"]
     B --> C["Isolated worker<br/>unshare + pivot_root<br/>no network · read-only rootfs"]
@@ -98,6 +104,8 @@ flowchart LR
     D --> E["Witness audit<br/>replay every counterexample"]
     E --> F["Report<br/>PROVEN · VIOLATED · CHECKED_INSTANCE<br/>INCONCLUSIVE · UNSUPPORTED"]
     F --> G["CI gate<br/>exit 0 / 1 / 2"]
+    classDef release fill:#7F1D1D,stroke:#DC2626,color:#FFFFFF
+    class E,F release
 ```
 
 | Verdict | Meaning |
@@ -108,7 +116,8 @@ flowchart LR
 | `INCONCLUSIVE` | The engine could not decide, for example on a timeout, an unknown value or missing evidence. |
 | `UNSUPPORTED` | The input is outside the capability's verified boundary, so KAI declines it instead of guessing. |
 
----
+<br>
+<img src="docs/assets/kai-divider.svg" width="100%" alt="The manual">
 
 ## Status and scope
 
@@ -346,4 +355,8 @@ These launch the worker inside WSL.
 
 KAI is released under the [MIT License](LICENSE).
 
-The worker images bundle third-party tools under their own licenses, including Z3, OpenJML, OPA and the pinned Python packages. Those licenses apply to the tools themselves.
+The worker images bundle third-party tools under their own licenses, including Z3, OpenJML, OPA and the pinned Python packages. Those licenses apply to the tools themselves. The README art in [docs/assets/](docs/assets/) is generated by [build_art.py](docs/assets/build_art.py) and embeds subsets of Oswald, JetBrains Mono, Inter and Noto Serif JP, all under the SIL Open Font License.
+
+<br>
+<img src="docs/assets/kai-footer.svg" width="100%" alt="AI generates. KAI verifies. Break the illusion of correctness.">
+
