@@ -24,14 +24,15 @@ BG, PANEL, FRAME = "#050507", "#09090C", "#0C0C10"
 RED_DARK, RED, RED_BRIGHT, RED_SOFT = "#7F1D1D", "#DC2626", "#EF4444", "#F87171"
 LINE, ZINC6, ZINC5, ZINC4, ZINC3, ZINC1 = "#27272A", "#52525B", "#71717A", "#A1A1AA", "#D4D4D8", "#F4F4F5"
 
-FONTS = {  # css class -> (Google Fonts family, weight)
-    "osw7": ("Oswald", 700),
-    "osw5": ("Oswald", 500),
-    "mono7": ("JetBrains Mono", 700),
-    "mono5": ("JetBrains Mono", 500),
-    "inter4": ("Inter", 400),
-    "inter6": ("Inter", 600),
-    "jp": ("Noto Serif JP", 900),
+FONTS = {  # css class -> (Google Fonts family, axis spec)
+    "osw7": ("Oswald", "wght@700"),
+    "osw5": ("Oswald", "wght@500"),
+    "mono7": ("JetBrains Mono", "wght@700"),
+    "mono5": ("JetBrains Mono", "wght@500"),
+    "inter4": ("Inter", "wght@400"),
+    "inter6": ("Inter", "wght@600"),
+    "interi": ("Inter", "ital,wght@1,400"),
+    "jp": ("Noto Serif JP", "wght@900"),
 }
 MONO_ADVANCE = 0.6  # JetBrains Mono advance width, in em
 
@@ -66,8 +67,8 @@ class Svg:
     def render(self) -> str:
         faces = []
         for cls, chars in sorted(self.chars.items()):
-            family, weight = FONTS[cls]
-            data = fetch_font(family, weight, "".join(sorted(chars)))
+            family, axes = FONTS[cls]
+            data = fetch_font(family, axes, "".join(sorted(chars)))
             faces.append(
                 f"@font-face{{font-family:'k-{cls}';src:url(data:font/ttf;base64,{data}) format('truetype');}}"
                 f".{cls}{{font-family:'k-{cls}',sans-serif;}}"
@@ -83,8 +84,8 @@ class Svg:
         )
 
 
-def fetch_font(family: str, weight: int, chars: str) -> str:
-    q = urllib.parse.urlencode({"family": f"{family}:wght@{weight}", "text": chars})
+def fetch_font(family: str, axes: str, chars: str) -> str:
+    q = urllib.parse.urlencode({"family": f"{family}:{axes}", "text": chars})
     css = urllib.request.urlopen(f"https://fonts.googleapis.com/css2?{q}", timeout=30).read().decode()
     url = re.search(r"url\((https://[^)]+)\)", css).group(1)
     return base64.b64encode(urllib.request.urlopen(url, timeout=30).read()).decode()
@@ -146,6 +147,7 @@ def hero() -> Svg:
     s.add(f'<rect x="124" y="357" width="376" height="1" fill="{LINE}"/>')
     s.text(60, 408, "Every illusion is built from", "inter4", 21, ZINC3)
     s.text(60, 438, "what you already believe.", "inter4", 21, ZINC3)
+    s.text(60, 474, "That is why it holds.", "interi", 18, ZINC5)
     s.add(f'<rect x="60" y="585" width="440" height="1" fill="{LINE}"/>')
     s.text(60, 628, "AI GENERATES. KAI VERIFIES.", "mono7", 22, ZINC1, ls=1)
     s.text(60, 664, "Break the illusion of correctness.", "inter4", 18, RED_SOFT)
@@ -174,8 +176,7 @@ def hero() -> Svg:
                        f'fill="{RED_BRIGHT}" style="animation-delay:{i * 0.08:.2f}s"/>')
     s.add("</g>")
     s.parts.extend(strikes)
-    s.text(622, 354, "5 passed in 0.42s", "mono5", 15, ZINC4)
-    s.text(1196, 354, "the illusion", "inter4", 14, ZINC6, anchor="end")
+    s.runs(622, 354, [("5 passed in 0.42s", ZINC4), ("   // the illusion agreeing with itself", ZINC6)], "mono5", 14)
 
     # the crack, drawn across the passing suite
     crack = [(1228, 118), (1166, 148), (1128, 142), (1084, 194), (1042, 186), (994, 236), (950, 228),
@@ -226,6 +227,18 @@ def hero() -> Svg:
     s.text(1176, 429, "sql_isolation_v1 · deductive", "mono5", 13, ZINC4, anchor="end")
     s.runs(642, 470, [("witness  ", RED_SOFT), ("caller 'A' receives a row of tenant ''", ZINC1)], "mono5", 15)
     s.runs(642, 496, [("replayed independently · ", ZINC5), ("witness_validated: true", ZINC4)], "mono5", 13)
+    s.add("</g>")
+
+    # the seal: 解, stamped once the counterexample is shown
+    s.css.append(
+        ".seal{transform-box:fill-box;transform-origin:center;transform:rotate(-8deg);animation:seal 10s cubic-bezier(.2,1.6,.4,1) infinite both}"
+        "@keyframes seal{0%,40%{opacity:0;transform:rotate(-8deg) scale(1.9)}46%,88%{opacity:1;transform:rotate(-8deg) scale(1)}"
+        "96%,100%{opacity:0;transform:rotate(-8deg) scale(1)}}"
+    )
+    s.add('<g class="a seal">')
+    s.add(f'<rect x="1124" y="314" width="64" height="64" rx="6" fill="{RED}" fill-opacity=".14" stroke="{RED}" stroke-width="3"/>')
+    s.add(f'<rect x="1129" y="319" width="54" height="54" rx="3" fill="none" stroke="{RED}" stroke-width="1" opacity=".7"/>')
+    s.text(1156, 360, "解", "jp", 40, RED_BRIGHT, anchor="middle")
     s.add("</g>")
 
     # ---- captions under the frame
@@ -352,29 +365,229 @@ def divider() -> Svg:
     return s
 
 
-def footer() -> Svg:
-    W, H = 1280, 200
-    s = Svg(W, H, "AI generates. KAI verifies.", "AI generates. KAI verifies. Break the illusion of correctness.")
+CHAPTERS = [
+    ("01", "THE ILLUSION", "A passing test is the illusion agreeing with itself."),
+    ("02", "THE RELEASE", "Ask what it would take to make it fail, and then look."),
+    ("03", "THE BREAKER STANDS APART", "The caster cannot be the one who breaks the spell."),
+    ("04", "WHAT THE SEAL REVEALS", "Knowing where your sight ends is also a kind of sight."),
+    ("05", "BREAK ONE YOURSELF", "Correct is not what you accept. It is what survives being questioned."),
+]
+
+
+def chapter(num: str, kicker: str, line: str) -> Svg:
+    W, H = 1280, 124
+    s = Svg(W, H, f"{num} // {kicker}", line)
     s.defs.append(
-        f'<clipPath id="round"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
-        f'<radialGradient id="glow"><stop offset="0" stop-color="{RED}" stop-opacity=".25"/>'
+        f'<clipPath id="round"><rect width="{W}" height="{H}" rx="14"/></clipPath>'
+        f'<radialGradient id="glow"><stop offset="0" stop-color="{RED}" stop-opacity=".22"/>'
         f'<stop offset="1" stop-color="{RED}" stop-opacity="0"/></radialGradient>'
     )
     s.add('<g clip-path="url(#round)">')
     s.add(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
-    s.add(f'<circle cx="96" cy="100" r="120" fill="url(#glow)"/>')
-    s.text(52, 134, "解", "jp", 88, RED)
-    s.add(f'<rect x="168" y="58" width="2" height="84" fill="{RED_DARK}"/>')
-    s.text(196, 96, "AI GENERATES. KAI VERIFIES.", "mono7", 28, ZINC1, ls=1)
-    s.text(196, 134, "Break the illusion of correctness.", "inter4", 20, RED_SOFT)
-    s.text(W - 52, 134, "// KAI · THE GENJUTSU BREAKER", "mono5", 13, ZINC6, anchor="end", ls=2)
+    s.add(f'<circle cx="84" cy="62" r="110" fill="url(#glow)"/>')
+    s.text(44, 86, num, "osw7", 60, RED)
+    s.add(f'<rect x="136" y="30" width="2" height="64" fill="{RED_DARK}"/>')
+    s.text(164, 52, f"// {kicker}", "mono5", 14, RED_BRIGHT, ls=3)
+    s.text(164, 88, line, "interi", 25, "#E4E4E7")
+    s.text(W - 44, 84, "解", "jp", 40, RED_DARK, anchor="end")
+    s.add("</g>")
+    s.add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="14" fill="none" stroke="{LINE}"/>')
+    return s
+
+
+def node(s: Svg, x, y, w, h, tag, title, subs, *, hot=False) -> None:
+    s.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{"#160909" if hot else FRAME}" '
+          f'stroke="{RED_DARK if hot else LINE}"/>')
+    s.text(x + 18, y + 28, tag, "mono5", 11, RED_BRIGHT, ls=2)
+    s.text(x + 18, y + 56, title, "inter6", 19, ZINC1)
+    for i, sub in enumerate(subs):
+        s.text(x + 18, y + 80 + i * 19, sub, "mono5", 12, ZINC4)
+
+
+def arrow(s: Svg, d: str, *, dashed=False) -> None:
+    dash = ' stroke-dasharray="4 5"' if dashed else ""
+    s.add(f'<path d="{d}" fill="none" stroke="{RED}" stroke-width="1.6" marker-end="url(#tip)"{dash}/>')
+
+
+def pipeline() -> Svg:
+    W, H = 1280, 420
+    s = Svg(
+        W, H,
+        "How a verification runs",
+        "The caster (an AI or an author) submits an artifact and a spec with POST /v1/verifications. "
+        "The breaker runs apart from it in a sealed sandbox with fresh namespaces, no network, a read-only "
+        "rootfs and a digest-pinned toolchain: the API validates and limits the request, an engine "
+        "(Z3, OpenJML, OPA, sqlglot) decides, and every counterexample is replayed independently. "
+        "The result is a verdict report, and a CI gate turns it into exit code 0, 1 or 2.",
+    )
+    s.defs.append(
+        f'<clipPath id="round"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
+        f'<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">'
+        f'<circle cx="1" cy="1" r="1" fill="#141418"/></pattern>'
+        f'<marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+        f'<path d="M0 0 L10 5 L0 10 z" fill="{RED}"/></marker>'
+    )
+    s.add('<g clip-path="url(#round)">')
+    s.add(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
+    s.add(f'<rect x="302" width="{W - 302}" height="{H}" fill="{PANEL}"/>')
+    s.add(f'<rect x="302" width="{W - 302}" height="{H}" fill="url(#dots)"/>')
+    s.add(f'<rect x="300" width="2" height="356" fill="{RED_DARK}"/>')
+
+    s.text(40, 54, "// THE CASTER", "mono5", 13, ZINC4, ls=3)
+    s.text(340, 54, "// THE BREAKER", "mono5", 13, RED_BRIGHT, ls=3)
+    s.text(W - 40, 54, "never the same hand", "interi", 15, ZINC5, anchor="end")
+
+    node(s, 32, 136, 204, 124, "INPUT", "Artifact + spec", ["SQL · Java · Rego", "Terraform · JSON · YAML"])
+    s.text(32, 296, "generated by an AI,", "inter4", 14, ZINC5)
+    s.text(32, 316, "or written by you", "inter4", 14, ZINC5)
+
+    # the sealed run
+    sx, sy, sw, sh = 404, 96, 588, 232
+    s.add(f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="10" fill="none" stroke="{RED_DARK}" '
+          f'stroke-width="1.5" stroke-dasharray="6 6"/>')
+    s.add(f'<rect x="{sx + 16}" y="{sy - 10}" width="330" height="20" fill="{PANEL}"/>')
+    s.text(sx + 24, sy + 5, "SEALED RUN · fresh namespaces per job", "mono5", 12, RED_SOFT, ls=1)
+    nw, ny, nh = 168, 136, 124
+    xs = [sx + 20, sx + 20 + nw + 22, sx + 20 + 2 * (nw + 22)]
+    node(s, xs[0], ny, nw, nh, "01 ADMIT", "KAI API", ["validate · limit", "cache · route"])
+    node(s, xs[1], ny, nw, nh, "02 DECIDE", "Engine", ["Z3 · OpenJML", "OPA · sqlglot"])
+    node(s, xs[2], ny, nw, nh, "03 REPLAY", "Witness audit", ["every counter-", "example re-run"], hot=True)
+    s.text(sx + 24, sy + sh - 18, "no network  ·  read-only rootfs  ·  digest-pinned toolchain", "mono5", 12, ZINC5)
+
+    vx, vw = 1034, 206
+    node(s, vx, 96, vw, 124, "REPORT", "Verdict", ["PROVEN · VIOLATED", "INCONCLUSIVE · …"], hot=True)
+    node(s, vx, 252, vw, 76, "CI GATE", "exit 0 / 1 / 2", [])
+
+    mid = ny + nh / 2
+    arrow(s, f"M236 {mid} H{xs[0] - 4}")
+    gw = mono_w("POST /v1/verifications", 11) + 20
+    s.add(f'<rect x="{301 - gw / 2:.1f}" y="{mid - 12}" width="{gw:.1f}" height="24" rx="12" fill="{FRAME}" stroke="{RED_DARK}"/>')
+    s.text(301, mid + 4, "POST /v1/verifications", "mono5", 11, ZINC3, anchor="middle")
+    arrow(s, f"M{xs[0] + nw} {mid} H{xs[1] - 4}")
+    arrow(s, f"M{xs[1] + nw} {mid} H{xs[2] - 4}")
+    arrow(s, f"M{xs[2] + nw} {mid} H{vx - 20} V158 H{vx - 4}")
+    arrow(s, f"M{vx + vw / 2} 220 V{252 - 4}")
+
+    path = f"M236 {mid} H{xs[2] + nw} H{vx - 20} V158 H{vx + vw / 2} V290"
+    s.css.append(
+        f".runner{{offset-path:path('{path}');offset-rotate:0deg;animation:run 6s linear infinite both}}"
+        "@keyframes run{0%{offset-distance:0%;opacity:0}6%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}"
+    )
+    reduced_motion(s)
+    s.add(f'<circle class="a runner" r="5" fill="{RED_BRIGHT}" opacity="0"/>')
+
+    s.add(f'<rect x="40" y="356" width="{W - 80}" height="1" fill="{LINE}"/>')
+    s.text(40, 390, "Every counterexample is replayed independently before it is reported.", "inter4", 16, ZINC3)
+    s.text(W - 40, 390, "Even the breaker has to show its work.", "interi", 16, RED_SOFT, anchor="end")
+    s.add("</g>")
+    s.add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="{LINE}"/>')
+    return s
+
+
+def wrap(text: str, width: int) -> list[str]:
+    lines, cur = [], ""
+    for word in text.split():
+        if cur and len(cur) + 1 + len(word) > width:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = f"{cur} {word}".strip()
+    return lines + [cur]
+
+
+def verdicts() -> Svg:
+    tiles = [
+        ("PROVEN", "There was no illusion.", "Holds for every input within the stated scope."),
+        ("VIOLATED", "The seam is visible.", "One concrete, replayed input where the code betrays its spec."),
+        ("CHECKED_INSTANCE", "Real, and only this.", "This config, plan or policy input is checked. No claim beyond it."),
+        ("INCONCLUSIVE", "Sight ran out.", "KAI looked, could not see through this one, and says so."),
+        ("UNSUPPORTED", "Outside its sight.", "KAI declines instead of casting an illusion of its own."),
+    ]
+    W, H, pad, gap = 1280, 252, 0, 16
+    tw = (W - 2 * pad - 4 * gap) / 5
+    s = Svg(W, H, "What the seal reveals",
+            " ".join(f"{v}: {a} {b}" for v, a, b in tiles))
+    for i, (v, head, body) in enumerate(tiles):
+        x = pad + i * (tw + gap)
+        hot = v == "VIOLATED"
+        s.add(f'<rect x="{x + .5:.1f}" y=".5" width="{tw - 1:.1f}" height="{H - 1}" rx="12" '
+              f'fill="{"#160909" if hot else BG}" stroke="{RED_DARK if hot else LINE}"/>')
+        pw = mono_w(v, 13, 1) + 22
+        px, py = x + 20, 24
+        if hot:
+            s.add(f'<rect x="{px:.1f}" y="{py}" width="{pw:.1f}" height="26" rx="4" fill="{RED}"/>')
+            fill = "#FFFFFF"
+        elif v == "PROVEN":
+            s.add(f'<rect x="{px + .5:.1f}" y="{py + .5}" width="{pw:.1f}" height="25" rx="4" fill="none" stroke="{ZINC1}"/>')
+            fill = ZINC1
+        else:
+            dash = ' stroke-dasharray="3 3"' if v == "INCONCLUSIVE" else ""
+            s.add(f'<rect x="{px + .5:.1f}" y="{py + .5}" width="{pw:.1f}" height="25" rx="4" fill="none" '
+                  f'stroke="#3F3F46"{dash}/>')
+            fill = ZINC4
+        s.text(f"{px + 11:.1f}", py + 18, v, "mono7", 13, fill, ls=1)
+        s.text(f"{px:.1f}", 100, head, "inter6", 19, RED_SOFT if hot else ZINC1)
+        for j, line in enumerate(wrap(body, 26)):
+            s.text(f"{px:.1f}", 136 + j * 22, line, "inter4", 15, ZINC3 if hot else ZINC4)
+        s.text(f"{px:.1f}", H - 24, f"0{i + 1}", "mono5", 12, RED_DARK if not hot else RED, ls=2)
+    return s
+
+
+CREED = [
+    "Every illusion is built from what you already believe.",
+    "A passing test is the illusion agreeing with itself.",
+    "Correct is not what you accept. It is what survives being questioned.",
+    "The caster cannot be the one who breaks the spell.",
+    "Show the seam, or say you could not find it. Never pretend there was none.",
+    "Knowing where your sight ends is also a kind of sight.",
+]
+
+
+def creed() -> Svg:
+    W, H = 1280, 560
+    s = Svg(W, H, "The creed", " ".join(CREED) + " AI generates. KAI verifies. Break the illusion of correctness.")
+    s.defs.append(
+        f'<clipPath id="round"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
+        f'<radialGradient id="glow"><stop offset="0" stop-color="{RED}" stop-opacity=".26"/>'
+        f'<stop offset="1" stop-color="{RED}" stop-opacity="0"/></radialGradient>'
+        '<filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>'
+    )
+    s.add('<g clip-path="url(#round)">')
+    s.add(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
+    s.add(f'<rect x="352" width="{W - 352}" height="430" fill="{PANEL}"/>')
+    s.add(f'<rect x="350" width="2" height="430" fill="{RED_DARK}"/>')
+    s.add(f'<circle cx="176" cy="210" r="200" fill="url(#glow)"/>')
+    s.text(176, 280, "解", "jp", 200, RED, anchor="middle", extra=' filter="url(#blur)" opacity=".5"')
+    s.text(176, 280, "解", "jp", 200, RED, anchor="middle")
+    s.text(176, 336, "KAI · RELEASE", "osw5", 22, ZINC4, anchor="middle", ls=6)
+
+    s.text(400, 70, "// THE CREED", "mono5", 14, RED_BRIGHT, ls=3)
+    s.css.append(
+        ".line{animation:rise .9s ease-out both}"
+        "@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}"
+    )
+    reduced_motion(s)
+    for i, line in enumerate(CREED):
+        y = 126 + i * 50
+        s.add(f'<g class="a line" style="animation-delay:{0.3 + i * 0.35:.2f}s">')
+        s.text(400, y, f"0{i + 1}", "mono5", 13, RED, ls=1)
+        s.text(444, y, line, "inter4", 20, ZINC1 if i in (1, 4) else ZINC3)
+        s.add("</g>")
+
+    s.add(f'<rect x="0" y="430" width="{W}" height="1" fill="{LINE}"/>')
+    s.text(48, 484, "AI GENERATES. KAI VERIFIES.", "mono7", 26, ZINC1, ls=1)
+    s.text(48, 520, "Break the illusion of correctness.", "inter4", 18, RED_SOFT)
+    s.text(W - 48, 520, "// EVIDENCE, NOT ASSUMPTIONS", "mono5", 13, ZINC5, anchor="end", ls=2)
     s.add("</g>")
     s.add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="{LINE}"/>')
     return s
 
 
 def main() -> None:
-    for name, build in (("kai-hero", hero), ("kai-catch", catch), ("kai-divider", divider), ("kai-footer", footer)):
+    builds = [("kai-hero", hero), ("kai-catch", catch), ("kai-pipeline", pipeline), ("kai-verdicts", verdicts),
+              ("kai-divider", divider), ("kai-creed", creed)]
+    builds += [(f"kai-ch{n}", lambda n=n, k=k, l=l: chapter(n, k, l)) for n, k, l in CHAPTERS]
+    for name, build in builds:
         path = OUT / f"{name}.svg"
         path.write_text(build().render(), encoding="utf-8", newline="\n")
         print(f"{path.relative_to(OUT.parent.parent)}  {path.stat().st_size / 1024:.1f} KiB")
