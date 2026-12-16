@@ -101,7 +101,11 @@ mkdir -p "${M0}/dev" "${M0}/proc" "${M0}/tmp" "${M0}/opt" \
     "z3-solver==4.13.4.0"
 
 find "${M0}" -name "__pycache__" -type d -prune -exec rm -rf {} +
-chmod -R a+rX "${M0}/opt"
+# Make the whole image readable (not writable) by the non-root service user, so the runtime
+# digest check (KAI_ENFORCE_ROOTFS_DIGEST=1) can hash every file. The Ubuntu base ships a few
+# root-only files (etc/shadow, etc/gshadow, etc/.pwd.lock); they hold no passwords. The
+# KAI-ROOTFS-V1 digest covers paths and contents, not modes, so the digests do not change.
+chmod -R a+rX "${M0}"
 
 # --- rootfs-m2-v1 = rootfs-m0-v1 + OPA 1.0.0 ------------------------------------------------
 mkdir "${M2}"

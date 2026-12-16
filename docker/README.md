@@ -43,7 +43,7 @@ docker build --build-context kai-build="$HOME/.cache/kai-build" -t kai-verifier:
   the image's absolute path (see `evidence/m5/M5-01/README.md`). Leave it at the default 0
   until the images are re-pinned.
 
-Two builds from scratch on 2026-12-12 gave the same digests:
+Three builds from scratch (two on 2026-12-12, one on 2026-12-13) gave the same digests:
 `rootfs-m0-v1` `sha256:3752c8a1…5a75fb2a`, `rootfs-m2-v1` `sha256:10825327…7d8917`.
 
 ## Run
@@ -62,6 +62,9 @@ docker run -d --name kai -p 127.0.0.1:8000:8000 \
   here: Docker Desktop's VM has no AppArmor.
 - `--security-opt systempaths=unconfined` was not needed on Docker Desktop 29.10.1.
 - Never use `--privileged`. The container runs as a non-root user and needs no capabilities.
+- Add `-e KAI_ENFORCE_ROOTFS_DIGEST=1` to re-hash each worker image before every run and
+  refuse it if its digest differs from the container's lock. The build makes every image file
+  readable by the service user so this check can run (`evidence/docker/build-20261213/`).
 - Publish to `127.0.0.1` unless the service is behind authentication. Set
   `-e KAI_API_TOKEN=<token>` to require a bearer token on the `/v1` endpoints.
 - GitHub-hosted runners: untested; they may not allow the nested user namespaces.
