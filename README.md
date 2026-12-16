@@ -1,32 +1,33 @@
 <div align="center">
 
-# KAI
+<img src="docs/assets/kai-hero.svg" width="100%" alt="KAI: The Genjutsu Breaker. AI generates. KAI verifies. A passing test suite is cracked by one counterexample and sealed with 解. Break the illusion of correctness.">
 
-### AI generates. KAI verifies.
+<br>
 
 **A formal verification service for code and configuration.**<br>
 Send an artifact and a specification. Get back a proof, a concrete counterexample, or an honest *"can't tell"*,<br>
 with the scope and assumptions of every answer spelled out.
 
-![status](https://img.shields.io/badge/status-pre--release-orange)
-![python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
-![docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)
-![engines](https://img.shields.io/badge/engines-Z3%20%C2%B7%20OpenJML%20%C2%B7%20OPA-6f42c1)
-![capabilities](https://img.shields.io/badge/capabilities-7-success)
-![license](https://img.shields.io/badge/license-MIT-blue)
-![false proofs](https://img.shields.io/badge/false%20proofs-0%20(self--assessed)-success)
+![status](https://img.shields.io/badge/status-pre--release-DC2626?style=for-the-badge&labelColor=09090C)
+![python](https://img.shields.io/badge/python-3.12-27272A?style=for-the-badge&logo=python&logoColor=F4F4F5&labelColor=09090C)
+![docker](https://img.shields.io/badge/docker-ready-27272A?style=for-the-badge&logo=docker&logoColor=F4F4F5&labelColor=09090C)
+![engines](https://img.shields.io/badge/engines-Z3%20%C2%B7%20OpenJML%20%C2%B7%20OPA-27272A?style=for-the-badge&labelColor=09090C)
+![false proofs](https://img.shields.io/badge/false%20proofs-0%20(self--assessed)-7F1D1D?style=for-the-badge&labelColor=09090C)
+![license](https://img.shields.io/badge/license-MIT-27272A?style=for-the-badge&labelColor=09090C)
 
-[Quick start](#quick-start) · [See it catch a bug](#see-it-catch-a-bug) · [How it works](#how-it-works) · [Capabilities](#registered-capabilities-and-verified-boundaries-m1m4-release) · [API](#endpoints-kai-api-v1-contract_version-10) · [Docker guide](docker/README.md) · [Genesis](GENESIS.md)
-
-*Break the illusion of correctness.* · **[解 Read the Genesis →](GENESIS.md)**
+<sub>**[01 · THE ILLUSION](#why-kai)** &nbsp;//&nbsp; **[02 · THE RELEASE](#see-it-catch-a-bug)** &nbsp;//&nbsp; **[03 · THE BREAKER](#how-it-works)** &nbsp;//&nbsp; **[04 · THE SEAL](#verdicts)** &nbsp;//&nbsp; **[05 · BREAK ONE](#quick-start)** &nbsp;//&nbsp; **[THE MANUAL](#status-and-scope)** &nbsp;//&nbsp; **[解 GENESIS](GENESIS.md)**</sub>
 
 </div>
 
----
+<br>
+
+<img src="docs/assets/kai-ch01.svg" width="100%" alt="01 // The illusion: A passing test is the illusion agreeing with itself.">
 
 ## Why KAI
 
-AI writes code faster than anyone can review it. Tests show that code works on the inputs someone thought to try. KAI checks it against a specification for **every input the model covers**, and when the property fails, it hands back the input that breaks it.
+AI-generated code arrives fluent and confident. The tests pass, the reviewer nods, and the diff looks like every other diff that turned out fine. *Nothing in what you see is false, but what you see isn't everything that's true.*
+
+Tests show that code works on the inputs someone thought to try. KAI checks it against a specification for **every input the model covers**, and when the property fails, it hands back the input that breaks it.
 
 | | |
 |---|---|
@@ -37,9 +38,18 @@ AI writes code faster than anyone can review it. Tests show that code works on t
 | **Reproducible evidence** | Reports carry hashes of the artifact, spec, input bundle and worker image, so a result can be traced back to exactly what was checked. |
 | **Built for CI** | One HTTP call, and a gate script that turns the report into an exit code for your pipeline. |
 
+<br>
+
+<img src="docs/assets/kai-ch02.svg" width="100%" alt="02 // The release: Ask what it would take to make it fail, and then look.">
+
 ## See it catch a bug
 
 A multi-tenant query must only return rows that belong to the caller's tenant. Here are three variants, verified through the HTTP API inside the container:
+
+<img src="docs/assets/kai-catch.svg" width="100%" alt="Three versions of a multi-tenant query: the plain tenant filter is PROVEN; adding OR tenant_id = '' is VIOLATED with a witness; wrapping it in a CTE is UNSUPPORTED.">
+
+<details>
+<summary>The three queries as text</summary>
 
 ```sql
 SELECT id FROM orders WHERE tenant_id = :t
@@ -53,7 +63,9 @@ SELECT id FROM orders WHERE tenant_id = :t
 -- UNSUPPORTED   CTEs are outside the verified boundary, so KAI refuses to guess
 ```
 
-The `VIOLATED` report includes the exact counterexample, already validated against the query:
+</details>
+
+The `VIOLATED` report shows the seam: the exact counterexample, already replayed against the query.
 
 ```json
 {
@@ -72,6 +84,45 @@ The `VIOLATED` report includes the exact counterexample, already validated again
 
 Full report: [evidence/docker/build-20261212/review-cases/sql_empty_string_bypass.container.json](evidence/docker/build-20261212/review-cases/sql_empty_string_bypass.container.json).
 
+<br>
+
+<img src="docs/assets/kai-ch03.svg" width="100%" alt="03 // The breaker stands apart: The caster cannot be the one who breaks the spell.">
+
+## How it works
+
+A model that grades its own code is still inside its own technique, and so is a test suite written by the same hand. KAI doesn't trust the generator, the author of the tests, or itself.
+
+<img src="docs/assets/kai-pipeline.svg" width="100%" alt="The caster submits an artifact and a spec with POST /v1/verifications. In a sealed run with fresh namespaces, no network, a read-only rootfs and a digest-pinned toolchain, the KAI API admits the request, an engine (Z3, OpenJML, OPA, sqlglot) decides, and every counterexample is replayed. The verdict report feeds a CI gate that exits 0, 1 or 2.">
+
+1. **Admit.** The API validates the request against the v1 contract and its size limits, then routes it to a capability.
+2. **Decide.** The capability's engine runs in a fresh sandbox: new user, mount, network and PID namespaces (`unshare` + `pivot_root`), no network, and a read-only, digest-pinned toolchain.
+3. **Replay.** Every counterexample is checked again, independently, before it is reported.
+4. **Gate.** The report carries hashes of everything that was checked, and the CI gate turns it into an exit code.
+
+<br>
+
+<img src="docs/assets/kai-ch04.svg" width="100%" alt="04 // What the seal reveals: Knowing where your sight ends is also a kind of sight.">
+
+## Verdicts
+
+When the illusion breaks, KAI tells you only what it saw, and nothing it didn't.
+
+<img src="docs/assets/kai-verdicts.svg" width="100%" alt="PROVEN: there was no illusion. VIOLATED: the seam is visible. CHECKED_INSTANCE: real, and only this. INCONCLUSIVE: sight ran out. UNSUPPORTED: outside its sight.">
+
+| Verdict | Meaning |
+|---|---|
+| `PROVEN` | The property holds for every input within the stated scope. |
+| `VIOLATED` | A concrete, independently validated counterexample exists. |
+| `CHECKED_INSTANCE` | This concrete configuration, plan or policy input satisfies the rules. This is not a proof over all inputs. |
+| `INCONCLUSIVE` | The engine could not decide, for example on a timeout, an unknown value or missing evidence. |
+| `UNSUPPORTED` | The input is outside the capability's verified boundary, so KAI declines it instead of guessing. |
+
+A verifier that always has an answer is just another genjutsu. A `PROVEN` that wasn't earned would be KAI casting the very illusion it exists to break, so KAI fails closed.
+
+<br>
+
+<img src="docs/assets/kai-ch05.svg" width="100%" alt="05 // Break one yourself: Correct is not what you accept. It is what survives being questioned.">
+
 ## Quick start
 
 With Docker, there's nothing else to install. Build the image once; [docker/README.md](docker/README.md) lists the four pinned artifacts the build needs.
@@ -88,27 +139,8 @@ curl -sS -X POST http://127.0.0.1:8000/v1/verifications \
 
 To run without Docker on Windows 11 with WSL2, see [Prerequisites and worker images](#prerequisites-and-worker-images) and [Start the service](#start-the-service).
 
-## How it works
-
-```mermaid
-flowchart LR
-    A["Artifact + spec<br/>(SQL, Java, Rego, Terraform, ...)"] -->|POST /v1/verifications| B["KAI API<br/>validation · limits · cache"]
-    B --> C["Isolated worker<br/>unshare + pivot_root<br/>no network · read-only rootfs"]
-    C --> D{"Engine<br/>Z3 · OpenJML · OPA<br/>sqlglot · plan / config checks"}
-    D --> E["Witness audit<br/>replay every counterexample"]
-    E --> F["Report<br/>PROVEN · VIOLATED · CHECKED_INSTANCE<br/>INCONCLUSIVE · UNSUPPORTED"]
-    F --> G["CI gate<br/>exit 0 / 1 / 2"]
-```
-
-| Verdict | Meaning |
-|---|---|
-| `PROVEN` | The property holds for every input within the stated scope. |
-| `VIOLATED` | A concrete, independently validated counterexample exists. |
-| `CHECKED_INSTANCE` | This concrete configuration, plan or policy input satisfies the rules. This is not a proof over all inputs. |
-| `INCONCLUSIVE` | The engine could not decide, for example on a timeout, an unknown value or missing evidence. |
-| `UNSUPPORTED` | The input is outside the capability's verified boundary, so KAI declines it instead of guessing. |
-
----
+<br>
+<img src="docs/assets/kai-divider.svg" width="100%" alt="The manual">
 
 ## Status and scope
 
@@ -346,4 +378,13 @@ These launch the worker inside WSL.
 
 KAI is released under the [MIT License](LICENSE).
 
-The worker images bundle third-party tools under their own licenses, including Z3, OpenJML, OPA and the pinned Python packages. Those licenses apply to the tools themselves.
+The worker images bundle third-party tools under their own licenses, including Z3, OpenJML, OPA and the pinned Python packages. Those licenses apply to the tools themselves. The README art in [docs/assets/](docs/assets/) is generated by [build_art.py](docs/assets/build_art.py) and embeds subsets of Oswald, JetBrains Mono, Inter and Noto Serif JP, all under the SIL Open Font License.
+
+<br>
+<img src="docs/assets/kai-creed.svg" width="100%" alt="The creed. Every illusion is built from what you already believe. A passing test is the illusion agreeing with itself. Correct is not what you accept; it is what survives being questioned. The caster cannot be the one who breaks the spell. Show the seam, or say you could not find it; never pretend there was none. Knowing where your sight ends is also a kind of sight. AI generates. KAI verifies.">
+
+<div align="center">
+
+**[解 &nbsp;Read the Genesis →](GENESIS.md)**
+
+</div>
