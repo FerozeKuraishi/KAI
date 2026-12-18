@@ -1,0 +1,13 @@
+{
+  "id": "review_storage",
+  "provider": "ollama",
+  "model": "granite4.2:8b",
+  "num_ctx": 16384,
+  "num_predict": 1200,
+  "temperature": 0,
+  "think": false,
+  "context_files": [
+    "tools/workbench/storage.py"
+  ],
+  "task": "Perform a concise security & correctness code review of tools/workbench/storage.py. Check strictly for: (a) thread-safety or lock deadlocks, (b) path traversal or Windows filename issues in custom case CRUD, (c) crashes on empty/missing history or malformed report payloads, (d) CSV formula injection or quoting bugs, (e) percentile/metrics edge cases. List only concrete findings or 'NO BLOCKING DEFECTS' in under 250 words."
+}

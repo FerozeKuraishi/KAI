@@ -285,7 +285,7 @@
     const tbody = document.getElementById("dash-history-tbody");
     if (!tbody) return;
     if (!runs.length) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">No runs recorded yet. Click Verify Live or Run Filtered Cases Live to start measuring.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">No runs recorded yet. Run verification in the workbench or start a batch in Test suite.</td></tr>`;
       return;
     }
     tbody.innerHTML = runs
@@ -380,37 +380,53 @@
       window.location.href = `/api/history/export?format=${encodeURIComponent(fmt)}&engine=${encodeURIComponent(engine)}&source=${encodeURIComponent(source)}`;
     },
 
-    saveCurrentAsCustomCase: async function () {
-      if (typeof window.buildRequestFromForm !== "function") return;
-      let req;
+    saveCurrentAsCustomCase: function () {
+      let request;
       try {
-        req = window.buildRequestFromForm();
+        request = window.buildRequestFromForm();
       } catch (err) {
-        alert(`Cannot save invalid JSON request: ${err.message}`);
+        document.getElementById("raw-error").textContent = err.message;
+        document.getElementById("raw-request-editor").focus();
         return;
       }
-      const defaultTitle = (req.obligations && req.obligations[0]?.description) || req.artifact?.entrypoint || "Custom KAI Case";
-      const title = prompt("Name for this custom test case:", defaultTitle);
-      if (!title || !title.trim()) return;
-      const notes = prompt("Optional notes (what invariant or bug this tests):", "") || "";
 
-      const resp = await fetch("/api/custom-cases", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim(),
-          capability: window.currentDomain || req.options?.engine || "custom",
-          notes,
-          request: req,
-        }),
-      });
-      const data = await resp.json();
-      if (!resp.ok) {
-        alert(`Save failed: ${data.detail || resp.status}`);
-        return;
-      }
-      await this.refreshCustomCasesSafe();
-      setStatusMessage(`Saved custom case: ${data.case.title}`, false);
+      const dialog = document.getElementById("save-dialog");
+      const form = document.getElementById("case-form");
+      const title = document.getElementById("case-name");
+      const notes = document.getElementById("case-notes");
+      const error = document.getElementById("save-error");
+      title.value = document.getElementById("input-subtitle").textContent;
+      notes.value = error.textContent = "";
+      dialog.showModal();
+      title.select();
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const submit = form.querySelector("[type=submit]");
+        submit.disabled = true;
+        try {
+          const resp = await fetch("/api/custom-cases", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: title.value.trim(), notes: notes.value.trim(),
+              capability: window.currentDomain || request.options?.engine || "custom",
+              request,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw Error(data.detail || resp.status);
+          await this.refreshCustomCasesSafe();
+          if (dialog.open) {
+            dialog.close();
+            window.onCaseSaved(data.case);
+          }
+          setStatusMessage(`Saved ${data.case.title}`, false);
+        } catch (err) {
+          error.textContent = `Could not save the case. ${err.message}`;
+        } finally {
+          submit.disabled = false;
+        }
+      };
     },
 
     deleteCustomCase: async function (caseId) {

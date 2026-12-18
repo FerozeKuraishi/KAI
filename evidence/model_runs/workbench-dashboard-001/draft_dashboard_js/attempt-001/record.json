@@ -1,0 +1,34 @@
+{
+  "id": "draft_dashboard_js",
+  "provider": "ollama",
+  "attempt_dir": "draft_dashboard_js/attempt-001",
+  "started_at": "2026-12-18T03:39:39+00:00",
+  "model": "qwen2.5-coder:14b",
+  "model_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "options": {
+    "num_ctx": 16384,
+    "num_predict": 4096,
+    "temperature": 0
+  },
+  "think": null,
+  "system_prompt_sha256": "sha256:dc925e84d905cd7f2d78a703a798215ef2f0f6697b840ffb9d4ed38785037a15",
+  "dispatcher_sha256": "sha256:3795f1dfec6d0e3965636548a91e60743ef8a3088643c67d47b1706fc5b9cfca",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "snippet:CSS theme variables from index.html": "sha256:c0fb11291fc3b6aa9cd7be30e06e4b5fd6d25bb653debab31bffee853bfb6a75",
+    "snippet:Workbench backend JSON API endpoints": "sha256:0de8bae5c0d5207af8312a1d54fe270cd98cd5b206285ad24798483fc10e65cb",
+    "snippet:Expected HTML element IDs and globals": "sha256:e3f0929086382a48921ca7bef971e5b8368269c866f451c5bc539972a8545e0b"
+  },
+  "prompt_sha256": "sha256:026f56b89132aa844ae2248867ff517132d2ffbd3925aa6de76143741cbecfa9",
+  "estimated_prompt_tokens": 1107,
+  "wall_seconds": 107.6,
+  "reply_model": "qwen2.5-coder:14b",
+  "reply_sha256": "sha256:81be3e7727be04fc19b545b58fb2c73c7cf505432a647bdf397ac533bc1d8b69",
+  "prompt_eval_count": 952,
+  "eval_count": 2154,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 107.6,
+  "draft": "draft.javascript",
+  "draft_sha256": "sha256:a92b1b2178c2d835c36db32a501901ea578c0b9da5fa039bef617b47ad5d1540"
+}

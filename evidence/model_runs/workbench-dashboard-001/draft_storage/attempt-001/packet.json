@@ -1,0 +1,18 @@
+{
+  "id": "draft_storage",
+  "provider": "ollama",
+  "model": "qwen2.5-coder:14b",
+  "num_ctx": 16384,
+  "num_predict": 4096,
+  "temperature": 0,
+  "context_files": [
+    "tools/workbench/server.py"
+  ],
+  "facts": [
+    "KAI verification reports return overall_status in {PROVEN, CHECKED_INSTANCE, VIOLATED, POTENTIAL_VIOLATION, BOUNDED_VERIFIED, INCONCLUSIVE, UNSUPPORTED, ERROR}.",
+    "A typical report has results[0] with keys assurance, reason, witness_validated, and evidence with artifact_hash, spec_hash, engine, elapsed_ms, worker_image_id.",
+    "This module must use Python 3.11+ standard library only: csv, io, json, math, os, re, threading, time, uuid, datetime, pathlib."
+  ],
+  "task": "Write tools/workbench/storage.py implementing WorkbenchStore(data_dir: Path). Requirements:\n1. Thread-safe (threading.Lock) JSONL run history at data_dir / 'history.jsonl' and custom cases dir at data_dir / 'custom_cases'.\n2. Safe ID validator validate_case_id(case_id: str) -> str enforcing ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ and rejecting traversal, trailing dot, or Windows reserved names (CON/PRN/AUX/NUL/COM1..9/LPT1..9) with ValueError.\n3. append_run(request_obj: dict | None, http_status: int, roundtrip_ms: float, cache: str, provenance_key: str, report: Any, *, label: str = '', case_id: str = '', source: str = 'live') -> dict: extracts engine (from report.evidence.engine or request.options.engine), artifact_kind, entrypoint, overall_status, assurance (results[0].assurance), all_proven, witness_validated (results[0].witness_validated), worker_ms (evidence.elapsed_ms), artifact_hash, spec_hash, reason (results[0].reason or report.detail or report.error). Store compact report_summary (overall_status, summary, results without huge stdout, limitations) + request, generate unique run_id + UTC timestamp_utc, append one JSON line atomically under lock, and return saved run record.\n4. list_runs(limit: int = 200, engine: str | None = None, status: str | None = None, source: str | None = None) -> list[dict] returning newest-first.\n5. clear_runs() -> int truncating history.jsonl and returning count cleared.\n6. compute_metrics(runs: list[dict]) -> dict returning:\n   - total_runs, verdict_counts (all 8 statuses initialized to 0),\n   - cache_hits, cache_hit_rate, violated_count, witnesses_validated, witness_valid_rate,\n   - http_latency_ms and worker_latency_ms each with {count, p50, p95, max, mean} using deterministic nearest-rank percentile on sorted numeric values (all None when count == 0),\n   - by_capability: {engine: {count, proven, violated, checked_instance, inconclusive, unsupported, error, http_p50_ms, http_p95_ms, worker_p50_ms}},\n   - timeline: up to 50 most recent runs in chronological order [{run_id, timestamp_utc, label, engine, overall_status, http_ms, worker_ms, cache}].\n7. export_runs_csv(runs: list[dict]) -> str using csv.writer with header: run_id,timestamp_utc,source,case_id,label,engine,artifact_kind,entrypoint,overall_status,assurance,all_proven,witness_validated,cache,worker_ms,http_ms,artifact_hash,spec_hash,reason.\n8. Custom cases CRUD: list_custom_cases() -> list[dict], save_custom_case(title: str, capability: str, request_obj: dict, notes: str = '', case_id: str | None = None) -> dict (validates title non-empty and request_obj has artifact, specification, obligations, options; atomic write via .tmp + os.replace), delete_custom_case(case_id: str) -> bool.\nReturn one ```python block.",
+  "extract": "python"
+}

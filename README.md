@@ -209,7 +209,8 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/ready   # 200
 
 - `--security-opt seccomp=unconfined` is required. Docker's default seccomp profile blocks `unshare`, `mount` and `pivot_root`, and `/ready` then returns 503 for every capability. Do not use `--privileged`.
 - The image records the digests it built in its own `/app/worker/image-lock.json`. These do not match the repository lock yet (`rootfs-m0-v1` `sha256:3752c8a1…`, `rootfs-m2-v1` `sha256:10825327…`); re-pinning waits for M5-01 review.
-- `docker compose up -d` starts the verifier on port 8000 and the workbench UI on port 8080, using the same image and options ([docker-compose.yml](docker-compose.yml)).
+- `docker compose up -d` starts the verifier on port 8000 and the [workbench](http://127.0.0.1:8080) on port 8080. After changing the UI, rebuild its image with `docker compose up -d --build kai-workbench`. See [docker-compose.yml](docker-compose.yml).
+- In the workbench, open **Quick guide** for the credit approval walkthrough. Hover, focus or tap the question marks in Input and Output for help. Pick a case using the title, then select **Run verification** or press Ctrl+Enter (⌘+Enter on Mac). The workbench stores submitted requests in its local history. See the [UX handoff plan](docs/WORKBENCH_UX_PLAN.md) for follow-up work and browser checks.
 - Build evidence from 2026-12-12 (98 tests passing in the container, `/ready` results) is in [evidence/docker/build-20261212/](evidence/docker/build-20261212/).
 
 ## Authentication and limits

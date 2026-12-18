@@ -1,0 +1,38 @@
+EXCERPT CSS theme variables from index.html
+<<<
+--bg, --surface, --surface-2, --surface-3, --border, --text, --muted, --primary, --green, --blue, --red, --amber, --mono
+>>>
+
+EXCERPT Workbench backend JSON API endpoints
+<<<
+GET /api/metrics?engine=&source= -> {total_runs, verdict_counts, cache_hits, cache_hit_rate, violated_count, witnesses_validated, witness_valid_rate, http_latency_ms:{count,p50,p95,max,mean}, worker_latency_ms:{count,p50,p95,max,mean}, by_capability:{engine:{count,proven,violated,checked_instance,inconclusive,unsupported,error,http_p50_ms,http_p95_ms,worker_p50_ms}}, timeline:[{run_id,timestamp_utc,label,engine,overall_status,http_ms,worker_ms,cache}]}
+GET /api/history?limit=200&engine=&status=&source= -> {runs:[...]}
+DELETE /api/history -> {cleared: N}
+GET /api/history/export?format=csv|json&engine=&status=&source= -> file download
+GET /api/custom-cases -> {cases:[{case_id,title,capability,notes,created_at,updated_at,request}]}
+POST /api/custom-cases body:{title,capability,notes,request,case_id?} -> {case:{...}}
+DELETE /api/custom-cases/{case_id} -> {deleted:true}
+>>>
+
+EXCERPT Expected HTML element IDs and globals
+<<<
+IDs: #dash-count-badge, #dash-engine-filter, #dash-source-filter, #dash-kpis, #dash-verdict-chart, #dash-cap-chart, #dash-timeline-chart, #dash-diff-a, #dash-diff-b, #dash-diff-out, #dash-history-tbody.
+Globals on window: window.buildRequestFromForm(), window.loadRunRequestIntoEditor(run), window.refreshCustomCases(), window.CUSTOM_CASES (array), window.currentDomain (string).
+>>>
+
+TASK:
+Write standalone offline browser JavaScript tools/workbench/static/dashboard.js (zero external libraries) attaching window.KaiDashboard with:
+- init(): calls refreshBadge() and refreshCustomCasesSafe()
+- refreshBadge(): fetches /api/history?limit=1 and /api/metrics to update #dash-count-badge with total_runs
+- refresh(): fetches /api/metrics (with #dash-engine-filter and #dash-source-filter) and /api/history?limit=200 (preserving values), updates #dash-count-badge, renders:
+  1) #dash-kpis (Total Runs, Proven/Checked/Violated, Witness Valid Rate, Cache Hit Rate, p50/p95 HTTP & Worker Latency)
+  2) #dash-verdict-chart (inline SVG/CSS horizontal bars by verdict)
+  3) #dash-cap-chart (per-capability p50/p95 bars + breakdown table)
+  4) #dash-timeline-chart (inline SVG bar/sparkline chart with <title> tooltips over timeline)
+  5) comparator selectors #dash-diff-a, #dash-diff-b and #dash-diff-out showing verdict change, delta http_ms, delta worker_ms, artifact_hash & spec_hash equality/diff, and diagnosis reasons (plus onchange handler renderDiff())
+  6) #dash-history-tbody newest-first rows with Load Input -> button calling window.loadRunRequestIntoEditor(run)
+- clearHistory(): confirms and calls DELETE /api/history then refresh()
+- exportData(fmt): triggers download of /api/history/export?format=fmt with active filters
+- saveCurrentAsCustomCase(): prompts for title and optional notes, calls POST /api/custom-cases with window.buildRequestFromForm() and window.currentDomain, calls window.refreshCustomCases?.(), shows confirmation alert/status
+- deleteCustomCase(caseId): confirms and calls DELETE /api/custom-cases/{caseId} then window.refreshCustomCases?.()
+Use an esc() HTML-escaping helper on all interpolated strings. Return one ```javascript block.

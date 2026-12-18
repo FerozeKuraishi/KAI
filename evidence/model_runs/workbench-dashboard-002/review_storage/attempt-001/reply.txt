@@ -1,0 +1,17 @@
+Thread-safety: All public mutable state accesses use `self._lock` consistently (`append_run`, `_read_all_runs_locked`, `list_custom_cases`, `save_custom_case`, `delete_custom_case`). Lock scope is minimal and reentrant only within same thread (no nested lock acquisition observed), so no deadlock risk.
+
+Path traversal / Windows filename: `validate_case_id` rejects `..`, trailing `.`, `/`, `\`, and checks against `WINDOWS_RESERVED`. `_slugify_title` calls `validate_case_id` on the candidate. Filenames use `{cid}.json` where `cid` passes validation; no user-controlled path components are joined unsafely. Safe.
+
+Crashes on empty/missing history or malformed reports:  
+- `_read_all_runs_locked` handles missing file (`is_file()` check) and JSON decode errors (`continue`).  
+- `append_run` safely extracts fields with `.get()` and type guards; `overall_status` defaults to `"ERROR"` for non-200 HTTP.  
+- `compute_metrics` initializes counters and dicts; loops skip non-numeric latency values. No crash on empty `runs`.  
+- `list_custom_cases` catches `OSError`/`JSONDecodeError`.  
+- `save_custom_case` validates `request_obj` structure before use.  
+Robust to empty/missing payloads.
+
+CSV formula injection / quoting: Uses `csv.writer` with default quoting (only quotes fields containing delimiter/quote/newline). Writes only data from `run` fields (strings/numbers); no user input is written unsafely. No formula injection vector. Safe.
+
+Percentile / metrics edge cases: `_nearest_rank_percentile` uses `max(0, min(len-1, ceil(pct*len)-1))`, clamping prevents index error. `_compute_latency_stats` returns `None` for `p50/p95/max/mean` when `values` empty. `compute_metrics` guards division by zero for `cache_hit_rate` and `witness_valid_rate` (returns `0.0` or `None`). Edge cases handled.
+
+NO BLOCKING DEFECTS

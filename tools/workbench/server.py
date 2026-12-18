@@ -21,6 +21,7 @@ from typing import Any
 import anyio
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from tools.workbench.repair import RepairError, repair_config, run_repair
 from tools.workbench.storage import WorkbenchStore
@@ -205,9 +206,7 @@ async def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
-@app.get("/static/dashboard.js")
-async def dashboard_js() -> FileResponse:
-    return FileResponse(STATIC_DIR / "dashboard.js", media_type="application/javascript")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 @app.get("/api/status")

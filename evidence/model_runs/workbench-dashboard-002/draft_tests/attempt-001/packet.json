@@ -1,0 +1,20 @@
+{
+  "id": "draft_tests",
+  "provider": "ollama",
+  "model": "qwen2.5-coder:14b",
+  "num_ctx": 16384,
+  "num_predict": 3072,
+  "temperature": 0,
+  "context_files": [
+    "tools/workbench/storage.py",
+    "tests/test_workbench_client.py"
+  ],
+  "facts": [
+    "tools.workbench.server exposes app, _upstream_request(method, path, raw_body=None, timeout_s=65.0) returning (status_code, resp_headers, parsed_body, elapsed_ms).",
+    "tools.workbench.server respects KAI_WORKBENCH_DATA_DIR environment variable for WorkbenchStore.",
+    "Routes in tools.workbench.server: POST /api/verify (returns http_status, roundtrip_ms, cache, provenance_key, contract_version, report, run_id), GET /api/custom-cases ({total, cases}), POST /api/custom-cases ({case}, 422 on ValueError), DELETE /api/custom-cases/{case_id} ({deleted: true}, 422 on invalid id, 404 on missing), GET /api/history ({runs}), DELETE /api/history ({cleared}), GET /api/metrics (compute_metrics output), GET /api/history/export?format=csv|json.",
+    "Sample request file exists at evaluation/cases/dev_sql_01_tenant_ok.json and dev_sql_02_or_public_bypass.json."
+  ],
+  "task": "Write tests/test_workbench_dashboard.py using pytest and FastAPI TestClient. Cover:\n1. WorkbenchStore persistence across re-instantiation (history.jsonl and custom_cases).\n2. compute_metrics on empty list (total_runs=0, all latencies None, witness_valid_rate None) and mixed runs (PROVEN + VIOLATED with witness_validated=True, cache HIT/MISS, verifying p50/p95 nearest-rank math and by_capability).\n3. export_runs_csv quoting (commas/quotes in reason field) and expected header columns.\n4. validate_case_id rejecting traversal and Windows reserved names ('../bad', 'a/b', 'CON', 'x.').\n5. HTTP integration via TestClient with monkeypatch on KAI_WORKBENCH_DATA_DIR (tmp_path) and wb_server._upstream_request returning realistic PROVEN and VIOLATED reports: test POST/GET/DELETE /api/custom-cases, POST /api/verify appending to /api/history and /api/metrics, /api/history/export?format=csv and format=json, and DELETE /api/history.\nReturn one ```python block.",
+  "extract": "python"
+}

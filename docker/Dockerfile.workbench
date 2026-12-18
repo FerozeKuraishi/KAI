@@ -19,7 +19,7 @@ RUN pip install --no-cache-dir -c /tmp/constraints.txt fastapi uvicorn \
 
 RUN groupadd -g 10001 kai \
     && useradd -u 10001 -g 10001 -m -d /home/kai -s /usr/sbin/nologin kai \
-    && mkdir -p /app/tools /data/workbench \
+    && mkdir -p /app/tools /app/scripts /data/workbench \
     && chown -R 10001:10001 /app /data/workbench
 
 COPY --chown=10001:10001 tools/__init__.py /app/tools/__init__.py
