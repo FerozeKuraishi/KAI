@@ -136,6 +136,26 @@ Note: Do not run `docker compose up -d --build` without a service name unless `~
 is populated for rebuilding `kai-verifier:dev`. Compose mounts named volume `kai-workbench-data` at
 `/data/workbench` plus read-only `./evaluation` and `./evidence/m3`.
 
+### Optional: repair drafting (fix-and-resubmit loop)
+
+On a `VIOLATED` or `POTENTIAL_VIOLATION` result, the Live tab offers **Draft a repair from this
+counterexample**. The Workbench sends the artifact, the read-only specification and the
+counterexamples through `scripts/model_dispatch.py`. The reply is shown as `PROPOSED`;
+**Load draft & re-verify** replaces only the artifact file and re-runs KAI, and history records
+that run with source `repair`. Nothing is accepted until KAI reports `PROVEN`.
+
+The model is chosen on the server only, through environment variables passed by Compose:
+
+| Variable | Meaning |
+|---|---|
+| `KAI_REPAIR_MODEL` | Model name, for example a Claude, Gemini or Ollama model. Empty: no model call; the UI shows the exact prompt to copy into any model, and a box to paste the corrected file back. |
+| `KAI_MODEL_PROVIDER` | Optional: `ollama`, `openai`, `anthropic` or `gemini` (otherwise inferred from the model name). |
+| `KAI_MODEL_HOST` | Optional base URL, for local servers. |
+| `KAI_MODEL_API_KEY` | Key for a cloud provider. |
+
+Drafts and prompts are kept under `/data/workbench/repair_runs/`. Terraform plans and ORM
+captures are generated output, so the loop asks you to fix their source instead.
+
 ### Run UI standalone against a host or WSL verifier
 
 ```bash

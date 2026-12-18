@@ -502,6 +502,7 @@
               <option value="">All Sources</option>
               <option value="live">Live Editor</option>
               <option value="batch">Batch Runner</option>
+              <option value="repair">Repair Loop</option>
             </select>
             <button class="btn" onclick="window.KaiDashboard?.refresh()">Refresh</button>
             <button class="btn" onclick="window.KaiDashboard?.exportData('csv')">Export CSV</button>
@@ -786,6 +787,7 @@
 
     function loadRequestObjectIntoEditor(reqObj, subtitle, cid = null, capOverride = null) {
       currentCaseId = cid;
+      repairRound = 0;
       const inferredCap = capOverride || reqObj?.artifact?.kind || "openjml";
       currentDomain = inferredCap === "z3_expression" ? "z3_constraints" : inferredCap;
       window.currentDomain = currentDomain;
@@ -986,6 +988,117 @@
     }
     window.buildRequestFromForm = buildRequestFromForm;
 
+    // ---- Fix-and-resubmit loop -------------------------------------------------------
+    // A model draft is only PROPOSED. It replaces the artifact file (never the spec) and is
+    // immediately re-verified; only KAI's verdict on that re-run counts.
+    const REPAIRABLE_KINDS = ["java", "sql", "rego", "z3_expression", "configuration"];
+    let LAST_VERIFY = null;      // { reqPayload, report } of the most recent live run
+    let PENDING_DRAFT = null;    // draft text waiting to be loaded
+    let nextRunSource = "live";  // "repair" for the run that re-verifies a draft
+    let repairRound = 0;
+
+    function repairButtonHtml(kind, status) {
+      if (!["VIOLATED", "POTENTIAL_VIOLATION"].includes(status)) return "";
+      if (!REPAIRABLE_KINDS.includes(kind)) {
+        return `<div class="next-step">This artifact is generated output, so KAI cannot draft a fix for it here: fix its source, regenerate it, and verify again.</div>`;
+      }
+      return `
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button id="repair-btn" class="btn" onclick="requestRepair()">⟲ Draft a repair from this counterexample</button>
+          <span style="font-size:11.5px;color:var(--muted);">The draft stays PROPOSED until KAI re-verifies it.${repairRound ? ` Repair round ${repairRound} so far.` : ""}</span>
+        </div>
+        <div id="repair-out"></div>`;
+    }
+
+    async function requestRepair() {
+      const out = document.getElementById("repair-out");
+      const btn = document.getElementById("repair-btn");
+      if (!out || !LAST_VERIFY) return;
+      btn.disabled = true;
+      out.innerHTML = `<div class="next-step">Drafting a repair from the counterexample…</div>`;
+      try {
+        const resp = await fetch("/api/repair", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ request: LAST_VERIFY.reqPayload, report: LAST_VERIFY.report })
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          out.innerHTML = `<div class="next-step" style="border-color:var(--amber);"><strong>Cannot draft a repair:</strong> ${esc(data.detail || resp.status)}</div>`;
+          return;
+        }
+        renderRepairResult(data);
+      } catch (err) {
+        out.innerHTML = `<div class="next-step" style="border-color:var(--red);"><strong>Repair request failed:</strong> ${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderRepairResult(data) {
+      const out = document.getElementById("repair-out");
+      const manual = `
+        <div style="margin-top:8px;">
+          <div class="field-lbl">Or paste a corrected ${esc(data.artifact_path)} from any model or editor:</div>
+          <textarea id="repair-paste" class="field" style="width:100%;min-height:120px;font-family:var(--mono);font-size:12px;"></textarea>
+          <button class="btn" style="margin-top:6px;" onclick="applyRepairDraft(document.getElementById('repair-paste').value)">Load pasted file &amp; re-verify</button>
+        </div>`;
+      if (data.state === "PROPOSED" && data.draft) {
+        PENDING_DRAFT = data.draft;
+        out.innerHTML = `
+          <div class="step-box" style="margin-top:8px;border-style:dashed;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:13px;">Repair draft for ${esc(data.artifact_path)}</strong>
+              <span class="badge" style="color:var(--amber);">PROPOSED · not verified</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Drafted by ${esc(data.model)} via ${esc(data.provider)} (packet ${esc(data.packet_id)}). Loading it replaces only the artifact file; the specification is unchanged.</div>
+            <pre class="raw" style="max-height:260px;">${esc(data.draft)}</pre>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button class="btn" onclick="applyRepairDraft(PENDING_DRAFT)">Load draft &amp; re-verify →</button>
+              <button class="btn" onclick="document.getElementById('repair-out').innerHTML='';PENDING_DRAFT=null;">Discard</button>
+            </div>
+          </div>`;
+        return;
+      }
+      const why = data.state === "PREPARED"
+        ? "No repair model is configured on the Workbench server (set KAI_REPAIR_MODEL, plus a key or KAI_MODEL_HOST). Here is the exact prompt: run it in any model, then paste the corrected file below."
+        : `The model reply was not usable (${esc(data.reason || data.state)}). Here is the exact prompt to run elsewhere.`;
+      out.innerHTML = `
+        <div class="step-box" style="margin-top:8px;border-style:dashed;">
+          <div style="font-size:12.5px;margin-bottom:6px;">${why}</div>
+          <textarea id="repair-prompt" class="field" readonly style="width:100%;min-height:140px;font-family:var(--mono);font-size:11.5px;">${esc(data.prompt || "")}</textarea>
+          <button class="btn" style="margin-top:6px;" onclick="navigator.clipboard.writeText(document.getElementById('repair-prompt').value)">Copy prompt</button>
+          ${manual}
+        </div>`;
+    }
+
+    function stripFence(text) {
+      const m = String(text || "").match(/^\s*```[^\n]*\n([\s\S]*?)\n```\s*$/);
+      return m ? m[1] + "\n" : String(text || "");
+    }
+
+    function applyRepairDraft(text) {
+      const draft = stripFence(text);
+      if (!draft.trim()) return;
+      if (document.getElementById("raw-mode-toggle").checked) {
+        const raw = document.getElementById("raw-request-editor");
+        const req = JSON.parse(raw.value);
+        req.artifact.files[0].content = draft;
+        raw.value = JSON.stringify(req, null, 2);
+      } else {
+        document.getElementById("art-editor").value = draft;
+        syncRawPreview();
+      }
+      PENDING_DRAFT = null;
+      repairRound += 1;
+      nextRunSource = "repair";
+      document.getElementById("input-subtitle").textContent =
+        `Repair draft, round ${repairRound}: PROPOSED until KAI verifies it`;
+      runLiveVerification();
+    }
+    window.requestRepair = requestRepair;
+    window.applyRepairDraft = applyRepairDraft;
+
     function syncRawPreview() {
       if (!currentRequest) return;
       try {
@@ -1043,7 +1156,9 @@
 
       try {
         const label = (reqPayload.obligations && reqPayload.obligations[0]?.description) || reqPayload.artifact?.entrypoint || "";
-        const qs = new URLSearchParams({ label, case_id: currentCaseId || "", source: "live" });
+        const source = nextRunSource;
+        nextRunSource = "live";
+        const qs = new URLSearchParams({ label, case_id: currentCaseId || "", source });
         const resp = await fetch(`/api/verify?${qs}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1065,6 +1180,8 @@
       const out = document.getElementById("output-body");
       const code = envelope.http_status;
       const rep = envelope.report || {};
+      LAST_VERIFY = { reqPayload, report: rep };
+      PENDING_DRAFT = null;
 
       if (code !== 200 || !rep.overall_status) {
         out.innerHTML = `
@@ -1148,6 +1265,7 @@
               </div>
             </div>
             ${traceDrawer}
+            ${repairButtonHtml(reqPayload?.artifact?.kind, st)}
           </div>
         `;
       }

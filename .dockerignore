@@ -6,5 +6,6 @@
 !worker/
 !tools/
 !docker/
+!scripts/model_dispatch.py
 **/__pycache__
 **/*.pyc

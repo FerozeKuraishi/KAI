@@ -26,6 +26,11 @@ services:
       KAI_VERIFIER_URL: http://kai-verifier:8000
       KAI_API_TOKEN: ${KAI_API_TOKEN:-}
       KAI_WORKBENCH_DATA_DIR: /data/workbench
+      # Optional repair drafting. Leave KAI_REPAIR_MODEL empty to get a copyable prompt instead.
+      KAI_REPAIR_MODEL: ${KAI_REPAIR_MODEL:-}
+      KAI_MODEL_PROVIDER: ${KAI_MODEL_PROVIDER:-}
+      KAI_MODEL_HOST: ${KAI_MODEL_HOST:-}
+      KAI_MODEL_API_KEY: ${KAI_MODEL_API_KEY:-}
     volumes:
       - kai-workbench-data:/data/workbench
       - ./evaluation:/app/evaluation:ro

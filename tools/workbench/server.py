@@ -22,6 +22,7 @@ import anyio
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 
+from tools.workbench.repair import RepairError, repair_config, run_repair
 from tools.workbench.storage import WorkbenchStore
 
 REPO_ROOT = Path(os.environ["KAI_ROOT"]).resolve() if os.environ.get("KAI_ROOT") else Path(__file__).resolve().parents[2]
@@ -33,10 +34,14 @@ _STORE_LOCK = threading.Lock()
 _STORE_CACHE: tuple[Path, WorkbenchStore] | None = None
 
 
+def _data_dir() -> Path:
+    env_dir = os.environ.get("KAI_WORKBENCH_DATA_DIR", "").strip()
+    return Path(env_dir).resolve() if env_dir else (REPO_ROOT / ".kai_workbench").resolve()
+
+
 def _get_store() -> WorkbenchStore:
     global _STORE_CACHE
-    env_dir = os.environ.get("KAI_WORKBENCH_DATA_DIR", "").strip()
-    target = Path(env_dir).resolve() if env_dir else (REPO_ROOT / ".kai_workbench").resolve()
+    target = _data_dir()
     with _STORE_LOCK:
         if _STORE_CACHE is None or _STORE_CACHE[0] != target:
             _STORE_CACHE = (target, WorkbenchStore(target))
@@ -331,6 +336,34 @@ async def api_delete_custom_case(case_id: str) -> JSONResponse:
     if not deleted:
         return JSONResponse(status_code=404, content={"error": "not_found", "detail": f"Unknown custom case {case_id!r}"})
     return JSONResponse(status_code=200, content={"deleted": True, "case_id": case_id})
+
+
+@app.get("/api/repair/config")
+async def api_repair_config() -> JSONResponse:
+    return JSONResponse(content=repair_config())
+
+
+@app.post("/api/repair")
+async def api_repair(request: Request) -> JSONResponse:
+    """Draft a repair for a VIOLATED artifact. The draft is PROPOSED only; KAI must re-verify it."""
+    try:
+        payload = await request.json()
+    except ValueError as exc:
+        return JSONResponse(status_code=422, content={"error": "invalid_json", "detail": str(exc)})
+    if not isinstance(payload, dict):
+        return JSONResponse(status_code=422, content={"error": "validation_error", "detail": "Expected JSON object"})
+    try:
+        result = await anyio.to_thread.run_sync(
+            lambda: run_repair(
+                payload.get("request"),
+                payload.get("report"),
+                repo_root=REPO_ROOT,
+                data_dir=_data_dir(),
+            )
+        )
+    except RepairError as exc:
+        return JSONResponse(status_code=422, content={"error": "not_repairable", "detail": str(exc)})
+    return JSONResponse(status_code=200, content=result)
 
 
 @app.get("/api/history")
