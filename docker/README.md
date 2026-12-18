@@ -101,3 +101,50 @@ docker run --rm --security-opt seccomp=unconfined \
   limits (`--memory`, `--cpus`, `--pids-limit`) for a hard ceiling on the whole service.
 - Files that are root-only in the Ubuntu base (for example `/etc/shadow`) are unreadable to
   the workers. The verification tools do not use them.
+
+## Workbench UI container (`kai-workbench:dev`)
+
+The Live Workbench & Measurement Dashboard (`tools/workbench/`) has its own lightweight,
+non-root image (`kai-workbench:dev`, built from `docker/Dockerfile.workbench`):
+
+- Runs as uid `10001` (`kai`) with Docker's default seccomp profile (no `seccomp=unconfined`, no
+  OpenJML, Z3, or OPA inside the UI container).
+- Serves the web UI on port `8080` and forwards verification requests over HTTP to `KAI_VERIFIER_URL`.
+- Stores custom cases and verification run history in `/data/workbench` (`KAI_WORKBENCH_DATA_DIR`).
+
+### Build UI image only
+
+```bash
+docker build -f docker/Dockerfile.workbench -t kai-workbench:dev .
+```
+
+### Run full stack with Docker Compose
+
+When `kai-verifier:dev` and `kai-workbench:dev` are already built:
+
+```bash
+docker compose up -d --no-build
+```
+
+To rebuild only the UI service after UI changes:
+
+```bash
+docker compose up -d --build kai-workbench
+```
+
+Note: Do not run `docker compose up -d --build` without a service name unless `~/.cache/kai-build`
+is populated for rebuilding `kai-verifier:dev`. Compose mounts named volume `kai-workbench-data` at
+`/data/workbench` plus read-only `./evaluation` and `./evidence/m3`.
+
+### Run UI standalone against a host or WSL verifier
+
+```bash
+docker run -d --name kai-workbench -p 127.0.0.1:8080:8080 \
+  --add-host=host.docker.internal:host-gateway \
+  -e KAI_VERIFIER_URL=http://host.docker.internal:8000 \
+  -v kai-workbench-data:/data/workbench \
+  -v "$PWD/evaluation:/app/evaluation:ro" \
+  -v "$PWD/evidence/m3:/app/evidence/m3:ro" \
+  kai-workbench:dev
+```
+

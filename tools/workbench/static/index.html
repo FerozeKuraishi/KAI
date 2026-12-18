@@ -171,6 +171,8 @@
     .verdict-banner.VIOLATED { border-color: var(--red); background: var(--red-bg); }
     .verdict-banner.INCONCLUSIVE { border-color: var(--amber); background: var(--amber-bg); }
     .verdict-banner.UNSUPPORTED, .verdict-banner.ERROR { border-color: var(--muted); background: var(--gray-bg); }
+    .verdict-banner.POTENTIAL_VIOLATION { border-color: var(--red); background: var(--red-bg); }
+    .verdict-banner.BOUNDED_VERIFIED { border-color: var(--blue); background: var(--blue-bg); }
     .badge {
       display: inline-block; font-family: var(--mono); font-size: 12px; font-weight: 700;
       padding: 3px 9px; border-radius: 6px; border: 1px solid currentColor;
@@ -179,7 +181,13 @@
     .badge.CHECKED_INSTANCE { color: var(--blue); }
     .badge.VIOLATED { color: var(--red); }
     .badge.INCONCLUSIVE { color: var(--amber); }
-    .badge.UNSUPPORTED, .badge.ERROR { color: var(--muted); }
+    .badge.UNSUPPORTED, .badge.ERROR, .badge.REJECTED { color: var(--muted); }
+    .badge.POTENTIAL_VIOLATION { color: var(--red); border-style: dashed; }
+    .badge.BOUNDED_VERIFIED { color: var(--blue); }
+    .next-step {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 12.5px;
+      background: var(--surface); border: 1px dashed var(--border);
+    }
 
     .meta-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
     .meta-pill {
@@ -234,6 +242,7 @@
         <button id="nav-live" class="btn active" onclick="setMode('live')">1. Live Verifier (Input → Output)</button>
         <button id="nav-batch" class="btn" onclick="setMode('batch')">2. Test Suite Runner (46)</button>
         <button id="nav-caps" class="btn" onclick="setMode('caps')">3. What KAI Supports (7)</button>
+        <button id="nav-dashboard" class="btn" onclick="setMode('dashboard')">4. Measurement Dashboard <span id="dash-count-badge" class="meta-pill" style="padding:1px 6px;font-size:11px;">0</span></button>
         <button class="btn" onclick="toggleTheme()" title="Switch Light / Dark theme">◐ Theme</button>
       </div>
     </header>
@@ -251,6 +260,7 @@
           <button id="swap-btn" class="btn btn-swap hidden" onclick="swapPairedCase()">⇄ Load Paired Fix / Bug</button>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn" style="font-size:12px;padding:6px 10px;" onclick="window.KaiDashboard?.saveCurrentAsCustomCase()">Save Custom Case</button>
           <select id="all-cases-select" class="field" onchange="loadCaseById(this.value)" style="max-width:300px;">
             <option value="">Load any of the 46 corpus cases...</option>
           </select>
@@ -412,7 +422,8 @@
               <option value="z3_constraints">Math / Int32 (z3_constraints)</option>
             </select>
             <select id="batch-type-filter" class="field" onchange="renderBatchTable()">
-              <option value="all">All Cases (46)</option>
+              <option value="all">All Cases (Corpus + Custom)</option>
+              <option value="custom">My Saved Custom Cases</option>
               <option value="missed">9 Bugs Missed by 206 Conventional Tests</option>
               <option value="defective">All Defective Cases (18)</option>
               <option value="correct">All Correct / Valid Cases (15)</option>
@@ -464,6 +475,100 @@
         </div>
         <div id="ready-banner" class="hidden" style="margin:12px 14px 0;"></div>
         <div id="caps-grid" class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- MODE 4: MEASUREMENT DASHBOARD & HISTORY -->
+    <section id="mode-dashboard" class="hidden">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div>
+            <div class="panel-title">Measurement Dashboard — Verdicts, Latency (p50/p95), Cache &amp; Persistent Run History</div>
+            <div style="font-size:12px;color:var(--muted);">Every live and batch verification run is persisted locally in <code style="font-family:var(--mono);">.kai_workbench/history.jsonl</code> for measurement and comparison.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span id="dash-toast" class="hidden" style="font-size:12px;font-weight:600;"></span>
+            <select id="dash-engine-filter" class="field" onchange="window.KaiDashboard?.refresh()">
+              <option value="">All Engines</option>
+              <option value="openjml">openjml</option>
+              <option value="sql">sql</option>
+              <option value="orm_capture">orm_capture</option>
+              <option value="configuration">configuration</option>
+              <option value="terraform_plan">terraform_plan</option>
+              <option value="opa">opa</option>
+              <option value="z3">z3</option>
+            </select>
+            <select id="dash-source-filter" class="field" onchange="window.KaiDashboard?.refresh()">
+              <option value="">All Sources</option>
+              <option value="live">Live Editor</option>
+              <option value="batch">Batch Runner</option>
+            </select>
+            <button class="btn" onclick="window.KaiDashboard?.refresh()">Refresh</button>
+            <button class="btn" onclick="window.KaiDashboard?.exportData('csv')">Export CSV</button>
+            <button class="btn" onclick="window.KaiDashboard?.exportData('json')">Export JSON</button>
+            <button class="btn" style="color:var(--red);" onclick="window.KaiDashboard?.clearHistory()">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div id="dash-kpis" class="field-grid"></div>
+
+          <div class="workbench-grid">
+            <div class="step-box">
+              <div class="step-hdr">
+                <span class="step-num">Verdict Distribution</span>
+              </div>
+              <div id="dash-verdict-chart"></div>
+            </div>
+            <div class="step-box">
+              <div class="step-hdr">
+                <span class="step-num">Recent Run Latency Timeline (HTTP ms)</span>
+              </div>
+              <div id="dash-timeline-chart"></div>
+            </div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-hdr">
+              <span class="step-num">Per-Capability Metrics &amp; Latency Breakdown</span>
+            </div>
+            <div id="dash-cap-chart" style="overflow-x:auto;"></div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-hdr">
+              <span class="step-num">Before vs. After Run Comparator</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="dash-diff-a" class="field" style="max-width:260px;"></select>
+                <span style="font-size:12px;color:var(--muted);">vs.</span>
+                <select id="dash-diff-b" class="field" style="max-width:260px;"></select>
+              </div>
+            </div>
+            <div id="dash-diff-out"></div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-hdr">
+              <span class="step-num">Persistent Run History (Newest First)</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="batch-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Run / Reason</th>
+                    <th>Engine</th>
+                    <th>Verdict</th>
+                    <th>Cache</th>
+                    <th>Worker / HTTP</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -541,35 +646,61 @@
     const VERDICT_PLAIN_ENGLISH = {
       PROVEN: {
         headline: "PROVEN — Mathematically Guaranteed Within Declared Scope",
-        explain: "No counterexample exists across the entire modeled input domain. KAI proved this property deductively without running conventional unit tests."
+        explain: "No counterexample exists across the entire modeled input domain. KAI proved this property deductively without running conventional unit tests.",
+        next: "Merge, but read the disclosed limitations below: the proof covers only the stated scope."
       },
       CHECKED_INSTANCE: {
         headline: "CHECKED_INSTANCE — This Concrete File / Plan Passed",
-        explain: "This specific document, plan, or policy input satisfies all rules. KAI labels this CHECKED_INSTANCE (not PROVEN) so single-file validation is never confused with a universal proof."
+        explain: "This specific document, plan, or policy input satisfies all rules. KAI labels this CHECKED_INSTANCE (not PROVEN) so single-file validation is never confused with a universal proof.",
+        next: "Not a proof. Accept only under an explicit concrete-instance policy (kai_ci_gate.py --policy allow_concrete_instance)."
+      },
+      BOUNDED_VERIFIED: {
+        headline: "BOUNDED_VERIFIED — Holds Within the Stated Bounds Only",
+        explain: "No counterexample exists inside the declared bounds. Inputs beyond those bounds were not explored.",
+        next: "Not a proof. Check the bounds in the evidence; accept only under an explicit bounded policy."
       },
       VIOLATED: {
         headline: "VIOLATED — Defect Confirmed With Concrete Counterexample",
-        explain: "KAI found a concrete failing scenario where valid inputs satisfy all preconditions but break the approved specification."
+        explain: "KAI found a concrete failing scenario where valid inputs satisfy all preconditions but break the approved specification.",
+        next: "Block. Fix the code: turn the counterexample into a regression test, or hand it back to the generating model as repair feedback, then re-run."
+      },
+      POTENTIAL_VIOLATION: {
+        headline: "POTENTIAL_VIOLATION — Candidate Defect, Not Fully Confirmed",
+        explain: "The engine found a failing candidate it could not fully reconstruct as a concrete, replayable input.",
+        next: "Block. Treat it as a defect until a person rules it out."
       },
       INCONCLUSIVE: {
         headline: "INCONCLUSIVE — Blocked From Passing (Vacuous, Unknown, or Unreachable)",
-        explain: "KAI refused to claim correctness because the preconditions are contradictory, normal return is unreachable (always throws), caller provenance is missing, or a field is unknown."
+        explain: "KAI refused to claim correctness because the preconditions are contradictory, normal return is unreachable (always throws), caller provenance is missing, or a field is unknown.",
+        next: "Block. Raise timeout_ms, add a missing requires, split the method, or formalize the assumption it depends on."
       },
       UNSUPPORTED: {
         headline: "UNSUPPORTED — Fail-Closed Outside Verified Fragment",
-        explain: "This input uses a construct outside KAI's verified adapter boundary. KAI fails closed explicitly rather than guessing."
+        explain: "This input uses a construct outside KAI's verified adapter boundary. KAI fails closed explicitly rather than guessing.",
+        next: "Block. Simplify the artifact into the supported fragment (see tab 3), or verify it another way. Never treat this as a pass."
       },
       ERROR: {
         headline: "ERROR — Engine or Validation Failure",
-        explain: "An internal solver, parser, or request error prevented verification. Errors are never treated as passes."
+        explain: "An internal solver, parser, or request error prevented verification. Errors are never treated as passes.",
+        next: "Block. Check engine readiness (/ready) and the stderr excerpt under the hood."
       }
     };
+    const ASSURANCE_LABELS = {
+      deductive: "Deductive: holds for every input in scope",
+      bounded: "Bounded: holds within the stated bounds only",
+      instance_validation: "Instance: this one input only",
+    };
+    const INSTANCE_POLICY_STATUSES = ["PROVEN", "BOUNDED_VERIFIED", "CHECKED_INSTANCE"];
 
     let ALL_CASES = [];
+    let CORPUS_CASES = [];
+    let CUSTOM_CASES = [];
     let CASES_BY_ID = {};
     let LIVE_RESULTS_BY_ID = {};
     let CAPABILITIES = [];
     let currentDomain = "openjml";
+    window.currentDomain = currentDomain;
+    window.CUSTOM_CASES = CUSTOM_CASES;
     let currentCaseId = null;
     let currentRequest = null;
     let activeSpecFileIdx = 0;
@@ -595,10 +726,13 @@
     }
 
     function setMode(m) {
-      ["live", "batch", "caps"].forEach(k => {
+      ["live", "batch", "caps", "dashboard"].forEach(k => {
         document.getElementById(`mode-${k}`).classList.toggle("hidden", k !== m);
         document.getElementById(`nav-${k}`).classList.toggle("active", k === m);
       });
+      if (m === "dashboard" && window.KaiDashboard) {
+        window.KaiDashboard.refresh();
+      }
     }
 
     function renderDomainStrip() {
@@ -613,6 +747,7 @@
 
     function selectDomain(cap) {
       currentDomain = cap;
+      window.currentDomain = cap;
       renderDomainStrip();
       const dom = DOMAINS.find(d => d.cap === cap);
       renderPresets(dom);
@@ -649,31 +784,30 @@
       if (paired) loadCaseById(paired, true);
     }
 
-    function loadCaseById(cid, autoRun = false) {
-      if (!cid || !CASES_BY_ID[cid]) return;
-      const c = CASES_BY_ID[cid];
+    function loadRequestObjectIntoEditor(reqObj, subtitle, cid = null, capOverride = null) {
       currentCaseId = cid;
-      currentDomain = c.capability;
-      currentRequest = JSON.parse(JSON.stringify(c.request));
+      const inferredCap = capOverride || reqObj?.artifact?.kind || "openjml";
+      currentDomain = inferredCap === "z3_expression" ? "z3_constraints" : inferredCap;
+      window.currentDomain = currentDomain;
+      currentRequest = JSON.parse(JSON.stringify(reqObj));
       activeSpecFileIdx = 0;
       preserveExplicitLocator = (cid === "ho_oj_08_unmapped_jml_line");
 
-      document.getElementById("all-cases-select").value = cid;
+      const sel = document.getElementById("all-cases-select");
+      if (sel) sel.value = cid || "";
       renderDomainStrip();
       const dom = DOMAINS.find(d => d.cap === currentDomain);
       renderPresets(dom);
 
       document.getElementById("art-hint").textContent = dom ? dom.artHint : "";
       document.getElementById("spec-hint").textContent = dom ? dom.specHint : "";
-      document.getElementById("input-subtitle").textContent = `Loaded: ${c.title} (${cid})`;
+      document.getElementById("input-subtitle").textContent = subtitle;
 
-      // Populate Artifact editor
       const artFile = currentRequest.artifact.files[0];
       document.getElementById("art-filename").textContent = `File: ${artFile.path} (${currentRequest.artifact.kind})`;
       document.getElementById("entrypoint-input").value = currentRequest.artifact.entrypoint || "";
       document.getElementById("art-editor").value = prettyMaybeJson(artFile.path, artFile.content);
 
-      // ORM guided helper
       const ormHelper = document.getElementById("orm-helper");
       if (currentDomain === "orm_capture") {
         ormHelper.classList.remove("hidden");
@@ -682,7 +816,6 @@
         ormHelper.classList.add("hidden");
       }
 
-      // SQL guided helper
       const sqlHelper = document.getElementById("sql-helper");
       if (currentDomain === "sql") {
         sqlHelper.classList.remove("hidden");
@@ -693,12 +826,28 @@
 
       renderSpecTabs();
       loadActiveSpecFile();
-      document.getElementById("ob-desc").value = currentRequest.obligations[0]?.description || "";
+      document.getElementById("ob-desc").value = currentRequest.obligations?.[0]?.description || "";
       syncRawPreview();
+    }
 
+    function loadCaseById(cid, autoRun = false) {
+      if (!cid || !CASES_BY_ID[cid]) return;
+      const c = CASES_BY_ID[cid];
+      loadRequestObjectIntoEditor(c.request, `Loaded: ${c.title} (${cid})`, cid, c.capability);
       if (autoRun) {
         runLiveVerification();
       }
+    }
+
+    window.loadRunRequestIntoEditor = function (run) {
+      if (!run || !run.request) return;
+      setMode("live");
+      loadRequestObjectIntoEditor(
+        run.request,
+        `Loaded from run ${run.run_id}: ${run.label || run.engine}`,
+        run.case_id || null,
+        run.artifact_kind || null
+      );
     }
 
     function populateOrmHelper(raw) {
@@ -835,6 +984,7 @@
       }
       return req;
     }
+    window.buildRequestFromForm = buildRequestFromForm;
 
     function syncRawPreview() {
       if (!currentRequest) return;
@@ -892,13 +1042,16 @@
       `;
 
       try {
-        const resp = await fetch("/api/verify", {
+        const label = (reqPayload.obligations && reqPayload.obligations[0]?.description) || reqPayload.artifact?.entrypoint || "";
+        const qs = new URLSearchParams({ label, case_id: currentCaseId || "", source: "live" });
+        const resp = await fetch(`/api/verify?${qs}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(reqPayload)
         });
         const envelope = await resp.json();
         renderVerificationOutput(envelope, reqPayload);
+        window.KaiDashboard?.refreshBadge();
       } catch (err) {
         out.innerHTML = `<div class="verdict-banner ERROR"><strong>Workbench Network Error:</strong> ${esc(err.message)}</div>`;
       } finally {
@@ -929,18 +1082,40 @@
 
       const st = rep.overall_status;
       const info = VERDICT_PLAIN_ENGLISH[st] || { headline: st, explain: "" };
-      const res0 = (rep.results && rep.results[0]) || {};
+      const results = Array.isArray(rep.results) ? rep.results : [];
+      // The obligation that decided overall_status, not blindly the first one.
+      const res0 = results.find(r => r.status === st) || results[0] || {};
+      const cexRes = results.find(r => (r.counterexamples || []).length > 0) || null;
       const ev = rep.evidence || {};
-      const assuranceLabel = res0.assurance === "deductive"
-        ? "Universal Deductive Proof Scope"
-        : "Single-Instance Concrete Validation";
-      const strictGate = rep.all_requested_properties_proven ? "PASS (ALLOW)" : "BLOCK";
-      const instanceGate = (rep.all_requested_properties_proven || st === "CHECKED_INSTANCE") ? "PASS (ALLOW)" : "BLOCK";
+      const assuranceLabel = ASSURANCE_LABELS[res0.assurance] || (res0.assurance || "unknown");
+      // Mirror src/kai_verifier/ci_gate.py: both policies fail closed on timeouts and engine warnings.
+      const runClean = results.length > 0 && !ev.timed_out && !(ev.warnings || []).length;
+      const strictGate = (runClean && rep.all_requested_properties_proven === true) ? "PASS (ALLOW)" : "BLOCK";
+      const instanceGate = (runClean && results.every(r => INSTANCE_POLICY_STATUSES.includes(r.status))) ? "PASS (ALLOW)" : "BLOCK";
+
+      // Per-obligation table, shown whenever more than one property was checked
+      let obligationsHtml = "";
+      if (results.length > 1) {
+        obligationsHtml = `
+          <div class="step-box" style="font-size:12px;">
+            <div style="font-weight:650;margin-bottom:6px;">All ${results.length} Obligations</div>
+            <table class="kv-table"><tbody>
+              ${results.map(r => `
+                <tr>
+                  <th style="white-space:nowrap;">${esc(r.id)}</th>
+                  <td style="white-space:nowrap;"><span class="badge ${esc(r.status)}">${esc(r.status)}</span></td>
+                  <td style="white-space:nowrap;">${esc(r.assurance)}</td>
+                  <td style="font-family:inherit;">${esc(r.reason)}</td>
+                </tr>`).join("")}
+            </tbody></table>
+          </div>`;
+      }
 
       // Counterexample block
       let cexHtml = "";
-      if (res0.counterexamples && res0.counterexamples.length > 0) {
-        const cx = res0.counterexamples[0];
+      if (cexRes) {
+        const cx = cexRes.counterexamples[0];
+        const replayed = cexRes.witness_validated === true;
         const inEntries = (cx.input && typeof cx.input === "object")
           ? Object.entries(cx.input).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</td></tr>`).join("")
           : `<tr><th>input</th><td>${esc(JSON.stringify(cx.input))}</td></tr>`;
@@ -955,9 +1130,9 @@
         cexHtml = `
           <div class="cex-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <strong style="color:var(--red);font-size:13px;">Concrete Counterexample Scenario (${esc(cx.source_location || ev.entrypoint)})</strong>
-              <span class="meta-pill" style="border-color:var(--green);color:var(--green);">
-                Independent Witness Audit: ${res0.witness_validated ? "CONFIRMED" : "CHECKED"}
+              <strong style="color:var(--red);font-size:13px;">Concrete Counterexample Scenario${results.length > 1 ? ` for ${esc(cexRes.id)}` : ""} (${esc(cx.source_location || ev.entrypoint)})</strong>
+              <span class="meta-pill" style="border-color:${replayed ? "var(--green)" : "var(--amber)"};color:${replayed ? "var(--green)" : "var(--amber)"};">
+                ${replayed ? "Independent replay: CONFIRMED" : "NOT independently replayed"}
               </span>
             </div>
             <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Failing Input Values:</div>
@@ -1013,14 +1188,18 @@
             <span style="color:var(--muted);">Solver / Validator Diagnosis:</span>
             <strong> ${esc(res0.reason || "See report details")}</strong>
           </div>
+          ${info.next ? `<div class="next-step"><span style="color:var(--muted);">What to do next:</span> <strong>${esc(info.next)}</strong></div>` : ""}
           <div class="meta-pills">
             <span class="meta-pill">Assurance: ${esc(assuranceLabel)}</span>
-            <span class="meta-pill">Strict Proof Gate: ${esc(strictGate)}</span>
-            <span class="meta-pill">Concrete Config Gate: ${esc(instanceGate)}</span>
+            <span class="meta-pill" title="kai_ci_gate.py --policy strict_deductive">Strict Proof Gate: ${esc(strictGate)}</span>
+            <span class="meta-pill" title="kai_ci_gate.py --policy allow_concrete_instance">Concrete Instance Gate: ${esc(instanceGate)}</span>
+            ${(ev.warnings || []).length ? `<span class="meta-pill" style="color:var(--amber);border-color:var(--amber);">Engine warnings: ${esc(ev.warnings.length)}</span>` : ""}
+            ${ev.timed_out ? `<span class="meta-pill" style="color:var(--amber);border-color:var(--amber);">Worker timed out</span>` : ""}
           </div>
         </div>
 
         ${baselineHtml}
+        ${obligationsHtml}
         ${cexHtml}
 
         <!-- 2. Scope & Explicit Limitations -->
@@ -1059,11 +1238,45 @@
       `;
     }
 
+    function rebuildCaseCatalog() {
+      ALL_CASES = [...CORPUS_CASES, ...CUSTOM_CASES.map(c => ({
+        ...c,
+        is_custom: true,
+        ground_truth_class: "custom",
+        acceptable_verdicts: [],
+        recorded_status: null,
+        recorded_http_ms: null
+      }))];
+      CASES_BY_ID = Object.fromEntries(ALL_CASES.map(c => [c.case_id, c]));
+
+      const sel = document.getElementById("all-cases-select");
+      if (sel) {
+        const customOptGroup = CUSTOM_CASES.length
+          ? `<optgroup label="My Saved Custom Cases">${CUSTOM_CASES.map(c => `<option value="${esc(c.case_id)}">[custom · ${esc(c.capability)}] ${esc(c.title)}</option>`).join("")}</optgroup>`
+          : "";
+        const corpusOptGroup = `<optgroup label="Frozen Corpus (${CORPUS_CASES.length})">${CORPUS_CASES.map(c => `<option value="${esc(c.case_id)}">[${esc(c.capability)}] ${esc(c.title)}</option>`).join("")}</optgroup>`;
+        sel.innerHTML = `<option value="">Load any case (${ALL_CASES.length} total)...</option>${customOptGroup}${corpusOptGroup}`;
+      }
+      renderBatchTable();
+    }
+
+    async function refreshCustomCases() {
+      try {
+        const resp = await fetch("/api/custom-cases");
+        const data = await resp.json();
+        CUSTOM_CASES = data.cases || [];
+        window.CUSTOM_CASES = CUSTOM_CASES;
+        rebuildCaseCatalog();
+      } catch (_) {}
+    }
+    window.refreshCustomCases = refreshCustomCases;
+
     function getFilteredBatchCases() {
       const cap = document.getElementById("batch-cap-filter").value;
       const typ = document.getElementById("batch-type-filter").value;
       return ALL_CASES.filter(c => {
         if (cap !== "all" && c.capability !== cap) return false;
+        if (typ === "custom") return Boolean(c.is_custom);
         if (typ === "missed" && !(c.ground_truth_class === "defective" && !c.baseline_detected)) return false;
         if (["defective", "correct", "inconsistent", "unsupported"].includes(typ) && c.ground_truth_class !== typ) return false;
         return true;
@@ -1078,9 +1291,14 @@
         const statusToShow = live ? live.status : c.recorded_status;
         const msToShow = live ? `${live.ms} ms (live)` : (c.recorded_http_ms ? `${c.recorded_http_ms.toFixed(0)} ms` : "—");
         const missed = c.ground_truth_class === "defective" && !c.baseline_detected;
-        const baseCell = missed
-          ? `<span style="color:var(--amber);font-weight:600;">MISSED (False Pass)</span>`
-          : (c.baseline_false_pass ? `<span style="color:var(--amber);">Vacuous False Pass</span>` : esc(c.baseline_outcome || "—"));
+        const baseCell = c.is_custom
+          ? `<span style="color:var(--primary);font-size:12px;">Custom Saved Case</span>`
+          : (missed
+            ? `<span style="color:var(--amber);font-weight:600;">MISSED (False Pass)</span>`
+            : (c.baseline_false_pass ? `<span style="color:var(--amber);">Vacuous False Pass</span>` : esc(c.baseline_outcome || "—")));
+        const delBtn = c.is_custom
+          ? ` <button class="btn" style="font-size:11.5px;padding:4px 8px;color:var(--red);" onclick="window.KaiDashboard?.deleteCustomCase('${esc(c.case_id)}')">Delete</button>`
+          : "";
         return `
           <tr>
             <td>
@@ -1088,12 +1306,12 @@
               <div style="font-size:11.5px;color:var(--muted);font-family:var(--mono);">${esc(c.case_id)} · ${esc(c.notes)}</div>
             </td>
             <td style="font-family:var(--mono);font-size:12px;">${esc(c.capability)}</td>
-            <td style="font-family:var(--mono);font-size:12px;">${esc((c.acceptable_verdicts || []).join("/"))}</td>
-            <td>${statusToShow === "RUNNING..." ? `<span style="color:var(--primary);font-family:var(--mono);font-weight:600;">⏳ RUNNING...</span>` : `<span class="badge ${esc(statusToShow)}">${esc(statusToShow)}</span>`}</td>
+            <td style="font-family:var(--mono);font-size:12px;">${esc((c.acceptable_verdicts || []).join("/") || "CUSTOM")}</td>
+            <td>${statusToShow === "RUNNING..." ? `<span style="color:var(--primary);font-family:var(--mono);font-weight:600;">⏳ RUNNING...</span>` : (statusToShow ? `<span class="badge ${esc(statusToShow)}">${esc(statusToShow)}</span>` : `<span style="color:var(--muted);">Not run</span>`)}</td>
             <td style="font-size:12px;">${baseCell}</td>
             <td style="font-family:var(--mono);font-size:12px;white-space:nowrap;">${esc(msToShow)}</td>
             <td style="white-space:nowrap;">
-              <button class="btn" style="font-size:12px;padding:4px 9px;" onclick="openCaseFromBatch('${c.case_id}')">Open &amp; Edit →</button>
+              <button class="btn" style="font-size:12px;padding:4px 9px;" onclick="openCaseFromBatch('${esc(c.case_id)}')">Open &amp; Edit →</button>${delBtn}
             </td>
           </tr>
         `;
@@ -1126,7 +1344,8 @@
         renderBatchTable();
 
         try {
-          const resp = await fetch("/api/verify", {
+          const qs = new URLSearchParams({ label: c.title || c.case_id, case_id: c.case_id, source: "batch" });
+          const resp = await fetch(`/api/verify?${qs}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(c.request)
@@ -1141,6 +1360,7 @@
         cnt.textContent = `${matched}/${i + 1} matched expected verdict`;
         bar.style.width = `${Math.round(((i + 1) / list.length) * 100)}%`;
         renderBatchTable();
+        window.KaiDashboard?.refreshBadge();
       }
       txt.textContent = `Completed ${list.length} live verifications.`;
       btn.disabled = false;
@@ -1209,17 +1429,15 @@
       CAPABILITIES = st.capabilities || [];
       renderCapabilities();
 
-      ALL_CASES = cData.cases || [];
-      CASES_BY_ID = Object.fromEntries(ALL_CASES.map(c => [c.case_id, c]));
-
-      const sel = document.getElementById("all-cases-select");
-      sel.innerHTML = `<option value="">Load any of the ${ALL_CASES.length} corpus cases...</option>` +
-        ALL_CASES.map(c => `<option value="${esc(c.case_id)}">[${esc(c.capability)}] ${esc(c.title)}</option>`).join("");
-
-      renderBatchTable();
+      CORPUS_CASES = cData.cases || [];
+      rebuildCaseCatalog();
+      await window.KaiDashboard?.init();
       selectDomain("openjml");
     }
 
+  </script>
+  <script src="/static/dashboard.js"></script>
+  <script>
     boot();
   </script>
 </body>
