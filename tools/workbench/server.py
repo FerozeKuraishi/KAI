@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -19,12 +20,32 @@ from typing import Any
 
 import anyio
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
+
+from tools.workbench.repair import RepairError, repair_config, run_repair
+from tools.workbench.storage import WorkbenchStore
 
 REPO_ROOT = Path(os.environ["KAI_ROOT"]).resolve() if os.environ.get("KAI_ROOT") else Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 MANIFEST_PATH = REPO_ROOT / "evaluation" / "corpus_manifest.json"
 EVAL_RESULTS_PATH = REPO_ROOT / "evidence" / "m3" / "evaluation_results.json"
+
+_STORE_LOCK = threading.Lock()
+_STORE_CACHE: tuple[Path, WorkbenchStore] | None = None
+
+
+def _data_dir() -> Path:
+    env_dir = os.environ.get("KAI_WORKBENCH_DATA_DIR", "").strip()
+    return Path(env_dir).resolve() if env_dir else (REPO_ROOT / ".kai_workbench").resolve()
+
+
+def _get_store() -> WorkbenchStore:
+    global _STORE_CACHE
+    target = _data_dir()
+    with _STORE_LOCK:
+        if _STORE_CACHE is None or _STORE_CACHE[0] != target:
+            _STORE_CACHE = (target, WorkbenchStore(target))
+        return _STORE_CACHE[1]
 
 HUMAN_TITLES: dict[str, str] = {
     "dev_oj_01_auth_ok": "Credit Approval — Deducts Reserved Balance (Safe)",
@@ -184,6 +205,11 @@ async def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/static/dashboard.js")
+async def dashboard_js() -> FileResponse:
+    return FileResponse(STATIC_DIR / "dashboard.js", media_type="application/javascript")
+
+
 @app.get("/api/status")
 async def api_status() -> JSONResponse:
     def _probe() -> dict[str, Any]:
@@ -220,17 +246,177 @@ async def api_cases() -> JSONResponse:
 @app.post("/api/verify")
 async def api_verify(request: Request) -> JSONResponse:
     raw_body = await request.body()
+    req_obj: dict[str, Any] | None = None
+    try:
+        parsed_req = json.loads(raw_body.decode("utf-8"))
+        if isinstance(parsed_req, dict):
+            req_obj = parsed_req
+    except (UnicodeDecodeError, ValueError):
+        req_obj = None
+
+    # Run metadata travels in the query string: browsers refuse non-Latin-1 header values
+    # (corpus titles contain "—", obligations may contain "≤"). Headers remain a fallback.
+    qp = request.query_params
+    label = qp.get("label") or request.headers.get("x-kai-run-label", "")
+    case_id = qp.get("case_id") or request.headers.get("x-kai-case-id", "")
+    source = qp.get("source") or request.headers.get("x-kai-run-source", "live")
+    record_flag = (qp.get("record") or request.headers.get("x-kai-record", "1")).strip()
+
     code, headers, body, roundtrip_ms = await anyio.to_thread.run_sync(
         lambda: _upstream_request("POST", "/v1/verifications", raw_body=raw_body, timeout_s=130.0)
     )
+    cache_val = headers.get("x-kai-cache", "NONE")
+    prov_key = headers.get("x-kai-provenance-key", "")
+    run_id = ""
+    if record_flag != "0":
+        rec = await anyio.to_thread.run_sync(
+            lambda: _get_store().append_run(
+                req_obj,
+                code,
+                roundtrip_ms,
+                cache_val,
+                prov_key,
+                body,
+                label=label,
+                case_id=case_id,
+                source=source,
+            )
+        )
+        run_id = rec["run_id"]
+
     return JSONResponse(
         status_code=200,
         content={
             "http_status": code,
             "roundtrip_ms": roundtrip_ms,
-            "cache": headers.get("x-kai-cache", "NONE"),
-            "provenance_key": headers.get("x-kai-provenance-key", ""),
+            "cache": cache_val,
+            "provenance_key": prov_key,
             "contract_version": headers.get("x-kai-contract-version", "1.0"),
+            "run_id": run_id,
             "report": body,
         },
+    )
+
+
+@app.get("/api/custom-cases")
+async def api_list_custom_cases() -> JSONResponse:
+    cases = await anyio.to_thread.run_sync(lambda: _get_store().list_custom_cases())
+    return JSONResponse(content={"total": len(cases), "cases": cases})
+
+
+@app.post("/api/custom-cases")
+async def api_save_custom_case(request: Request) -> JSONResponse:
+    try:
+        payload = await request.json()
+    except ValueError as exc:
+        return JSONResponse(status_code=422, content={"error": "invalid_json", "detail": str(exc)})
+    if not isinstance(payload, dict):
+        return JSONResponse(status_code=422, content={"error": "validation_error", "detail": "Expected JSON object"})
+
+    title = payload.get("title", "")
+    capability = payload.get("capability", "")
+    notes = payload.get("notes", "")
+    req_obj = payload.get("request")
+    case_id = payload.get("case_id")
+    try:
+        saved = await anyio.to_thread.run_sync(
+            lambda: _get_store().save_custom_case(title, capability, req_obj, notes=notes, case_id=case_id)
+        )
+    except ValueError as exc:
+        return JSONResponse(status_code=422, content={"error": "validation_error", "detail": str(exc)})
+    return JSONResponse(status_code=200, content={"case": saved})
+
+
+@app.delete("/api/custom-cases/{case_id}")
+async def api_delete_custom_case(case_id: str) -> JSONResponse:
+    try:
+        deleted = await anyio.to_thread.run_sync(lambda: _get_store().delete_custom_case(case_id))
+    except ValueError as exc:
+        return JSONResponse(status_code=422, content={"error": "validation_error", "detail": str(exc)})
+    if not deleted:
+        return JSONResponse(status_code=404, content={"error": "not_found", "detail": f"Unknown custom case {case_id!r}"})
+    return JSONResponse(status_code=200, content={"deleted": True, "case_id": case_id})
+
+
+@app.get("/api/repair/config")
+async def api_repair_config() -> JSONResponse:
+    return JSONResponse(content=repair_config())
+
+
+@app.post("/api/repair")
+async def api_repair(request: Request) -> JSONResponse:
+    """Draft a repair for a VIOLATED artifact. The draft is PROPOSED only; KAI must re-verify it."""
+    try:
+        payload = await request.json()
+    except ValueError as exc:
+        return JSONResponse(status_code=422, content={"error": "invalid_json", "detail": str(exc)})
+    if not isinstance(payload, dict):
+        return JSONResponse(status_code=422, content={"error": "validation_error", "detail": "Expected JSON object"})
+    try:
+        result = await anyio.to_thread.run_sync(
+            lambda: run_repair(
+                payload.get("request"),
+                payload.get("report"),
+                repo_root=REPO_ROOT,
+                data_dir=_data_dir(),
+            )
+        )
+    except RepairError as exc:
+        return JSONResponse(status_code=422, content={"error": "not_repairable", "detail": str(exc)})
+    return JSONResponse(status_code=200, content=result)
+
+
+@app.get("/api/history")
+async def api_list_history(
+    limit: int = 200,
+    engine: str | None = None,
+    status: str | None = None,
+    source: str | None = None,
+) -> JSONResponse:
+    runs = await anyio.to_thread.run_sync(
+        lambda: _get_store().list_runs(limit=limit, engine=engine, status=status, source=source)
+    )
+    return JSONResponse(content={"total": len(runs), "runs": runs})
+
+
+@app.delete("/api/history")
+async def api_clear_history() -> JSONResponse:
+    cleared = await anyio.to_thread.run_sync(lambda: _get_store().clear_runs())
+    return JSONResponse(status_code=200, content={"cleared": cleared})
+
+
+@app.get("/api/metrics")
+async def api_metrics(engine: str | None = None, source: str | None = None) -> JSONResponse:
+    def _compute() -> dict[str, Any]:
+        store = _get_store()
+        runs = store.list_runs(limit=0, engine=engine, source=source)
+        return store.compute_metrics(runs)
+
+    metrics = await anyio.to_thread.run_sync(_compute)
+    return JSONResponse(status_code=200, content=metrics)
+
+
+@app.get("/api/history/export")
+async def api_export_history(
+    format: str = "csv",
+    engine: str | None = None,
+    status: str | None = None,
+    source: str | None = None,
+) -> Response:
+    fmt = format.strip().lower()
+    if fmt not in ("csv", "json"):
+        return JSONResponse(status_code=422, content={"error": "validation_error", "detail": "format must be csv or json"})
+
+    def _export() -> tuple[str, str]:
+        store = _get_store()
+        runs = store.list_runs(limit=0, engine=engine, status=status, source=source)
+        if fmt == "json":
+            return json.dumps({"total": len(runs), "runs": runs}, indent=2, ensure_ascii=False) + "\n", "application/json"
+        return store.export_runs_csv(runs), "text/csv; charset=utf-8"
+
+    content, media_type = await anyio.to_thread.run_sync(_export)
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="kai_runs.{fmt}"'},
     )

@@ -14,7 +14,10 @@ services:
     restart: unless-stopped
 
   kai-workbench:
-    image: kai-verifier:dev
+    image: kai-workbench:dev
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.workbench
     depends_on:
       - kai-verifier
     ports:
@@ -22,16 +25,17 @@ services:
     environment:
       KAI_VERIFIER_URL: http://kai-verifier:8000
       KAI_API_TOKEN: ${KAI_API_TOKEN:-}
+      KAI_WORKBENCH_DATA_DIR: /data/workbench
+      # Optional repair drafting. Leave KAI_REPAIR_MODEL empty to get a copyable prompt instead.
+      KAI_REPAIR_MODEL: ${KAI_REPAIR_MODEL:-}
+      KAI_MODEL_PROVIDER: ${KAI_MODEL_PROVIDER:-}
+      KAI_MODEL_HOST: ${KAI_MODEL_HOST:-}
+      KAI_MODEL_API_KEY: ${KAI_MODEL_API_KEY:-}
     volumes:
+      - kai-workbench-data:/data/workbench
       - ./evaluation:/app/evaluation:ro
       - ./evidence/m3:/app/evidence/m3:ro
-    command:
-      - /opt/kai-worker/rootfs-m0-v1/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12
-      - -m
-      - uvicorn
-      - tools.workbench.server:app
-      - --host
-      - 0.0.0.0
-      - --port
-      - "8080"
     restart: unless-stopped
+
+volumes:
+  kai-workbench-data:

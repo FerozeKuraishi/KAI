@@ -101,3 +101,70 @@ docker run --rm --security-opt seccomp=unconfined \
   limits (`--memory`, `--cpus`, `--pids-limit`) for a hard ceiling on the whole service.
 - Files that are root-only in the Ubuntu base (for example `/etc/shadow`) are unreadable to
   the workers. The verification tools do not use them.
+
+## Workbench UI container (`kai-workbench:dev`)
+
+The Live Workbench & Measurement Dashboard (`tools/workbench/`) has its own lightweight,
+non-root image (`kai-workbench:dev`, built from `docker/Dockerfile.workbench`):
+
+- Runs as uid `10001` (`kai`) with Docker's default seccomp profile (no `seccomp=unconfined`, no
+  OpenJML, Z3, or OPA inside the UI container).
+- Serves the web UI on port `8080` and forwards verification requests over HTTP to `KAI_VERIFIER_URL`.
+- Stores custom cases and verification run history in `/data/workbench` (`KAI_WORKBENCH_DATA_DIR`).
+
+### Build UI image only
+
+```bash
+docker build -f docker/Dockerfile.workbench -t kai-workbench:dev .
+```
+
+### Run full stack with Docker Compose
+
+When `kai-verifier:dev` and `kai-workbench:dev` are already built:
+
+```bash
+docker compose up -d --no-build
+```
+
+To rebuild only the UI service after UI changes:
+
+```bash
+docker compose up -d --build kai-workbench
+```
+
+Note: Do not run `docker compose up -d --build` without a service name unless `~/.cache/kai-build`
+is populated for rebuilding `kai-verifier:dev`. Compose mounts named volume `kai-workbench-data` at
+`/data/workbench` plus read-only `./evaluation` and `./evidence/m3`.
+
+### Optional: repair drafting (fix-and-resubmit loop)
+
+On a `VIOLATED` or `POTENTIAL_VIOLATION` result, the Live tab offers **Draft a repair from this
+counterexample**. The Workbench sends the artifact, the read-only specification and the
+counterexamples through `scripts/model_dispatch.py`. The reply is shown as `PROPOSED`;
+**Load draft & re-verify** replaces only the artifact file and re-runs KAI, and history records
+that run with source `repair`. Nothing is accepted until KAI reports `PROVEN`.
+
+The model is chosen on the server only, through environment variables passed by Compose:
+
+| Variable | Meaning |
+|---|---|
+| `KAI_REPAIR_MODEL` | Model name, for example a Claude, Gemini or Ollama model. Empty: no model call; the UI shows the exact prompt to copy into any model, and a box to paste the corrected file back. |
+| `KAI_MODEL_PROVIDER` | Optional: `ollama`, `openai`, `anthropic` or `gemini` (otherwise inferred from the model name). |
+| `KAI_MODEL_HOST` | Optional base URL, for local servers. |
+| `KAI_MODEL_API_KEY` | Key for a cloud provider. |
+
+Drafts and prompts are kept under `/data/workbench/repair_runs/`. Terraform plans and ORM
+captures are generated output, so the loop asks you to fix their source instead.
+
+### Run UI standalone against a host or WSL verifier
+
+```bash
+docker run -d --name kai-workbench -p 127.0.0.1:8080:8080 \
+  --add-host=host.docker.internal:host-gateway \
+  -e KAI_VERIFIER_URL=http://host.docker.internal:8000 \
+  -v kai-workbench-data:/data/workbench \
+  -v "$PWD/evaluation:/app/evaluation:ro" \
+  -v "$PWD/evidence/m3:/app/evidence/m3:ro" \
+  kai-workbench:dev
+```
+
