@@ -93,6 +93,7 @@ docker run --rm --security-opt seccomp=unconfined \
   -v "$PWD/tests:/app/tests:ro" -v "$PWD/fixtures:/app/fixtures:ro" \
   -v "$PWD/evaluation:/app/evaluation:ro" -v "$PWD/scripts:/app/scripts:ro" \
   -v "$PWD/docs:/app/docs:ro" -v "$PWD/evidence/m0:/app/evidence/m0:ro" \
+  -v "$PWD/ci:/app/ci:ro" -v "$PWD/evidence/demo:/app/evidence/demo:ro" \
   --entrypoint /opt/kai-worker/rootfs-m0-v1/opt/uv-python/cpython-3.12.8-linux-x86_64-gnu/bin/python3.12 \
   kai-verifier:dev -m pytest -p no:cacheprovider tests
 ```
