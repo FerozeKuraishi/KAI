@@ -239,12 +239,32 @@ async function check(browser) {
   // Z3: a new check ID must name an assertion in spec.json.
   await page.locator("#all-cases-select").selectOption("dev_z3_02_auth_bad");
   await page.locator("#ob-add").click();
-  assert.match(await page.locator("#ob-note-1").innerText(), /no assertion named OB-2/);
+  assert.match(await page.locator("#ob-note-1").innerText(), /no assertion named OB-2.*UNSUPPORTED/);
 
   // Whole-input engines give every check the same verdict, so adding is disabled.
   await page.locator("#all-cases-select").selectOption("dev_sql_02_or_public_bypass");
   assert.equal(await page.locator("#ob-add").isDisabled(), true);
   assert.match(await page.locator("#ob-hint").innerText(), /same verdict/);
+
+  // Architecture guide: choosing something by keyboard redraws the page but keeps focus on it.
+  await page.locator("#nav-arch").click();
+  const press = async (selector, key) => {
+    await page.locator(selector).focus();
+    await page.keyboard.press(key);
+    assert.equal(await page.evaluate(s => document.activeElement.matches(s), selector), true, `focus lost on ${selector}`);
+  };
+  await press(".arch-node[data-node-id=sandbox]", "Enter");
+  assert.match(await page.locator(".arch-inspector").innerText(), /Sandbox/);
+  await page.locator(".arch-cta").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.evaluate(() => document.activeElement.matches(".arch-tab[data-tab=verifiers]")), true);
+  await press("[data-verifier-idx='4']", "Enter");
+  await press("[data-subtab-idx='3']", "Space");
+  await press("[data-trio-key=buggy]", "Enter");
+  assert.match(await page.locator(".arch-trio-card").innerText(), /VIOLATED/);
+  // Every listed mistake shows what KAI returns.
+  await page.locator("[data-subtab-idx='1']").click();
+  assert.match(await page.locator(".arch-panel").innerText(), /rules\.json is not valid JSON\.\s+HTTP 422/);
 
   assert.deepEqual(errors, []);
 }

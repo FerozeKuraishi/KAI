@@ -720,7 +720,7 @@ function obligationProblem(ob, idx, obs) {
   const known = specObligationIds();
   if (known && !known.includes(id)) {
     return { field: "id", message: currentDomain === "z3_constraints"
-      ? `spec.json has no assertion named ${id}. KAI will report ERROR for this check.`
+      ? `spec.json has no assertion named ${id}. KAI will report UNSUPPORTED for this check.`
       : `spec.json does not map ${id} under obligations. KAI will report UNSUPPORTED for this check.` };
   }
   return null;

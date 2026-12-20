@@ -413,6 +413,8 @@
   text-transform: uppercase;
   letter-spacing: .05em;
 }
+.arch-table td > code,
+.arch-table td > .arch-pill { white-space: nowrap; }
 .arch-red-flag { color: var(--red); }
 
 /* ── Trio switcher ────────────────────────────────────── */

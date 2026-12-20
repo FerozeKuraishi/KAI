@@ -239,7 +239,6 @@
     }
     if (selectedSubTab === 1) {
       var ig = v.input_guide || {};
-      var pitfalls = Array.isArray(ig.common_422_pitfalls) ? ig.common_422_pitfalls : (ig.common_422_pitfalls ? [ig.common_422_pitfalls] : []);
       var tpl = typeof ig.minimal_template === "string" ? ig.minimal_template : JSON.stringify(ig.minimal_template || {}, null, 2);
       return '<div class="arch-kv-grid">'
         + '<div class="arch-kv-box"><strong>Entry Point Rule</strong>' + esc(ig.entrypoint_rule) + '</div>'
@@ -247,8 +246,12 @@
         + '<div class="arch-kv-box"><strong>Specification Files</strong>' + esc(ig.spec_files) + '</div>'
         + '<div class="arch-kv-box"><strong>Obligations Rule</strong>' + esc(ig.obligations_rule) + '</div>'
         + '</div>'
-        + '<div><h4>Common HTTP 422 Pitfalls</h4><ul class="arch-checklist">'
-        + pitfalls.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul></div>'
+        + '<div><h4>Common Mistakes</h4><div class="arch-table-wrap"><table class="arch-table">'
+        + '<thead><tr><th>Mistake</th><th>KAI Returns</th></tr></thead><tbody>'
+        + (ig.common_mistakes || []).map(function (m) {
+          return '<tr><td>' + esc(m.mistake) + '</td><td><span class="arch-pill" data-tone="' + esc(toneFor(m.result)) + '">' + esc(m.result) + '</span></td></tr>';
+        }).join("")
+        + '</tbody></table></div></div>'
         + '<div><h4>Minimal Request Template</h4>'
         + '<div class="arch-code-box"><pre><code>' + esc(tpl) + '</code></pre>'
         + '<button type="button" class="arch-copy-btn" data-copy-tpl="1">Copy</button></div></div>';
@@ -317,14 +320,29 @@
       + '</div>';
   }
 
+  // Rendering replaces every control, so return focus to the one the user just activated.
+  var FOCUS_KEYS = ["data-tab", "data-node-id", "data-verifier-idx", "data-subtab-idx", "data-trio-key"];
+
+  function focusedControl(root) {
+    var el = document.activeElement;
+    if (!el || !root.contains(el)) return null;
+    var key = FOCUS_KEYS.find(function (k) { return el.hasAttribute(k); });
+    if (!key) return null;
+    // The bottom call to action disappears, so its tab takes focus and must scroll into view.
+    return { selector: "[" + key + '="' + el.getAttribute(key) + '"]', scroll: el.classList.contains("arch-cta") };
+  }
+
   function render() {
     var root = document.getElementById("arch-root");
     if (!root) return;
+    var focused = focusedControl(root);
     if (!DATA) {
       root.innerHTML = '<div class="arch-shell"><p class="arch-empty">Loading architecture guide\u2026</p></div>';
       return;
     }
     root.innerHTML = activeTab === "overview" ? renderOverview() : renderVerifiers();
+    var next = focused && root.querySelector(focused.selector);
+    if (next) next.focus({ preventScroll: !focused.scroll });
   }
 
   function handleActivate(target) {
