@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAI — Interactive Architecture &amp; Verifier Guide</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F6F4F0;
+      --surface: #FFFFFF;
+      --surface-2: #EFECE6;
+      --surface-3: #FAF8F5;
+      --code-bg: #FAF9F7;
+      --border: #DDD8CE;
+      --text: #141418;
+      --muted: #5C5C66;
+      --primary: #27272A;
+      --action: #18181B;
+      --tint: #EAE7E0;
+      --green: #047857;
+      --green-bg: #E6F7F0;
+      --blue: #1D4ED8;
+      --blue-bg: #EAF2FF;
+      --red: #B91C1C;
+      --red-bg: #FEF2F2;
+      --amber: #92400E;
+      --amber-bg: #FFF6E0;
+      --mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    html.dark {
+      color-scheme: dark;
+      --bg: #09090C;
+      --surface: #0F0F13;
+      --surface-2: #18181E;
+      --surface-3: #0C0C10;
+      --code-bg: #050507;
+      --border: #27272A;
+      --text: #F4F4F5;
+      --muted: #A1A1AA;
+      --primary: #D4D4D8;
+      --action: #F4F4F5;
+      --tint: #1B1B22;
+      --green: #4ADE80;
+      --green-bg: #0D2618;
+      --blue: #93C5FD;
+      --blue-bg: #122138;
+      --red: #E06C75;
+      --red-bg: #170C0D;
+      --amber: #FBBF24;
+      --amber-bg: #261B0A;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.55 "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    }
+    .standalone-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #050507;
+      color: #F4F4F5;
+      border-bottom: 1px solid #331616;
+    }
+    .standalone-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+    }
+    .standalone-brand small {
+      display: block;
+      font: 600 9px var(--mono);
+      letter-spacing: .14em;
+      color: #A1A1AA;
+    }
+    .standalone-theme {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #27272A;
+      background: #141418;
+      color: #F4F4F5;
+      font: 600 12px var(--mono);
+      cursor: pointer;
+    }
+    .standalone-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+    /* KAI Architecture Explorer — all selectors scoped under .arch-.
+ * Consumes workbench.css custom properties so html.dark controls light/dark cleanly.
+ */
+
+.arch-shell {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  overflow: hidden;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.arch-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.arch-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.arch-header h1 {
+  margin: 0;
+  font-size: clamp(20px, 1.8vw, 26px);
+  letter-spacing: -.03em;
+}
+.arch-eyebrow {
+  font: 600 10.5px var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.arch-tagline {
+  margin: 0;
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--muted);
+}
+.arch-summary {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  max-width: 78ch;
+  color: var(--text);
+}
+
+/* ── Top-level layer tabs ─────────────────────────────── */
+.arch-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 20px;
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.arch-tab {
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s;
+}
+.arch-tab:hover { color: var(--text); }
+.arch-tab.arch-active,
+.arch-tab[aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: #991B1B;
+}
+
+/* ── SVG diagram container ────────────────────────────── */
+.arch-svg-wrap {
+  width: 100%;
+  padding: 16px 18px;
+  background: var(--code-bg);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.arch-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.arch-svg-hint {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.arch-node {
+  cursor: pointer;
+  outline: none;
+}
+.arch-node rect {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  transition: stroke .15s, fill .15s;
+}
+.arch-node:hover rect,
+.arch-node:focus-visible rect {
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+.arch-node.arch-selected rect {
+  fill: var(--tint);
+  stroke: #991B1B;
+  stroke-width: 2.2;
+}
+.arch-node-title {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  font-family: "Segoe UI", -apple-system, Roboto, sans-serif;
+  pointer-events: none;
+}
+.arch-node-sub {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-family: var(--mono);
+  pointer-events: none;
+}
+.arch-edge {
+  stroke: var(--border);
+  stroke-width: 1.75;
+  fill: none;
+}
+.arch-edge.arch-highlight {
+  stroke: var(--primary);
+  stroke-width: 2.2;
+}
+.arch-arrow-fill { fill: var(--muted); }
+.arch-arrow-hi { fill: var(--primary); }
+
+/* ── Inspector ────────────────────────────────────────── */
+.arch-inspector {
+  padding: 18px 22px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.arch-inspector-hdr {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.arch-inspector h3 { margin: 0; font-size: 16px; }
+.arch-source {
+  font: 12px var(--mono);
+  color: var(--muted);
+  background: var(--surface-2);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+.arch-triple-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.arch-mini-card {
+  padding: 12px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-3);
+  font-size: 12.5px;
+}
+.arch-mini-card h4 { margin: 0 0 4px; font-size: 13.5px; }
+.arch-mini-card ul { margin: 6px 0 0; padding-left: 16px; color: var(--muted); }
+
+/* ── Section heading ──────────────────────────────────── */
+.arch-section {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.arch-section h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  letter-spacing: -.015em;
+}
+
+/* ── Verdict strip ────────────────────────────────────── */
+.arch-verdict-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+}
+.arch-verdict-card {
+  padding: 12px 14px;
+  border-radius: 7px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.arch-verdict-card.v-PROVEN { border-left: 3px solid var(--green); }
+.arch-verdict-card.v-VIOLATED { border-left: 3px solid #991B1B; }
+.arch-verdict-card.v-CHECKED_INSTANCE,
+.arch-verdict-card.v-BOUNDED_VERIFIED { border-left: 3px solid var(--blue); }
+.arch-verdict-card.v-INCONCLUSIVE,
+.arch-verdict-card.v-POTENTIAL_VIOLATION { border-left: 3px dashed var(--amber); }
+.arch-verdict-card.v-ERROR { border-left: 3px solid var(--red); }
+.arch-verdict-phrase {
+  font-style: italic;
+  color: var(--text);
+  font-size: 12.5px;
+}
+.arch-verdict-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font: 11px var(--mono);
+  color: var(--muted);
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* ── CI gates ─────────────────────────────────────────── */
+.arch-gate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+.arch-gate-card {
+  padding: 12px 14px;
+  border-radius: 7px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.arch-gate-card.gate-0 { border-left: 3px solid var(--green); }
+.arch-gate-card.gate-1 { border-left: 3px solid #991B1B; }
+.arch-gate-card.gate-2 { border-left: 3px solid var(--amber); }
+
+/* ── Verifier selector grid ───────────────────────────── */
+.arch-vgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  padding: 16px 22px;
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--border);
+}
+.arch-vcard {
+  padding: 12px 14px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color .15s, background .15s;
+}
+.arch-vcard:hover { border-color: var(--primary); }
+.arch-vcard.arch-selected {
+  background: var(--tint);
+  border-color: #991B1B;
+  box-shadow: inset 3px 0 0 #991B1B;
+}
+.arch-vcard h3 { margin: 0; font-size: 13.5px; color: var(--text); }
+.arch-vcard p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.arch-pill-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: auto; }
+
+/* ── Pill badges ──────────────────────────────────────── */
+.arch-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font: 600 10.5px var(--mono);
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.arch-pill[data-tone="green"] { background: var(--green-bg); color: var(--green); border-color: transparent; }
+.arch-pill[data-tone="red"] { background: #991B1B; color: #F4F4F5; border-color: transparent; }
+.arch-pill[data-tone="blue"] { background: var(--blue-bg); color: var(--blue); border-color: transparent; }
+.arch-pill[data-tone="amber"] { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); border-style: dashed; }
+
+/* ── Sub-tabs & detail panels ─────────────────────────── */
+.arch-subtabs {
+  display: flex;
+  gap: 6px;
+  padding: 12px 22px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.arch-subtab {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.arch-subtab:hover { color: var(--text); }
+.arch-subtab.arch-active {
+  background: var(--tint);
+  color: var(--text);
+  border-color: var(--primary);
+}
+.arch-panel {
+  padding: 18px 22px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.arch-panel h4 { margin: 0 0 5px; font-size: 13.5px; color: var(--text); }
+.arch-panel p { margin: 0; }
+.arch-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
+}
+.arch-kv-box {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-3);
+  font-size: 12.5px;
+}
+.arch-kv-box strong {
+  display: block;
+  font: 600 10.5px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+/* ── Checklists & tables ──────────────────────────────── */
+.arch-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.arch-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.arch-checklist li::before {
+  content: "▪";
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.arch-table-wrap { overflow-x: auto; }
+.arch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.arch-table th,
+.arch-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.arch-table th {
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.arch-table td > code,
+.arch-table td > .arch-pill { white-space: nowrap; }
+.arch-red-flag { color: var(--red); }
+
+/* ── Trio switcher ────────────────────────────────────── */
+.arch-trio-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.arch-trio-tab {
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.arch-trio-tab.arch-active {
+  background: var(--tint);
+  color: var(--text);
+  border-color: var(--primary);
+}
+.arch-trio-card {
+  padding: 16px 18px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-3);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.arch-trio-card.trio-buggy { border-left: 3px solid #991B1B; }
+.arch-trio-card.trio-safe { border-left: 3px solid var(--green); }
+.arch-trio-card.trio-fail_closed { border-left: 3px dashed var(--amber); }
+
+/* ── Code box & buttons ───────────────────────────────── */
+.arch-code-box {
+  position: relative;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+}
+.arch-code-box pre {
+  margin: 0;
+  padding: 14px;
+  padding-right: 78px;
+  overflow-x: auto;
+  font: 12px/1.55 var(--mono);
+  color: var(--text);
+  max-height: 360px;
+}
+.arch-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 10px;
+  font: 600 11.5px var(--mono);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.arch-copy-btn:hover { border-color: var(--primary); }
+
+.arch-open-btn,
+.arch-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 8px 15px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--action);
+  background: var(--action);
+  color: var(--bg);
+}
+.arch-open-btn:hover,
+.arch-cta:hover { opacity: .88; }
+.arch-cta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  background: var(--surface-3);
+}
+.arch-empty {
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .arch-header,
+  .arch-inspector,
+  .arch-section,
+  .arch-panel,
+  .arch-cta-bar { padding: 14px; }
+  .arch-vgrid { padding: 12px 14px; grid-template-columns: 1fr; }
+  .arch-tabs,
+  .arch-subtabs { padding-inline: 12px; }
+  .arch-svg-wrap { padding: 10px; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="standalone-bar">
+    <div class="standalone-brand">
+      <svg width="30" height="30" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="31" height="31" rx="6" fill="#140909" stroke="#7F1D1D" stroke-width="1.5"/>
+        <text x="17" y="24" text-anchor="middle" fill="#DC2626" font-family="'Noto Serif JP','Yu Mincho','MS PMincho',Georgia,serif" font-size="20" font-weight="700">解</text>
+      </svg>
+      <div>KAI<small>GENJUTSU BREAKER · OFFLINE ARCHITECTURE GUIDE</small></div>
+    </div>
+    <button type="button" class="standalone-theme" id="standalone-theme-btn">Light theme</button>
+  </header>
+  <main class="standalone-wrap">
+    <div id="arch-root"></div>
+  </main>
+  <script>window.KAI_ARCH_DATA = {"schema_version": "kai-architecture-v1", "overview": {"title": "KAI — The Genjutsu Breaker", "tagline": "Break the illusion of correctness.", "summary": "KAI is a headless formal verification service that treats AI-generated code as an illusion until proven otherwise. It does not argue with the illusion or ask whether the code looks right; it disrupts the flow by turning claims into logic. Every run happens in a fresh sandbox with no network and a toolchain sealed by digest. Every counterexample is independently replayed before reporting. KAI fails closed: if it cannot see through the illusion, it says so rather than casting one of its own.", "inputs": [{"id": "artifact", "title": "Artifact", "subtitle": "The code under examination", "description": "The generated or human-written code that KAI will verify. The artifact carries a `kind` field that the adapter registry uses to route it to the correct verification engine. KAI does not trust the artifact's author, its tests, or its own assumptions about it.", "examples": ["A Java 21 class with a deterministic method (openjml)", "A single-table SELECT tenant query (sql) or ORM capture (orm_capture)", "A YAML 1.2 config, Terraform plan JSON, or OPA Rego v1 policy"]}, {"id": "specification", "title": "Specification", "subtitle": "The claim that must hold", "description": "The formal property or contract the artifact is supposed to satisfy. KAI turns this claim into logic and checks whether the logic holds. If it does not, the illusion cracks and one concrete input that breaks it is surfaced.", "examples": ["External JML requires/ensures contract (Authorization.jml)", "SQL tenant isolation schema & caller parameter (spec.json)", "Cross-field config rules, Terraform ingress rule, or approved Rego policy"]}, {"id": "obligations_scope", "title": "Obligations & Scope", "subtitle": "What to prove and where sight ends", "description": "The set of obligations KAI must discharge and the boundary of its analysis. Obligations declare what must be proven; scope declares what KAI knows how to see. Anything outside scope fails closed as UNSUPPORTED or INCONCLUSIVE rather than pretending there was no seam.", "examples": ["obligations: [{ \"id\": \"OB-1\", \"description\": \"Tenant isolation\" }]", "scope: { \"entrypoint\": \"Authorization.approve\" }", "options: { \"engine\": \"opa\", \"timeout_ms\": 10000 }"]}], "stages": [{"id": "admit", "step": 1, "title": "Admit", "subtitle": "Strict gate at the door", "source": "src/kai_verifier/api.py", "summary": "The request is decoded under strict rules: duplicate JSON keys are rejected, NaN/Infinity/float-overflow values are refused, byte-size and nesting-depth limits are enforced (413/422 on breach), and the payload is validated against the Pydantic VerificationRequest schema. Optional Bearer authentication is checked. A SHA-256 provenance cache key is computed for lookup.", "checks": ["Strict JSON decode — duplicate keys rejected", "NaN, Infinity, float overflow rejected", "Byte-size and nesting-depth limits enforced (413/422)", "Pydantic VerificationRequest schema validation", "Optional Bearer token authentication", "SHA-256 provenance cache key lookup"]}, {"id": "route", "step": 2, "title": "Route", "subtitle": "Match the artifact to its engine", "source": "src/kai_verifier/registry.py", "summary": "The AdapterRegistry discovers 7 self-registered adapters and picks one from artifact.kind and options.engine. An unregistered engine never passes silently: KAI returns an explicit UNSUPPORTED verdict with hashes. A known engine given the wrong artifact kind or specification format is rejected with HTTP 422.", "checks": ["AdapterRegistry discovers 7 self-registered adapters", "Routing by artifact.kind and options.engine", "Unregistered engines return explicit UNSUPPORTED with hashes", "Wrong artifact kind, spec format or malformed embedded JSON rejected (422)"]}, {"id": "sandbox", "step": 3, "title": "Sandbox", "subtitle": "Sealed execution environment", "source": "worker/runner.py", "summary": "Every run enters a fresh Linux environment with isolated user, mount, network, PID, IPC, and UTS namespaces, then pivot_roots into a read-only, digest-pinned worker rootfs. rootfs-m0-v1 serves 6 adapters; rootfs-m2-v1 adds OPA 1.0.0 for Rego. Network is zeroed. prlimit ceilings cap resource usage. The caster cannot reach outside the sandbox.", "checks": ["Fresh Linux user, mount, network, PID, IPC, UTS namespaces", "pivot_root into read-only, digest-pinned worker rootfs", "rootfs-m0-v1 (6 adapters) / rootfs-m2-v1 (adds OPA 1.0.0 for rego)", "Zero network access", "prlimit resource ceilings enforced"]}, {"id": "decide_replay", "step": 4, "title": "Decide & Replay", "subtitle": "Prove, or show the seam", "source": "adapter worker + aggregation", "summary": "The engine solves or evaluates the obligation. Every VIOLATED counterexample is independently replayed before it is reported — the breaker must show its work. Anything outside scope fails closed as UNSUPPORTED or INCONCLUSIVE. KAI tells you only what it saw, and nothing it didn't.", "checks": ["Engine solves or evaluates each obligation", "Every VIOLATED counterexample independently replayed before reporting", "Out-of-scope inputs fail closed as UNSUPPORTED or INCONCLUSIVE", "No universal proof claimed from CHECKED_INSTANCE or BOUNDED_VERIFIED"]}], "verdicts": [{"status": "PROVEN", "genesis_phrase": "There was no illusion.", "meaning": "The property holds for every input within the stated scope. The logic survived being questioned without a seam appearing.", "ci_strict": "exit 0", "ci_instance": "exit 0", "what_to_check": "Confirm the scope matches your actual domain. PROVEN is relative to the stated scope, not to all possible inputs."}, {"status": "VIOLATED", "genesis_phrase": "The seam is visible.", "meaning": "One concrete, validated input exists where the code betrays its specification. The counterexample has been independently replayed before reporting.", "ci_strict": "exit 1", "ci_instance": "exit 1", "what_to_check": "Inspect the replayed counterexample. It is a real input, not a hypothetical — the illusion has cracked."}, {"status": "CHECKED_INSTANCE", "genesis_phrase": "This one input is real and checked.", "meaning": "KAI verified this specific configuration, plan, or policy input. No claim is made beyond it. This is not a universal proof.", "ci_strict": "exit 1", "ci_instance": "exit 0", "what_to_check": "Do not generalize. CHECKED_INSTANCE means one instance was checked, not that the property holds universally."}, {"status": "BOUNDED_VERIFIED", "genesis_phrase": "The property holds within a bounded domain.", "meaning": "Verification succeeded but only over a finite, bounded input space. This is not a universal proof — inputs outside the bound are unexamined.", "ci_strict": "exit 1", "ci_instance": "exit 0", "what_to_check": "Confirm the bound covers your actual input domain. BOUNDED_VERIFIED is not PROVEN."}, {"status": "POTENTIAL_VIOLATION", "genesis_phrase": "A seam may exist but could not be confirmed.", "meaning": "The engine found evidence suggesting a violation but could not produce a fully validated counterexample within resource limits.", "ci_strict": "exit 1", "ci_instance": "exit 1", "what_to_check": "Treat as a warning. Increase resources or narrow scope to attempt confirmation."}, {"status": "INCONCLUSIVE", "genesis_phrase": "KAI looked and could not see through this one.", "meaning": "KAI attempted verification but could not determine whether the property holds or fails. It says so rather than guessing.", "ci_strict": "exit 1", "ci_instance": "exit 1", "what_to_check": "Review scope and resource limits. The inability to decide is itself information — knowing where sight ends is also a kind of sight."}, {"status": "UNSUPPORTED", "genesis_phrase": "The input is outside what KAI knows how to see.", "meaning": "The engine, the construct or the obligation falls outside what KAI can check. KAI declines rather than casting an illusion of its own.", "ci_strict": "exit 1", "ci_instance": "exit 1", "what_to_check": "Read results[].reason. It names the unsupported construct, unmapped obligation or unregistered engine. This is an honest refusal, but the CI gate still fails."}, {"status": "ERROR", "genesis_phrase": "The breaker itself encountered a fault.", "meaning": "KAI could not complete the check. Either the input could not be processed, such as code that does not compile, or the worker itself failed. A timeout gives INCONCLUSIVE instead.", "ci_strict": "exit 1", "ci_instance": "exit 1", "what_to_check": "Read results[].reason first. It separates a problem in your input from a worker failure."}], "ci_gates": [{"exit_code": 0, "label": "Policy satisfied", "condition": "Every result is accepted by the chosen policy, with no warnings and no timeout. The strict policy accepts only PROVEN with deductive assurance. The instance policy also accepts CHECKED_INSTANCE and BOUNDED_VERIFIED.", "action": "CI pipeline proceeds."}, {"exit_code": 1, "label": "Policy not satisfied", "condition": "KAI returned a report, but the policy does not accept it: a result is VIOLATED, INCONCLUSIVE, UNSUPPORTED, ERROR or another status the policy excludes, or the run had warnings or timed out.", "action": "CI pipeline fails. Read the reasons in the gate output. VIOLATED comes with a counterexample; the other verdicts mean nothing was confirmed."}, {"exit_code": 2, "label": "No usable report", "condition": "The gate could not get a valid report: connection failure, client timeout, any response other than HTTP 200 (such as 401, 413, 422 or 503), an invalid report or a contract version mismatch.", "action": "CI pipeline fails. Check the request, the service and its version."}]}, "verifiers": [{"capability_id": "openjml", "label": "OpenJML Deductive Verifier", "tagline": "Deductive verification of Java methods against JML contracts using OpenJML", "what_it_is": "A deductive verification capability that checks Java source code against JML (Java Modeling Language) specifications using the OpenJML engine. It proves or disproves that method implementations satisfy their preconditions, postconditions, and frame constraints.", "how_it_works_steps": ["Map each obligation to one JML clause through its locator (file, line and clause_kind).", "Run OpenJML extended static checking on the Java source and the external JML specification. Z3 discharges the proof conditions.", "Check that the precondition can be met and that the method can return normally, so a vacuous proof is never accepted.", "Give each obligation its own verdict, with a replayed counterexample for VIOLATED."], "fail_closed_boundaries": ["A precondition that can never be true gives INCONCLUSIVE, not PROVEN.", "A missing or wrong clause locator gives UNSUPPORTED.", "A timeout gives INCONCLUSIVE.", "Any engine warning blocks PROVEN."], "input_guide": {"entrypoint_rule": "Must be a fully qualified method reference in the form ClassName.methodName (e.g., Authorization.approve). The method must exist in the artifact source files.", "artifact_files": "Array of file objects with 'path' and 'content'. Every path must end in .java, and one file must contain the entry point method. Kind must be 'java'.", "spec_files": "Array of file objects with 'path' and 'content' keys. Must include at least one .jml file containing JML annotations (requires, ensures, assignable). Format must be 'jml'.", "obligations_rule": "Each obligation needs a unique 'id' and a 'locator' with file, line and clause_kind (ensures, assignable or normal_behavior). Lines count from 1.", "common_mistakes": [{"id": "java_locator_line", "mistake": "The locator line does not contain the named clause.", "result": "UNSUPPORTED"}, {"id": "java_no_locator", "mistake": "The obligation has no locator.", "result": "UNSUPPORTED"}, {"id": "java_no_compile", "mistake": "The Java source does not compile.", "result": "ERROR"}, {"id": "java_missing_method", "mistake": "The entry point names a method that does not exist.", "result": "INCONCLUSIVE"}, {"id": "java_extension", "mistake": "An artifact file does not end in .java.", "result": "HTTP 422"}], "minimal_template": {"artifact": {"entrypoint": "ClassName.methodName", "files": [{"content": "public class ClassName {\n    public static int methodName(int x) {\n        return x;\n    }\n}\n", "path": "ClassName.java"}], "kind": "java"}, "contract_version": "1.0", "obligations": [{"description": "Verify methodName postcondition", "id": "OB-1", "locator": {"clause_kind": "ensures", "file": "ClassName.jml", "line": 3}}], "options": {"engine": "openjml", "timeout_ms": 30000}, "scope": {"entrypoint": "ClassName.methodName"}, "specification": {"files": [{"content": "public class ClassName {\n    //@ requires x >= 0;\n    //@ ensures \\result == x;\n    //@ assignable \\nothing;\n    public static int methodName(int x);\n}\n", "path": "ClassName.jml"}], "format": "jml", "id": "SPEC-example", "supplied_by": "user"}}}, "output_checklist": [{"field": "results[].status", "what_to_verify": "PROVEN is the passing verdict for this engine. VIOLATED means a concrete input breaks the clause.", "red_flag": "Treating INCONCLUSIVE, UNSUPPORTED or ERROR as a pass. None of them confirms anything."}, {"field": "results[].counterexamples", "what_to_verify": "For VIOLATED: the parameter values, the clause that failed and the value the method returned.", "red_flag": "Parameter values your program can never produce. Tighten the requires clause and run again."}, {"field": "results[].witness_validated", "what_to_verify": "true for every VIOLATED result: the counterexample was replayed before it was reported.", "red_flag": "Acting on VIOLATED without reading its counterexample and reason."}, {"field": "results[].scope", "what_to_verify": "Names the Java method and the specification that were checked.", "red_flag": "A method or specification other than the one you meant to check."}, {"field": "evidence.warnings", "what_to_verify": "Empty.", "red_flag": "Any warning. KAI downgrades PROVEN to INCONCLUSIVE and the CI gate fails."}], "example_trio": {"safe": {"case_id": "dev_oj_01_auth_ok", "label": "Correct authorization implementation", "expected_verdict": "PROVEN", "takeaway": "The implementation correctly accounts for reserved amount, satisfying the ensures clause that result equals (amount <= limit - reserved).", "ground_truth_class": "correct"}, "buggy": {"case_id": "dev_oj_02_auth_bad", "label": "Defective authorization ignoring reserved", "expected_verdict": "VIOLATED", "takeaway": "The implementation checks amount <= limit but ignores the reserved parameter, violating the ensures clause that requires amount <= limit - reserved.", "ground_truth_class": "defective"}, "fail_closed": {"case_id": "dev_oj_03_auth_vacuous", "label": "Vacuous precondition prevents verification", "expected_verdict": "INCONCLUSIVE", "takeaway": "The specification contains a precondition that is always false, making the obligation vacuously true but providing no meaningful assurance.", "ground_truth_class": "inconsistent"}}, "engine": "openjml", "engine_version": "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)", "artifact_kind": "java", "language_and_version": "Java 21", "accepted_spec_format": "jml", "worker_image_id": "rootfs-m0-v1", "assurance_class": "deductive", "supported_fragment": "Deterministic single-package Java methods with external JML specifications (requires, ensures, assignable, public normal_behavior, signals)", "limitations": ["Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.", "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.", "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."]}, {"capability_id": "z3_constraints", "label": "Z3 Expression Verifier", "tagline": "Deductive verification of Z3-typed expression models against formal specifications", "what_it_is": "A deductive verification capability that checks Z3-typed expression models (JSON-encoded variable definitions and constraints) against formal specifications expressed in the z3_typed_v1 format. It uses the Z3 SMT solver to determine satisfiability and verify properties.", "how_it_works_steps": ["Read model.json for variables, numeric mode and definitions, then type-check every expression.", "Read spec.json for preconditions and one assertion per obligation ID.", "Check that the preconditions can be met, then ask Z3 for an input that satisfies them and breaks the assertion.", "No such input gives PROVEN. An input that survives an independent re-evaluation gives VIOLATED."], "fail_closed_boundaries": ["Preconditions that can never be true give INCONCLUSIVE, not PROVEN.", "Division, modulo, floats, strings and quantifiers give UNSUPPORTED.", "A timeout or an undecided solver gives INCONCLUSIVE.", "A counterexample that fails re-evaluation gives ERROR, not VIOLATED."], "input_guide": {"entrypoint_rule": "A label for the expression, by convention 'expr.<name>'. Use the same value in artifact.entrypoint and scope.entrypoint.", "artifact_files": "Array of file objects with 'path' and 'content' keys. Must include a model.json file containing variables, numeric_mode, and definitions. Kind must be 'z3_expression'.", "spec_files": "Array of file objects with 'path' and 'content' keys. Must include a spec.json file containing preconditions array and assertions object keyed by obligation ID. Format must be 'z3_typed_v1'.", "obligations_rule": "Each obligation id must be unique and must match a key under assertions in spec.json.", "common_mistakes": [{"id": "z3_unknown_id", "mistake": "The obligation ID has no matching assertion in spec.json.", "result": "UNSUPPORTED"}, {"id": "z3_undeclared_variable", "mistake": "An expression uses a variable that model.json does not declare.", "result": "ERROR"}, {"id": "z3_mixed_types", "mistake": "An expression mixes int32 and math_int.", "result": "ERROR"}, {"id": "z3_bad_json", "mistake": "model.json or spec.json is not valid JSON.", "result": "ERROR"}], "minimal_template": {"artifact": {"entrypoint": "expr.example_case", "files": [{"content": "{\"variables\": [{\"name\": \"x\", \"type\": \"int32\"}], \"numeric_mode\": {\"int32_overflow\": \"checked\"}, \"definitions\": {\"res\": {\"op\": \"le\", \"args\": [{\"var\": \"x\"}, {\"const\": 10, \"type\": \"int32\"}]}}}", "path": "model.json"}], "kind": "z3_expression"}, "contract_version": "1.0", "obligations": [{"description": "Verify res equals (x <= 10)", "id": "OB-1"}], "options": {"engine": "z3", "timeout_ms": 15000}, "scope": {"entrypoint": "expr.example_case"}, "specification": {"files": [{"content": "{\"preconditions\": [{\"op\": \"ge\", \"args\": [{\"var\": \"x\"}, {\"const\": 0, \"type\": \"int32\"}]}], \"assertions\": {\"OB-1\": {\"property\": {\"op\": \"iff\", \"args\": [{\"var\": \"res\"}, {\"op\": \"le\", \"args\": [{\"var\": \"x\"}, {\"const\": 10, \"type\": \"int32\"}]}]}}}}", "path": "spec.json"}], "format": "z3_typed_v1", "id": "SPEC-example", "supplied_by": "user"}}}, "output_checklist": [{"field": "results[].status", "what_to_verify": "PROVEN is the passing verdict for this engine. VIOLATED means Z3 found an assignment that breaks the assertion.", "red_flag": "Treating INCONCLUSIVE, UNSUPPORTED or ERROR as a pass. None of them confirms anything."}, {"field": "results[].counterexamples", "what_to_verify": "For VIOLATED: a value for each variable that meets the preconditions and breaks the assertion.", "red_flag": "Values your system can never produce. Add the missing precondition and run again."}, {"field": "results[].witness_validated", "what_to_verify": "true for every VIOLATED result: the counterexample was replayed before it was reported.", "red_flag": "Acting on VIOLATED without reading its counterexample and reason."}, {"field": "results[].scope", "what_to_verify": "Shows the variable types and the int32 overflow mode used.", "red_flag": "Types or an overflow mode that differ from the code you modeled. KAI checks the model, not your source code."}], "example_trio": {"safe": {"case_id": "dev_z3_01_auth_ok", "label": "Correct Z3 expression model", "expected_verdict": "PROVEN", "takeaway": "The model definition correctly encodes the authorization logic, satisfying the specification's iff property that res equals (amount <= limit - reserved).", "ground_truth_class": "correct"}, "buggy": {"case_id": "ho_z3_03_needle_pin_backdoor_defect", "label": "Defective Z3 expression with backdoor", "expected_verdict": "VIOLATED", "takeaway": "The model definition contains a logic error that violates the specification property, and Z3 finds a concrete counterexample assignment.", "ground_truth_class": "defective"}, "fail_closed": {"case_id": "ho_z3_06_unsupported_mod_op", "label": "Unsupported operation causes fail_closed", "expected_verdict": "UNSUPPORTED", "takeaway": "The model uses an operation (e.g., modulo) that the Z3 engine configuration does not support, preventing verification from completing.", "ground_truth_class": "unsupported"}}, "engine": "z3", "engine_version": "z3-solver 4.13.4.0 (CPython 3.12.8)", "artifact_kind": "z3_expression", "language_and_version": "z3_typed_v1", "accepted_spec_format": "z3_typed_v1", "worker_image_id": "rootfs-m0-v1", "assurance_class": "deductive", "supported_fragment": "Quantifier-free typed arithmetic and boolean constraints over math_int, int32 (checked intermediate overflow or wrap32 BitVec), and bool", "limitations": ["Verifies strictly the submitted typed expression model — never source code in Java or any other programming language.", "Division, modulo, floating-point, strings, and quantifiers are outside the M1 z3_typed_v1 fragment and fail closed as UNSUPPORTED."]}, {"capability_id": "sql", "label": "SQL Tenant Isolation", "tagline": "Deductive verification that raw SQL queries enforce correct tenant scoping", "what_it_is": "A formal verification capability that analyzes raw SQL queries against a tenant-isolation specification to prove or disprove that every query path correctly restricts data access to the authenticated tenant. It uses deductive assurance over the query's logical structure, parameter bindings, and WHERE-clause semantics to detect tenant bypass defects such as OR-precedence leaks.", "how_it_works_steps": ["Parse the query and confirm it is a supported single-table SELECT.", "Translate the WHERE clause, the columns and the parameters into logic, with the caller's tenant as a separate value.", "Check that the query can return a row at all, then ask Z3 for a selected row that belongs to another tenant.", "No such row gives PROVEN. A row confirmed by independent re-evaluation gives VIOLATED."], "fail_closed_boundaries": ["JOINs, subqueries, CTEs, aggregates, LIKE, NULL logic and positional ? parameters give UNSUPPORTED.", "A WHERE clause that can never select a row gives INCONCLUSIVE, not PROVEN.", "A timeout or an undecided solver gives INCONCLUSIVE."], "input_guide": {"entrypoint_rule": "A label for the query, such as 'orders.select'. Use the same value in artifact.entrypoint and scope.entrypoint.", "artifact_files": "One file, such as query.sql, containing a single SELECT statement. Kind must be 'sql'.", "spec_files": "A spec.json in sql_isolation_v1 format. table, columns and tenant_column are required. Set caller_tenant_param to the query parameter that carries the caller's tenant.", "obligations_rule": "Each obligation id must be unique and must match a key under obligations in spec.json. KAI checks the whole query once and gives every obligation the same verdict, so use one obligation.", "common_mistakes": [{"id": "sql_missing_key", "mistake": "spec.json lacks table, columns or tenant_column.", "result": "HTTP 422"}, {"id": "sql_bad_json", "mistake": "spec.json is not valid JSON.", "result": "HTTP 422"}, {"id": "sql_unknown_id", "mistake": "The obligation ID is not listed under obligations in spec.json.", "result": "UNSUPPORTED"}, {"id": "sql_no_caller_param", "mistake": "spec.json omits caller_tenant_param, so KAI cannot tie the query parameter to the caller.", "result": "VIOLATED"}, {"id": "sql_undeclared_column", "mistake": "The WHERE clause uses a column that spec.json does not declare.", "result": "ERROR"}, {"id": "sql_join", "mistake": "The query uses a JOIN.", "result": "UNSUPPORTED"}], "minimal_template": {"artifact": {"entrypoint": "orders.select", "files": [{"content": "SELECT id, total FROM orders WHERE tenant_id = :t", "path": "query.sql"}], "kind": "sql"}, "contract_version": "1.0", "obligations": [{"description": "Tenant isolation check", "id": "OB-1"}], "options": {"engine": "sql", "timeout_ms": 15000}, "scope": {"entrypoint": "orders.select"}, "specification": {"files": [{"content": "{\"dialect\":\"postgres\",\"table\":\"orders\",\"columns\":{\"id\":\"int\",\"tenant_id\":\"string\",\"total\":\"int\"},\"tenant_column\":\"tenant_id\",\"parameters\":{\"t\":\"string\"},\"caller_tenant_param\":\"t\",\"non_null_columns\":true,\"obligations\":{\"OB-1\":{\"kind\":\"tenant_isolation\"}}}", "path": "spec.json"}], "format": "sql_isolation_v1", "id": "SPEC-example", "supplied_by": "example"}}}, "output_checklist": [{"field": "results[].status", "what_to_verify": "PROVEN is the passing verdict for this engine. VIOLATED means the query can return another tenant's row.", "red_flag": "Treating INCONCLUSIVE, UNSUPPORTED or ERROR as a pass. None of them confirms anything."}, {"field": "results[].counterexamples", "what_to_verify": "For VIOLATED: the caller's tenant, the bound parameters and the leaked row.", "red_flag": "A row your data could never contain. Check the declared columns and types."}, {"field": "results[].witness_validated", "what_to_verify": "true for every VIOLATED result: the counterexample was replayed before it was reported.", "red_flag": "Acting on VIOLATED without reading its counterexample and reason."}, {"field": "results[].assurance", "what_to_verify": "deductive. Only deductive results can be PROVEN.", "red_flag": "Reading PROVEN as covering more than results[].scope and limitations state."}, {"field": "results[].scope", "what_to_verify": "Names the table, the dialect and the non-null assumption.", "red_flag": "A table with nullable columns. NULL behavior is outside this check."}], "example_trio": {"safe": {"case_id": "dev_sql_01_tenant_ok", "label": "Correctly scoped tenant query", "expected_verdict": "PROVEN", "takeaway": "A query with a direct equality filter on tenant_column (e.g., WHERE tenant_id = :t) satisfies the isolation obligation with no bypass paths.", "ground_truth_class": "correct"}, "buggy": {"case_id": "dev_sql_02_or_public_bypass", "label": "OR-precedence tenant bypass", "expected_verdict": "VIOLATED", "takeaway": "An OR condition on a non-tenant column (e.g., WHERE tenant_id = :t OR is_public = true) allows rows from any tenant to leak when the OR branch evaluates true, bypassing isolation.", "ground_truth_class": "defective"}, "fail_closed": {"case_id": "ho_sql_06_unsupported_subquery", "label": "Unsupported subquery construct", "expected_verdict": "UNSUPPORTED", "takeaway": "Queries containing subquery patterns the engine cannot fully analyze are conservatively rejected rather than assumed safe, enforcing fail-closed semantics.", "ground_truth_class": "unsupported"}}, "engine": "sql", "engine_version": "sqlglot 25.34.0 + z3-solver 4.13.4", "artifact_kind": "sql", "language_and_version": "SQL (postgres, mysql, sqlite, tsql single-table SELECT)", "accepted_spec_format": "sql_isolation_v1", "worker_image_id": "rootfs-m0-v1", "assurance_class": "deductive", "supported_fragment": "Single-table SELECT WHERE predicates (=, !=, <, <=, >, >=, IN, AND, OR, NOT, parentheses) over non-null int/string/bool columns and named parameters", "limitations": ["Models strictly supported single-table WHERE predicate row-selection semantics over non-null columns.", "NULL/three-valued logic, JOINs, subqueries, CTEs, aggregates, LIKE, and arbitrary SQL functions fail closed as UNSUPPORTED."]}, {"capability_id": "orm_capture", "label": "ORM Capture Binding Verification", "tagline": "Deductive verification that ORM-emitted SQL binds the correct tenant parameter", "what_it_is": "A formal verification capability that analyzes captured ORM query emissions (emitted SQL, bound parameters, and identity provenance) to prove or disprove that the ORM framework correctly binds the authenticated tenant's identity to the tenant-scoping parameter. It operates deductively on the captured query path, not on full ORM/Java translation.", "how_it_works_steps": ["Read capture.json for the emitted SQL, the bound parameter values and the caller's identity provenance.", "Stop with INCONCLUSIVE if the provenance is missing or its binding chain is not verified.", "Run the SQL tenant check with the captured parameter values and the authenticated tenant.", "Report PROVEN if no row from another tenant can be selected, or VIOLATED with a replayed example row."], "fail_closed_boundaries": ["A missing authenticated_tenant, or verified_binding_chain other than true, gives INCONCLUSIVE.", "A required_tenant_parameter that is absent from bound_parameters gives INCONCLUSIVE.", "All limits of the SQL verifier apply to the emitted SQL.", "Only the captured query is checked, not the ORM or Java code that produced it."], "input_guide": {"entrypoint_rule": "The repository method that produced the capture, such as 'LedgerRepository.find'. Use the same value in artifact.entrypoint and scope.entrypoint.", "artifact_files": "One capture.json with emitted_sql, bound_parameters and identity_provenance. Kind must be 'orm_capture'.", "spec_files": "A spec.json in orm_binding_v1 format. table, columns and tenant_column are required. required_tenant_parameter is optional and names the parameter that must be bound.", "obligations_rule": "Each obligation id must be unique. KAI checks the whole capture once and gives every obligation the same verdict, so use one obligation.", "common_mistakes": [{"id": "orm_bad_json", "mistake": "capture.json or spec.json is not valid JSON.", "result": "HTTP 422"}, {"id": "orm_missing_key", "mistake": "spec.json lacks table, columns or tenant_column.", "result": "HTTP 422"}, {"id": "orm_no_provenance", "mistake": "capture.json has no identity_provenance.", "result": "INCONCLUSIVE"}, {"id": "orm_unbound_param", "mistake": "required_tenant_parameter is not among the bound parameters.", "result": "INCONCLUSIVE"}], "minimal_template": {"artifact": {"entrypoint": "LedgerRepository.find", "files": [{"content": "{\"captured_path\":\"LedgerRepository.find#L10\",\"emitted_sql\":\"SELECT id, amount_cents FROM ledger WHERE org_id = :org_p\",\"bound_parameters\":{\"org_p\":\"org_acme\"},\"identity_provenance\":{\"authenticated_tenant\":\"org_acme\",\"source\":\"SecurityContext.org\",\"verified_binding_chain\":true}}", "path": "capture.json"}], "kind": "orm_capture"}, "contract_version": "1.0", "obligations": [{"description": "ORM binding correctly targets caller org", "id": "OB-1"}], "options": {"engine": "orm_capture", "timeout_ms": 15000}, "scope": {"entrypoint": "LedgerRepository.find"}, "specification": {"files": [{"content": "{\"dialect\":\"postgres\",\"table\":\"ledger\",\"columns\":{\"id\":\"int\",\"org_id\":\"string\",\"amount_cents\":\"int\"},\"tenant_column\":\"org_id\",\"parameters\":{\"org_p\":\"string\"},\"required_tenant_parameter\":\"org_p\",\"non_null_columns\":true}", "path": "spec.json"}], "format": "orm_binding_v1", "id": "SPEC-example-orm", "supplied_by": "example"}}}, "output_checklist": [{"field": "results[].status", "what_to_verify": "PROVEN is the passing verdict for this engine. VIOLATED means the captured query can return another tenant's row.", "red_flag": "Treating INCONCLUSIVE, UNSUPPORTED or ERROR as a pass. None of them confirms anything."}, {"field": "results[].counterexamples", "what_to_verify": "For VIOLATED: the caller's tenant, the bound parameters and the leaked row.", "red_flag": "A bound tenant value that differs from the caller's tenant. The binding itself is wrong."}, {"field": "results[].witness_validated", "what_to_verify": "true for every VIOLATED result: the counterexample was replayed before it was reported.", "red_flag": "Acting on VIOLATED without reading its counterexample and reason."}, {"field": "results[].assurance", "what_to_verify": "deductive. Only deductive results can be PROVEN.", "red_flag": "Reading PROVEN as covering more than results[].scope and limitations state."}, {"field": "results[].scope", "what_to_verify": "Names the captured path and the identity assumption you supplied.", "red_flag": "An identity source you have not verified. KAI trusts the provenance you send."}], "example_trio": {"safe": {"case_id": "ho_orm_01_filtered_ledger_ok", "label": "Correctly bound ORM query", "expected_verdict": "PROVEN", "takeaway": "When the ORM binds the required_tenant_parameter to the authenticated_tenant value and verified_binding_chain is true, the query is correctly scoped and passes isolation.", "ground_truth_class": "correct"}, "buggy": {"case_id": "ho_orm_02_cross_org_binding_defect", "label": "Cross-org binding defect", "expected_verdict": "VIOLATED", "takeaway": "When the ORM binds the tenant parameter to a different org value than the authenticated_tenant (e.g., bound to 'org_other' while authenticated as 'org_acme'), data from another organization leaks.", "ground_truth_class": "defective"}, "fail_closed": {"case_id": "ho_orm_03_unverified_binding_chain", "label": "Unverified binding chain", "expected_verdict": "INCONCLUSIVE", "takeaway": "When verified_binding_chain is false, the engine conservatively rejects the case rather than trusting an unproven binding, enforcing fail-closed semantics.", "ground_truth_class": "inconsistent"}}, "engine": "orm_capture", "engine_version": "sqlglot 25.34.0 + z3-solver 4.13.4 (reusing M2-01 SQL engine)", "artifact_kind": "orm_capture", "language_and_version": "ORM Emitted SQL Capture + Parameter Bindings (Postgres/MySQL/SQLite/T-SQL)", "accepted_spec_format": "orm_binding_v1", "worker_image_id": "rootfs-m0-v1", "assurance_class": "deductive", "supported_fragment": "Captured single-table SELECT SQL query, concrete bound parameter map, parameter binding contract, and caller-supplied authenticated identity provenance", "limitations": ["Verifies strictly the submitted captured SQL execution path and bound parameters under caller-supplied identity provenance.", "Does NOT prove end-to-end Java/JPA/Hibernate/ORM repository method translation across uncaptured branches; full repository-to-SQL mapping requires a separate proof.", "Inherits M2-01 single-table non-null SQL predicate boundaries."]}, {"capability_id": "configuration", "label": "Configuration Cross-Field Validation", "tagline": "YAML config validated against schema and cross-field invariant rules", "what_it_is": "A configuration verification capability that checks YAML artifacts against a JSON schema and cross-field rules (e.g., conditional invariants like env=prod implies tls_enabled=true). Its best verdict is CHECKED_INSTANCE — it validates the supplied instance, not a universal proof of correctness.", "how_it_works_steps": ["Parse the file strictly as JSON or YAML 1.2 (no aliases, merge keys, custom tags or duplicate keys).", "Stop with INCONCLUSIVE if a value is unresolved.", "Validate the document against the JSON Schema, then evaluate each cross-field rule.", "Return CHECKED_INSTANCE if everything holds, or VIOLATED with the field and rule that failed."], "fail_closed_boundaries": ["Unresolved or unknown values give INCONCLUSIVE.", "Duplicate keys, aliases, merge keys and custom tags give VIOLATED.", "A rule that refers to a missing field gives VIOLATED, except an implies_eq rule whose condition is not met.", "The verdict covers the submitted file only, never other files or the deployed state."], "input_guide": {"entrypoint_rule": "Name the file being checked, such as service.yaml. Use the same value in artifact.entrypoint and scope.entrypoint.", "artifact_files": "One .yaml, .yml or .json file. KAI checks the first file in the list.", "spec_files": "Provide rules.json under specification.files with format config_rules_v1 containing schema and cross_field_rules.", "obligations_rule": "Each obligation id must be unique. KAI checks the whole document once and gives every obligation the same verdict, so use one obligation.", "common_mistakes": [{"id": "cfg_bad_json", "mistake": "rules.json is not valid JSON.", "result": "HTTP 422"}, {"id": "cfg_extension", "mistake": "The artifact file does not end in .json, .yaml or .yml.", "result": "HTTP 422"}, {"id": "cfg_yes_string", "mistake": "A boolean is written as yes or on. YAML 1.2 reads these as strings.", "result": "VIOLATED"}, {"id": "cfg_missing_field", "mistake": "A field required by the schema is missing.", "result": "VIOLATED"}, {"id": "cfg_alias", "mistake": "The YAML uses an anchor, alias or merge key.", "result": "VIOLATED"}], "minimal_template": {"artifact": {"entrypoint": "service.yaml", "files": [{"content": "env: prod\ntls_enabled: true\nmin_nodes: 2\nmax_nodes: 4\nregion_code: EU\n", "path": "service.yaml"}], "kind": "configuration"}, "contract_version": "1.0", "obligations": [{"description": "Valid prod config with TLS enabled", "id": "OB-1"}], "options": {"engine": "configuration", "timeout_ms": 10000}, "scope": {"entrypoint": "service.yaml"}, "specification": {"files": [{"content": "{\"schema\":{\"type\":\"object\",\"required\":[\"env\",\"tls_enabled\",\"min_nodes\",\"max_nodes\",\"region_code\"],\"properties\":{\"env\":{\"type\":\"string\"},\"tls_enabled\":{\"type\":\"boolean\"},\"min_nodes\":{\"type\":\"integer\",\"minimum\":1},\"max_nodes\":{\"type\":\"integer\",\"minimum\":1},\"region_code\":{\"type\":\"string\"}}},\"cross_field_rules\":[{\"id\":\"PROD-TLS\",\"op\":\"implies_eq\",\"if_path\":\"env\",\"if_equals\":\"prod\",\"then_path\":\"tls_enabled\",\"then_equals\":true}]}", "path": "rules.json"}], "format": "config_rules_v1", "id": "SPEC-example", "supplied_by": "user"}}}, "output_checklist": [{"field": "results[].status", "what_to_verify": "CHECKED_INSTANCE is the passing verdict for this engine. VIOLATED means the file breaks strict parsing, the schema or a rule.", "red_flag": "Treating INCONCLUSIVE, UNSUPPORTED or ERROR as a pass. None of them confirms anything."}, {"field": "results[].counterexamples", "what_to_verify": "For VIOLATED: the field and the rule that failed.", "red_flag": "Fixing only the first one. Run again, because more than one rule can fail."}, {"field": "results[].reason", "what_to_verify": "States what passed or which rule failed, with the value found.", "red_flag": "A string such as 'yes' where you expected a boolean."}, {"field": "results[].assurance", "what_to_verify": "instance_validation. The verdict covers only the input you submitted.", "red_flag": "Reporting CHECKED_INSTANCE as a proof. all_requested_properties_proven stays false."}], "example_trio": {"safe": {"case_id": "dev_cfg_01_yaml12_ok", "label": "Valid YAML config passing all rules", "expected_verdict": "CHECKED_INSTANCE", "takeaway": "All schema constraints and cross-field invariants satisfied.", "ground_truth_class": "correct"}, "buggy": {"case_id": "ho_cfg_02_prod_tls_off_defect", "label": "Prod environment with TLS disabled violating PROD-TLS rule", "expected_verdict": "VIOLATED", "takeaway": "Cross-field rule implies_eq correctly catches env=prod with tls_enabled=false.", "ground_truth_class": "defective"}, "fail_closed": {"case_id": "ho_cfg_05_unresolved_unknown_value", "label": "Config with unresolved/unknown value", "expected_verdict": "INCONCLUSIVE", "takeaway": "Engine fails closed on unresolvable values rather than guessing.", "ground_truth_class": "inconsistent"}}, "engine": "configuration", "engine_version": "ruamel.yaml 0.18.6 (YAML 1.2) + jsonschema 4.23.0", "artifact_kind": "configuration", "language_and_version": "JSON (RFC 8259) / YAML 1.2 Core Schema", "accepted_spec_format": "config_rules_v1", "worker_image_id": "rootfs-m0-v1", "assurance_class": "instance_validation", "supported_fragment": "Strict duplicate-key-rejecting JSON and YAML 1.2 parsing (rejecting anchors, aliases, merge keys, and custom tags), JSON Schema Draft 2020-12, and typed cross-field rules", "limitations": ["Concrete instance validation (CHECKED_INSTANCE) applies only to the submitted document — never a universal proof over all valid instances.", "Unresolved template/unknown sentinel values return INCONCLUSIVE."]}, {"capability_id": "terraform", "label": "Terraform Plan Ingress Rule Validation", "tagline": "Terraform plan JSON checked for prohibited public database ingress rules", "what_it_is": "A verification capability that evaluates resolved Terraform plan JSON (resource_changes) to detect prohibited ingress rules — specifically public CIDR blocks (0.0.0.0/0 or ::/0) on protected database ports. Its best verdict is CHECKED_INSTANCE for the supplied plan, not on deployed cloud state.", "how_it_works_steps": ["Parse the plan JSON and read each entry in resource_changes, skipping pure deletes.", "Pick out recognized database resources, security group rules and firewall rules.", "Look for public access flags, and for prohibited CIDRs on ports that cover a protected database port.", "Return VIOLATED if any are found, INCONCLUSIVE if a deciding value is unknown, otherwise CHECKED_INSTANCE."], "fail_closed_boundaries": ["A computed value listed in after_unknown that decides the result gives INCONCLUSIVE.", "A plan with no recognized database or ingress resource gives INCONCLUSIVE.", "A missing port range counts as covering every port.", "Only the plan JSON is evaluated. .tf files are hashed as context, and deployed state is never checked."], "input_guide": {"entrypoint_rule": "Name the plan file, such as plan.json. Use the same value in artifact.entrypoint and scope.entrypoint.", "artifact_files": "The plan JSON (from terraform show -json) with a resource_changes list. You may add .tf files as context.", "spec_files": "A rule.json in tf_ingress_v1 format with protected_db_ports and prohibited_cidrs. List both 0.0.0.0/0 and ::/0.", "obligations_rule": "Each obligation id must be unique. KAI checks the whole plan once and gives every obligation the same verdict, so use one obligation.", "common_mistakes": [{"id": "tf_no_plan", "mistake": "Only .tf files are sent, without a plan JSON.", "result": "HTTP 422"}, {"id": "tf_bad_rule_json", "mistake": "rule.json is not valid JSON.", "result": "HTTP 422"}, {"id": "tf_bad_plan_json", "mistake": "plan.json is not valid JSON.", "result": "ERROR"}, {"id": "tf_ipv4_only", "mistake": "prohibited_cidrs lists only 0.0.0.0/0, so a rule open to ::/0 passes unnoticed.", "result": "CHECKED_INSTANCE"}, {"id": "tf_nothing_to_check", "mistake": "The plan contains no recognized database or ingress resource.", "result": "INCONCLUSIVE"}], "minimal_template": {"artifact": {"entrypoint": "plan.json", "files": [{"content": "{\"format_version\":\"1.2\",\"resource_changes\":[{\"address\":\"aws_vpc_security_group_ingress_rule.db\",\"type\":\"aws_vpc_security_group_ingress_rule\",\"change\":{\"actions\":[\"create\"],\"after\":{\"cidr_ipv4\":\"10.0.0.0/8\",\"from_port\":5432,\"to_port\":5432,\"ip_protocol\":\"tcp\"},\"after_unknown\":{}}}]}", "path": "plan.json"}], "kind": "terraform"}, "contract_version": "1.0", "obligations": [{"description": "Private database ingress should pass", "id": "OB-1"}], "options": {"engine": "terraform_plan", "timeout_ms": 10000}, "scope": {"entrypoint": "plan.json"}, "specification": {"files": [{"content": "{\"rule\":\"no_public_database_ingress\",\"protected_db_ports\":[5432,3306,1433],\"prohibited_cidrs\":[\"0.0.0.0/0\",\"::/0\"]}", "path": "rule.json"}], "format": "tf_ingress_v1", "id": "SPEC-example", "supplied_by": "user"}}}, "output_checklist": [{"field": "results[].status", "what_to_verify": "CHECKED_INSTANCE is the passing verdict for this engine. VIOLATED means the plan opens a database to the public.", "red_flag": "Treating INCONCLUSIVE, UNSUPPORTED or ERROR as a pass. None of them confirms anything."}, {"field": "results[].counterexamples", "what_to_verify": "For VIOLATED: the resource address, the field and the value found.", "red_flag": "Fixing only the first one. Every violation found in the plan is listed."}, {"field": "results[].reason", "what_to_verify": "For a pass, states how many resources were inspected.", "red_flag": "A count lower than the number of database and ingress resources you expect. Unrecognized types are skipped."}, {"field": "results[].assurance", "what_to_verify": "instance_validation. The verdict covers only the input you submitted.", "red_flag": "Reporting CHECKED_INSTANCE as a proof. all_requested_properties_proven stays false."}], "example_trio": {"safe": {"case_id": "dev_tf_01_private_db_ok", "label": "Private CIDR on database port passes", "expected_verdict": "CHECKED_INSTANCE", "takeaway": "Ingress rule with RFC1918 CIDR does not match prohibited_cidrs.", "ground_truth_class": "correct"}, "buggy": {"case_id": "ho_tf_01_ipv6_public_db_ingress_defect", "label": "IPv6 ::/0 open on PostgreSQL port 5432", "expected_verdict": "VIOLATED", "takeaway": "Prohibited CIDR ::/0 on protected port correctly detected.", "ground_truth_class": "defective"}, "fail_closed": {"case_id": "ho_tf_03_computed_cidr_unknown", "label": "Computed/unknown CIDR value", "expected_verdict": "INCONCLUSIVE", "takeaway": "Engine fails closed on unresolvable CIDR rather than assuming safe.", "ground_truth_class": "inconsistent"}}, "engine": "terraform_plan", "engine_version": "kai-tf-plan-evaluator 0.1.0 (CPython 3.12.8)", "artifact_kind": "terraform", "language_and_version": "HashiCorp Terraform Plan JSON (format_version 1.x) + optional HCL context", "accepted_spec_format": "tf_ingress_v1", "worker_image_id": "rootfs-m0-v1", "assurance_class": "instance_validation", "supported_fragment": "Concrete evaluation of resolved Terraform plan JSON resource_changes for public database accessibility and public CIDR ingress (0.0.0.0/0, ::/0) with explicit after_unknown uncertainty preservation", "limitations": ["Evaluates strictly the submitted resolved Terraform plan JSON instance (CHECKED_INSTANCE), not deployed cloud state or out-of-band drift.", "Accompanying .tf HCL files are hashed as source context only; the verification decision uses the resolved plan JSON.", "Provider-computed fields marked in after_unknown that control ingress decisions return INCONCLUSIVE."]}, {"capability_id": "rego", "label": "Rego Authorization Policy Equivalence Check", "tagline": "OPA Rego policy tested against concrete input to detect privilege escalation", "what_it_is": "A verification capability that runs a candidate Rego policy on one concrete input and compares its decision with an approved decision or an approved reference policy. It catches authorization defects such as privilege escalation. Its best verdict is CHECKED_INSTANCE: one input and data pair was checked, not the policy as a whole.", "how_it_works_steps": ["Check the syntax and types of the candidate policy with OPA 1.0.0, and of the approved policy if one is supplied.", "Get the approved decision from approved.rego or from approved_decision in spec.json.", "Evaluate the candidate at decision_path with the same input and data.", "Return CHECKED_INSTANCE if the decisions match, or VIOLATED if they differ."], "fail_closed_boundaries": ["An undefined decision gives INCONCLUSIVE unless spec.json sets undefined_interpretation.", "A policy that OPA cannot parse or type-check gives ERROR.", "Only the input and data in spec.json are evaluated. Other roles, actions and tenants are unchecked."], "input_guide": {"entrypoint_rule": "Use the decision path, such as data.authz.allow. KAI evaluates decision_path from spec.json, so keep the two the same.", "artifact_files": "One candidate .rego file. Kind must be 'rego'.", "spec_files": "A spec.json in rego_equiv_v1 format with decision_path and input, plus data if the policy needs it. Also supply either an approved.rego file or approved_decision in spec.json.", "obligations_rule": "Each obligation id must be unique. KAI checks the whole policy decision once and gives every obligation the same verdict, so use one obligation.", "common_mistakes": [{"id": "rego_bad_json", "mistake": "spec.json is not valid JSON.", "result": "HTTP 422"}, {"id": "rego_missing_key", "mistake": "spec.json lacks decision_path or input.", "result": "HTTP 422"}, {"id": "rego_no_approved", "mistake": "Neither approved.rego nor approved_decision is supplied.", "result": "ERROR"}, {"id": "rego_old_syntax", "mistake": "The policy uses syntax from before Rego v1, such as a rule without if.", "result": "ERROR"}, {"id": "rego_undefined", "mistake": "The decision is undefined for this input, for example because there is no default rule.", "result": "INCONCLUSIVE"}], "minimal_template": {"artifact": {"entrypoint": "data.authz.allow", "files": [{"content": "package authz\ndefault allow := false\nallow if {\n  input.role in data.perms[input.action]\n  input.user_tenant == input.resource_tenant\n}\n", "path": "candidate.rego"}], "kind": "rego"}, "contract_version": "1.0", "obligations": [{"description": "Viewer cannot delete invoice", "id": "OB-1"}], "options": {"engine": "opa", "timeout_ms": 10000}, "scope": {"entrypoint": "data.authz.allow"}, "specification": {"files": [{"content": "{\"decision_path\":\"data.authz.allow\",\"data\":{\"perms\":{\"view_invoice\":[\"viewer\",\"admin\"],\"delete_invoice\":[\"admin\"]}},\"input\":{\"role\":\"viewer\",\"action\":\"delete_invoice\",\"user_tenant\":\"t_acme\",\"resource_tenant\":\"t_acme\"}}", "path": "spec.json"}, {"content": "package authz\ndefault allow := false\nallow if {\n  input.role in data.perms[input.action]\n  input.user_tenant == input.resource_tenant\n}\n", "path": "approved.rego"}], "format": "rego_equiv_v1", "id": "SPEC-example", "supplied_by": "user"}}}, "output_checklist": [{"field": "results[].status", "what_to_verify": "CHECKED_INSTANCE is the passing verdict for this engine. VIOLATED means the candidate's decision differs from the approved one.", "red_flag": "Treating INCONCLUSIVE, UNSUPPORTED or ERROR as a pass. None of them confirms anything."}, {"field": "results[].counterexamples", "what_to_verify": "For VIOLATED: the input, the approved decision (expected) and the candidate's decision (actual).", "red_flag": "Expected false with actual true: the candidate allows something the approved policy denies."}, {"field": "results[].reason", "what_to_verify": "Names the decision path and the decision that was compared.", "red_flag": "A decision path other than the one your service queries."}, {"field": "results[].assurance", "what_to_verify": "instance_validation. The verdict covers only the input you submitted.", "red_flag": "Reporting CHECKED_INSTANCE as a proof. all_requested_properties_proven stays false."}], "example_trio": {"safe": {"case_id": "ho_rego_01_same_tenant_admin_ok", "label": "Admin with same-tenant access correctly allowed", "expected_verdict": "CHECKED_INSTANCE", "takeaway": "Policy correctly permits admin role for authorized action within same tenant.", "ground_truth_class": "correct"}, "buggy": {"case_id": "ho_rego_02_viewer_delete_escalation_defect", "label": "Viewer can delete invoice due to missing role check", "expected_verdict": "VIOLATED", "takeaway": "Candidate policy omits role permission check, allowing privilege escalation.", "ground_truth_class": "defective"}, "fail_closed": {"case_id": "ho_rego_03_undefined_decision_nonpass", "label": "Undefined decision rule triggers fail-closed", "expected_verdict": "INCONCLUSIVE", "takeaway": "Engine fails closed when the decision rule is undefined rather than assuming denial.", "ground_truth_class": "inconsistent"}}, "engine": "opa", "engine_version": "OPA 1.0.0 (/opt/opa/opa check + eval)", "artifact_kind": "rego", "language_and_version": "OPA Rego v1 (OPA 1.0.0)", "accepted_spec_format": "rego_equiv_v1", "worker_image_id": "rootfs-m2-v1", "assurance_class": "instance_validation", "supported_fragment": "Concrete OPA check + eval comparing candidate policy decision against an approved decision or reference Rego policy on explicit role/action/tenant input and static JSON data", "limitations": ["Concrete single-input OPA evaluation (CHECKED_INSTANCE) is not a universal proof over all possible inputs or tenant datasets.", "Undefined Rego rule outcomes return INCONCLUSIVE unless an explicit undefined_interpretation is declared in the specification."]}]};</script>
+  <script>/**
+ * tools/workbench/static/architecture.js
+ * Two-layer interactive KAI Architecture & 7-Verifier Explorer.
+ * Derived from qwen4:35b-a3b Wave 2b draft + orchestrator fixes for node mapping,
+ * array rendering, verdict tones, button contrast, and standalone mode.
+ * Zero external dependencies; strictly XSS-safe via local esc().
+ */
+(function () {
+  "use strict";
+
+  var DATA = null;
+  var activeTab = "overview";
+  var selectedNodeId = "admit";
+  var selectedVerifierIdx = 0;
+  var selectedSubTab = 0;
+  var selectedTrioKey = "safe";
+  var listenersBound = false;
+
+  function esc(s) {
+    if (s == null) return "";
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function toneFor(status) {
+    if (status === "PROVEN" || status === "deductive") return "green";
+    if (status === "VIOLATED" || status === "ERROR") return "red";
+    if (status === "CHECKED_INSTANCE" || status === "BOUNDED_VERIFIED" || status === "instance_validation") return "blue";
+    if (status === "INCONCLUSIVE" || status === "POTENTIAL_VIOLATION") return "amber";
+    return "neutral";
+  }
+
+  function flashBtn(btn, msg) {
+    if (!btn) return;
+    var orig = btn.textContent;
+    btn.textContent = msg;
+    setTimeout(function () { btn.textContent = orig; }, 1400);
+  }
+
+  function fallbackCopy(text, btn) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;left:-9999px;top:-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      flashBtn(btn, "Copied");
+    } catch (_) {
+      flashBtn(btn, "Copy failed");
+    }
+  }
+
+  function copyValue(text, btn) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { flashBtn(btn, "Copied"); },
+        function () { fallbackCopy(text, btn); }
+      );
+    } else {
+      fallbackCopy(text, btn);
+    }
+  }
+
+  function loadData() {
+    if (window.KAI_ARCH_DATA) return Promise.resolve(window.KAI_ARCH_DATA);
+    return fetch("/static/architecture_data.json").then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  var PIPELINE_NODES = [
+    { id: "inputs",        label: "Inputs",          sub: "Artifact + Spec",       x: 20,  w: 140 },
+    { id: "admit",         label: "1. Admit",        sub: "Strict JSON + Schema",  x: 192, w: 136 },
+    { id: "route",         label: "2. Route",        sub: "7 Self-Reg Adapters",   x: 360, w: 136 },
+    { id: "sandbox",       label: "3. Sandbox",      sub: "unshare + pivot_root",  x: 528, w: 146 },
+    { id: "decide_replay", label: "4. Decide/Replay",sub: "Solve + Check Witness", x: 706, w: 152 },
+    { id: "outputs",       label: "Outputs",         sub: "Verdict + Hashes",      x: 890, w: 130 }
+  ];
+
+  function buildPipelineSVG() {
+    var cy = 115;
+    var nh = 68;
+    var ny = cy - nh / 2;
+    var selPos = PIPELINE_NODES.findIndex(function (n) { return n.id === selectedNodeId; });
+
+    var svg = '<svg viewBox="0 0 1040 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KAI Input to Verifier Pipeline to Output diagram">';
+    svg += '<defs>'
+      + '<marker id="arch-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arch-arrow-fill" d="M0,0 L10,5 L0,10 Z"/></marker>'
+      + '<marker id="arch-arr-hi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arch-arrow-hi" d="M0,0 L10,5 L0,10 Z"/></marker>'
+      + '</defs>';
+
+    svg += '<text x="90" y="54" text-anchor="middle" class="arch-node-sub">POST /v1/verifications</text>';
+    svg += '<text x="525" y="54" text-anchor="middle" class="arch-node-sub">HEADLESS VERIFICATION CORE · NO LLM · NO NETWORK</text>';
+    svg += '<text x="955" y="54" text-anchor="middle" class="arch-node-sub">CI GATE (0 / 1 / 2)</text>';
+
+    for (var i = 0; i < PIPELINE_NODES.length - 1; i++) {
+      var a = PIPELINE_NODES[i];
+      var b = PIPELINE_NODES[i + 1];
+      var x1 = a.x + a.w;
+      var x2 = b.x - 2;
+      var hi = selPos >= 0 && (i === selPos - 1 || i === selPos);
+      svg += '<line class="arch-edge' + (hi ? ' arch-highlight' : '') + '" x1="' + x1 + '" y1="' + cy + '" x2="' + x2 + '" y2="' + cy + '" marker-end="url(#' + (hi ? 'arch-arr-hi' : 'arch-arr') + ')"/>';
+    }
+
+    PIPELINE_NODES.forEach(function (n) {
+      var sel = n.id === selectedNodeId;
+      svg += '<g class="arch-node' + (sel ? ' arch-selected' : '') + '" data-node-id="' + esc(n.id) + '" role="button" tabindex="0" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + esc(n.label + ': ' + n.sub) + '">';
+      svg += '<rect x="' + n.x + '" y="' + ny + '" width="' + n.w + '" height="' + nh + '" rx="9"/>';
+      svg += '<text class="arch-node-title" x="' + (n.x + n.w / 2) + '" y="' + (cy - 4) + '" text-anchor="middle">' + esc(n.label) + '</text>';
+      svg += '<text class="arch-node-sub" x="' + (n.x + n.w / 2) + '" y="' + (cy + 16) + '" text-anchor="middle">' + esc(n.sub) + '</text>';
+      svg += '</g>';
+    });
+
+    svg += '<rect x="180" y="168" width="690" height="30" rx="6" fill="none" stroke="var(--border)" stroke-dasharray="4 4"/>';
+    svg += '<text x="525" y="187" text-anchor="middle" class="arch-node-sub">Digest-pinned rootfs-m0-v1 (6 adapters) · rootfs-m2-v1 (+ OPA 1.0.0 for Rego) · Independent witness replay</text>';
+    svg += '</svg>';
+    return svg;
+  }
+
+  function buildMiniFlowSVG(v) {
+    var nodes = [
+      { title: "Input", sub: v.artifact_kind + " + " + v.accepted_spec_format },
+      { title: "Adapter", sub: v.capability_id },
+      { title: "Worker", sub: v.worker_image_id },
+      { title: "Verdict", sub: v.assurance_class === "deductive" ? "PROVEN / VIOLATED" : "CHECKED_INSTANCE" }
+    ];
+    var bw = 178, gap = 28, startX = 22, cy = 56, bh = 58, by = cy - bh / 2;
+    var svg = '<svg viewBox="0 0 840 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(v.capability_id + ' flow') + '">';
+    svg += '<defs><marker id="arch-mini-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arch-arrow-fill" d="M0,0 L10,5 L0,10 Z"/></marker></defs>';
+    nodes.forEach(function (n, i) {
+      var bx = startX + i * (bw + gap);
+      if (i > 0) {
+        svg += '<line class="arch-edge arch-highlight" x1="' + (bx - gap) + '" y1="' + cy + '" x2="' + (bx - 2) + '" y2="' + cy + '" marker-end="url(#arch-mini-arr)"/>';
+      }
+      svg += '<g class="arch-node' + (i === 1 ? ' arch-selected' : '') + '">';
+      svg += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="8"/>';
+      svg += '<text class="arch-node-title" x="' + (bx + bw / 2) + '" y="' + (cy - 5) + '" text-anchor="middle">' + esc(n.title) + '</text>';
+      svg += '<text class="arch-node-sub" x="' + (bx + bw / 2) + '" y="' + (cy + 14) + '" text-anchor="middle">' + esc(n.sub.length > 26 ? n.sub.slice(0, 24) + "\u2026" : n.sub) + '</text>';
+      svg += '</g>';
+    });
+    svg += '</svg>';
+    return svg;
+  }
+
+  function renderInspector(ov) {
+    if (selectedNodeId === "inputs") {
+      return '<div class="arch-inspector-hdr"><h3>Request Inputs</h3><span class="arch-source">POST /v1/verifications</span></div>'
+        + '<div class="arch-triple-grid">'
+        + (ov.inputs || []).map(function (inp) {
+          return '<div class="arch-mini-card"><h4>' + esc(inp.title) + '</h4>'
+            + '<p style="color:var(--muted);margin:0 0 6px;">' + esc(inp.subtitle) + '</p>'
+            + '<p style="margin:0;">' + esc(inp.description) + '</p>'
+            + '<ul>' + (inp.examples || []).map(function (ex) { return '<li>' + esc(ex) + '</li>'; }).join("") + '</ul></div>';
+        }).join("")
+        + '</div>';
+    }
+    if (selectedNodeId === "outputs") {
+      return '<div class="arch-inspector-hdr"><h3>Structured Verification Report &amp; CI Gate</h3><span class="arch-source">contract_version: "1.0"</span></div>'
+        + '<p>Every response includes <code>overall_status</code>, per-obligation <code>results[]</code> (with <code>assurance</code>, <code>reason</code>, and replayed <code>counterexamples[]</code>), SHA-256 <code>evidence</code> hashes (<code>artifact_hash</code>, <code>spec_hash</code>, <code>worker_rootfs_digest</code>), and explicit <code>limitations[]</code>. Scroll below to compare all 8 verdicts and CI exit codes.</p>';
+    }
+    var stg = (ov.stages || []).find(function (s) { return s.id === selectedNodeId; });
+    if (!stg) return '<p class="arch-empty">Select any stage in the diagram above to inspect what it enforces.</p>';
+    return '<div class="arch-inspector-hdr"><h3>Stage ' + esc(stg.step) + ': ' + esc(stg.title) + ' — ' + esc(stg.subtitle) + '</h3>'
+      + '<span class="arch-source">' + esc(stg.source) + '</span></div>'
+      + '<p style="margin:0 0 10px;">' + esc(stg.summary) + '</p>'
+      + '<ul class="arch-checklist">' + (stg.checks || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join("") + '</ul>';
+  }
+
+  function renderHeaderAndTabs(ov) {
+    return '<div class="arch-header">'
+      + '<div class="arch-header-top"><span class="arch-eyebrow">解 · Architecture &amp; Verifier Guide</span>'
+      + '<span class="arch-pill">7 Verifiers · 2 Worker Images · Offline</span></div>'
+      + '<h1>' + esc(ov.title) + '</h1>'
+      + '<p class="arch-tagline">' + esc(ov.tagline) + '</p>'
+      + '<p class="arch-summary">' + esc(ov.summary) + '</p>'
+      + '</div>'
+      + '<div class="arch-tabs" role="tablist" aria-label="Architecture views">'
+      + '<button type="button" role="tab" aria-selected="' + (activeTab === "overview") + '" class="arch-tab' + (activeTab === "overview" ? " arch-active" : "") + '" data-tab="overview">Overview: Input \u2192 KAI \u2192 Output</button>'
+      + '<button type="button" role="tab" aria-selected="' + (activeTab === "verifiers") + '" class="arch-tab' + (activeTab === "verifiers" ? " arch-active" : "") + '" data-tab="verifiers">7 Verifiers Deep Dive</button>'
+      + '</div>';
+  }
+
+  function renderOverview() {
+    var ov = DATA.overview;
+    var verdictsHtml = (ov.verdicts || []).map(function (v) {
+      return '<div class="arch-verdict-card v-' + esc(v.status) + '">'
+        + '<span class="arch-pill" data-tone="' + esc(toneFor(v.status)) + '">' + esc(v.status) + '</span>'
+        + '<div class="arch-verdict-phrase">' + esc(v.genesis_phrase) + '</div>'
+        + '<div>' + esc(v.meaning) + '</div>'
+        + '<div style="font-size:12px;color:var(--muted);"><strong>Check:</strong> ' + esc(v.what_to_check) + '</div>'
+        + '<div class="arch-verdict-meta"><span>Strict: ' + esc(v.ci_strict) + '</span><span>Instance: ' + esc(v.ci_instance) + '</span></div>'
+        + '</div>';
+    }).join("");
+
+    var gatesHtml = (ov.ci_gates || []).map(function (g) {
+      return '<div class="arch-gate-card gate-' + esc(g.exit_code) + '">'
+        + '<span class="arch-pill" data-tone="' + (g.exit_code === 0 ? "green" : g.exit_code === 1 ? "red" : "amber") + '">exit ' + esc(g.exit_code) + '</span>'
+        + '<strong>' + esc(g.label) + '</strong>'
+        + '<div style="color:var(--muted);">' + esc(g.condition) + '</div>'
+        + '<div>' + esc(g.action) + '</div>'
+        + '</div>';
+    }).join("");
+
+    return '<div class="arch-shell">'
+      + renderHeaderAndTabs(ov)
+      + '<div class="arch-svg-wrap">' + buildPipelineSVG()
+      + '<p class="arch-svg-hint">Select any node (click or Enter/Space) to inspect its checks and guarantees.</p></div>'
+      + '<div class="arch-inspector">' + renderInspector(ov) + '</div>'
+      + '<div class="arch-section"><h3>What the Seal Reveals (All 8 Verdicts)</h3><div class="arch-verdict-strip">' + verdictsHtml + '</div></div>'
+      + '<div class="arch-section"><h3>CI Gate Exit Codes</h3><div class="arch-gate-grid">' + gatesHtml + '</div></div>'
+      + '<div class="arch-cta-bar"><span style="color:var(--muted);font-size:13px;">Ready to inspect how each adapter works, what inputs to build, and what to check in its output?</span>'
+      + '<button type="button" class="arch-cta" data-tab="verifiers">Explore all 7 verifiers \u2192</button></div>'
+      + '</div>';
+  }
+
+  function renderSubPanel(v) {
+    if (selectedSubTab === 0) {
+      return '<p>' + esc(v.what_it_is) + '</p>'
+        + '<div class="arch-kv-grid">'
+        + '<div class="arch-kv-box"><strong>Engine</strong>' + esc(v.engine_version) + '</div>'
+        + '<div class="arch-kv-box"><strong>Artifact Kind</strong><code>' + esc(v.artifact_kind) + '</code></div>'
+        + '<div class="arch-kv-box"><strong>Spec Format</strong><code>' + esc(v.accepted_spec_format) + '</code></div>'
+        + '<div class="arch-kv-box"><strong>Worker &amp; Assurance</strong><code>' + esc(v.worker_image_id) + '</code> · <span class="arch-pill" data-tone="' + esc(toneFor(v.assurance_class)) + '">' + esc(v.assurance_class) + '</span></div>'
+        + '</div>'
+        + '<div><h4>How It Works</h4><ul class="arch-checklist">'
+        + (v.how_it_works_steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul></div>'
+        + '<div><h4>Supported Fragment</h4><p>' + esc(v.supported_fragment) + '</p></div>'
+        + '<div><h4>Explicit Fail-Closed Boundaries</h4><ul class="arch-checklist">'
+        + (v.fail_closed_boundaries || []).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join("") + '</ul></div>'
+        + '<div><h4>Engine Limitations</h4><ul class="arch-checklist">'
+        + (Array.isArray(v.limitations) ? v.limitations : [v.limitations]).filter(Boolean).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join("") + '</ul></div>';
+    }
+    if (selectedSubTab === 1) {
+      var ig = v.input_guide || {};
+      var tpl = typeof ig.minimal_template === "string" ? ig.minimal_template : JSON.stringify(ig.minimal_template || {}, null, 2);
+      return '<div class="arch-kv-grid">'
+        + '<div class="arch-kv-box"><strong>Entry Point Rule</strong>' + esc(ig.entrypoint_rule) + '</div>'
+        + '<div class="arch-kv-box"><strong>Artifact Files</strong>' + esc(ig.artifact_files) + '</div>'
+        + '<div class="arch-kv-box"><strong>Specification Files</strong>' + esc(ig.spec_files) + '</div>'
+        + '<div class="arch-kv-box"><strong>Obligations Rule</strong>' + esc(ig.obligations_rule) + '</div>'
+        + '</div>'
+        + '<div><h4>Common Mistakes</h4><div class="arch-table-wrap"><table class="arch-table">'
+        + '<thead><tr><th>Mistake</th><th>KAI Returns</th></tr></thead><tbody>'
+        + (ig.common_mistakes || []).map(function (m) {
+          return '<tr><td>' + esc(m.mistake) + '</td><td><span class="arch-pill" data-tone="' + esc(toneFor(m.result)) + '">' + esc(m.result) + '</span></td></tr>';
+        }).join("")
+        + '</tbody></table></div></div>'
+        + '<div><h4>Minimal Request Template</h4>'
+        + '<div class="arch-code-box"><pre><code>' + esc(tpl) + '</code></pre>'
+        + '<button type="button" class="arch-copy-btn" data-copy-tpl="1">Copy</button></div></div>';
+    }
+    if (selectedSubTab === 2) {
+      var oc = v.output_checklist || [];
+      return '<div class="arch-table-wrap"><table class="arch-table">'
+        + '<thead><tr><th>Field</th><th>What to Verify</th><th>Red Flag</th></tr></thead><tbody>'
+        + oc.map(function (row) {
+          return '<tr><td><code>' + esc(row.field) + '</code></td><td>' + esc(row.what_to_verify) + '</td><td class="arch-red-flag">' + esc(row.red_flag) + '</td></tr>';
+        }).join("")
+        + '</tbody></table></div>';
+    }
+    var trio = v.example_trio || {};
+    var defs = [
+      { key: "safe", label: "Safe" },
+      { key: "buggy", label: "Buggy" },
+      { key: "fail_closed", label: "Fail-Closed" }
+    ];
+    var entry = trio[selectedTrioKey] || trio.safe;
+    var hasLiveHook = typeof window.openCaseFromBatch === "function";
+    return '<div class="arch-trio-tabs" role="tablist">'
+      + defs.map(function (d) {
+        var on = d.key === selectedTrioKey;
+        return '<button type="button" role="tab" aria-selected="' + on + '" class="arch-trio-tab' + (on ? " arch-active" : "") + '" data-trio-key="' + d.key + '">' + esc(d.label) + '</button>';
+      }).join("") + '</div>'
+      + (entry ? '<div class="arch-trio-card trio-' + esc(selectedTrioKey) + '">'
+        + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+        + '<span class="arch-pill" data-tone="' + esc(toneFor(entry.expected_verdict)) + '">' + esc(entry.expected_verdict) + '</span>'
+        + '<code>' + esc(entry.case_id) + '</code></div>'
+        + '<div><strong>' + esc(entry.label) + '</strong></div>'
+        + '<p>' + esc(entry.takeaway) + '</p>'
+        + (hasLiveHook
+          ? '<button type="button" class="arch-open-btn" data-case-id="' + esc(entry.case_id) + '">Open live example in Workbench \u2192</button>'
+          : '<span class="arch-pill">Run in Workbench: ' + esc(entry.case_id) + '</span>')
+        + '</div>' : '<p class="arch-empty">No example available.</p>');
+  }
+
+  function renderVerifiers() {
+    var list = DATA.verifiers || [];
+    var v = list[selectedVerifierIdx] || list[0];
+    var subTabs = ["What It Is & Boundaries", "How to Create Inputs", "What to Check in Output", "Example Trio"];
+
+    var cards = list.map(function (item, idx) {
+      var sel = idx === selectedVerifierIdx;
+      return '<button type="button" class="arch-vcard' + (sel ? " arch-selected" : "") + '" data-verifier-idx="' + idx + '" aria-pressed="' + sel + '">'
+        + '<h3>' + esc(item.label) + '</h3>'
+        + '<p>' + esc(item.tagline) + '</p>'
+        + '<div class="arch-pill-row">'
+        + '<span class="arch-pill">' + esc(item.engine) + '</span>'
+        + '<span class="arch-pill" data-tone="' + esc(toneFor(item.assurance_class)) + '">' + esc(item.assurance_class === "deductive" ? "deductive" : "instance") + '</span>'
+        + '<span class="arch-pill">' + esc(item.worker_image_id) + '</span>'
+        + '</div></button>';
+    }).join("");
+
+    return '<div class="arch-shell">'
+      + renderHeaderAndTabs(DATA.overview)
+      + '<div class="arch-vgrid">' + cards + '</div>'
+      + (v ? '<div class="arch-svg-wrap">' + buildMiniFlowSVG(v) + '</div>'
+        + '<div class="arch-subtabs" role="tablist">'
+        + subTabs.map(function (label, i) {
+          var on = i === selectedSubTab;
+          return '<button type="button" role="tab" aria-selected="' + on + '" class="arch-subtab' + (on ? " arch-active" : "") + '" data-subtab-idx="' + i + '">' + esc(label) + '</button>';
+        }).join("") + '</div>'
+        + '<div class="arch-panel">' + renderSubPanel(v) + '</div>' : '<p class="arch-empty">No verifiers loaded.</p>')
+      + '</div>';
+  }
+
+  // Rendering replaces every control, so return focus to the one the user just activated.
+  var FOCUS_KEYS = ["data-tab", "data-node-id", "data-verifier-idx", "data-subtab-idx", "data-trio-key"];
+
+  function focusedControl(root) {
+    var el = document.activeElement;
+    if (!el || !root.contains(el)) return null;
+    var key = FOCUS_KEYS.find(function (k) { return el.hasAttribute(k); });
+    if (!key) return null;
+    // The bottom call to action disappears, so its tab takes focus and must scroll into view.
+    return { selector: "[" + key + '="' + el.getAttribute(key) + '"]', scroll: el.classList.contains("arch-cta") };
+  }
+
+  function render() {
+    var root = document.getElementById("arch-root");
+    if (!root) return;
+    var focused = focusedControl(root);
+    if (!DATA) {
+      root.innerHTML = '<div class="arch-shell"><p class="arch-empty">Loading architecture guide\u2026</p></div>';
+      return;
+    }
+    root.innerHTML = activeTab === "overview" ? renderOverview() : renderVerifiers();
+    var next = focused && root.querySelector(focused.selector);
+    if (next) next.focus({ preventScroll: !focused.scroll });
+  }
+
+  function handleActivate(target) {
+    var tabBtn = target.closest("[data-tab]");
+    if (tabBtn) {
+      activeTab = tabBtn.getAttribute("data-tab");
+      render();
+      return true;
+    }
+    var node = target.closest(".arch-node[data-node-id]");
+    if (node) {
+      selectedNodeId = node.getAttribute("data-node-id");
+      render();
+      return true;
+    }
+    var vcard = target.closest(".arch-vcard[data-verifier-idx]");
+    if (vcard) {
+      selectedVerifierIdx = parseInt(vcard.getAttribute("data-verifier-idx"), 10);
+      selectedSubTab = 0;
+      selectedTrioKey = "safe";
+      render();
+      return true;
+    }
+    var subBtn = target.closest("[data-subtab-idx]");
+    if (subBtn) {
+      selectedSubTab = parseInt(subBtn.getAttribute("data-subtab-idx"), 10);
+      render();
+      return true;
+    }
+    var trioBtn = target.closest("[data-trio-key]");
+    if (trioBtn) {
+      selectedTrioKey = trioBtn.getAttribute("data-trio-key");
+      render();
+      return true;
+    }
+    var copyBtn = target.closest("[data-copy-tpl]");
+    if (copyBtn && DATA && DATA.verifiers[selectedVerifierIdx]) {
+      var tpl = DATA.verifiers[selectedVerifierIdx].input_guide?.minimal_template;
+      var text = typeof tpl === "string" ? tpl : JSON.stringify(tpl || {}, null, 2);
+      copyValue(text, copyBtn);
+      return true;
+    }
+    var openBtn = target.closest("[data-case-id]");
+    if (openBtn && typeof window.openCaseFromBatch === "function") {
+      window.openCaseFromBatch(openBtn.getAttribute("data-case-id"));
+      return true;
+    }
+    return false;
+  }
+
+  function bindListeners(root) {
+    if (listenersBound) return;
+    listenersBound = true;
+    root.addEventListener("click", function (e) { handleActivate(e.target); });
+    root.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        if (e.target.closest(".arch-node[data-node-id]")) {
+          e.preventDefault();
+          handleActivate(e.target);
+        }
+      }
+    });
+  }
+
+  function init() {
+    var root = document.getElementById("arch-root");
+    if (!root) return Promise.resolve();
+    bindListeners(root);
+    if (DATA) {
+      render();
+      return Promise.resolve();
+    }
+    render();
+    return loadData().then(function (d) {
+      DATA = d;
+      render();
+    }).catch(function (err) {
+      root.innerHTML = '<div class="arch-shell"><p class="arch-empty">Could not load architecture data: ' + esc(err && err.message ? err.message : err) + '</p></div>';
+    });
+  }
+
+  function selectStage(stageId) {
+    activeTab = "overview";
+    selectedNodeId = stageId;
+    if (DATA) render();
+  }
+
+  function selectVerifier(capabilityId) {
+    activeTab = "verifiers";
+    var idx = (DATA?.verifiers || []).findIndex(function (v) { return v.capability_id === capabilityId; });
+    if (idx >= 0) {
+      selectedVerifierIdx = idx;
+      selectedSubTab = 0;
+      selectedTrioKey = "safe";
+    }
+    if (DATA) render();
+  }
+
+  window.KaiArchitecture = { init: init, selectStage: selectStage, selectVerifier: selectVerifier };
+})();
+</script>
+  <script>
+    (function () {
+      var btn = document.getElementById("standalone-theme-btn");
+      btn.addEventListener("click", function () {
+        var dark = document.documentElement.classList.toggle("dark");
+        btn.textContent = dark ? "Light theme" : "Dark theme";
+      });
+      if (window.KaiArchitecture && typeof window.KaiArchitecture.init === "function") {
+        window.KaiArchitecture.init();
+      }
+    })();
+  </script>
+</body>
+</html>

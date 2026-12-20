@@ -1,394 +1,205 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KAI — Live Verification Workbench</title>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --surface: #131926;
-      --surface-2: #1a2234;
-      --surface-3: #0f1420;
-      --border: #27324a;
-      --text: #e6edf7;
-      --muted: #93a2bd;
-      --primary: #4f8cff;
-      --primary-hover: #3b78f0;
-      --primary-fg: #ffffff;
-      --green: #22c55e;
-      --green-bg: rgba(34, 197, 94, 0.12);
-      --blue: #38bdf8;
-      --blue-bg: rgba(56, 189, 248, 0.12);
-      --red: #f87171;
-      --red-bg: rgba(248, 113, 113, 0.12);
-      --amber: #fbbf24;
-      --amber-bg: rgba(251, 191, 36, 0.12);
-      --gray-bg: rgba(147, 162, 189, 0.14);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-    }
-    html.light {
-      --bg: #f4f6fb;
-      --surface: #ffffff;
-      --surface-2: #eef2f9;
-      --surface-3: #f8fafd;
-      --border: #d5deec;
-      --text: #111827;
-      --muted: #526079;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-fg: #ffffff;
-      --green: #15803d;
-      --green-bg: rgba(21, 128, 61, 0.1);
-      --blue: #0369a1;
-      --blue-bg: rgba(3, 105, 161, 0.1);
-      --red: #dc2626;
-      --red-bg: rgba(220, 38, 38, 0.09);
-      --amber: #b45309;
-      --amber-bg: rgba(180, 83, 9, 0.1);
-      --gray-bg: rgba(82, 96, 121, 0.12);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    .wrap { max-width: 1480px; margin: 0 auto; padding: 14px 18px 32px; }
-    .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; margin-bottom: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .logo {
-      background: var(--primary); color: var(--primary-fg); font-family: var(--mono);
-      font-weight: 700; font-size: 13px; padding: 4px 9px; border-radius: 7px;
-    }
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 650; }
-    .status-dot {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-family: var(--mono);
-      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-3);
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
-    .dot.ok { background: var(--green); }
-    .dot.err { background: var(--red); }
-    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    button, select, input, textarea {
-      font-family: inherit; font-size: 13px; color: var(--text);
-    }
-    .btn {
-      cursor: pointer; border: 1px solid var(--border); background: var(--surface-2);
-      color: var(--text); padding: 7px 12px; border-radius: 8px; font-weight: 550;
-      transition: all 0.12s ease; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn:hover { border-color: var(--primary); }
-    .btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-    .btn-verify {
-      background: var(--primary); border-color: var(--primary); color: var(--primary-fg);
-      font-size: 14px; font-weight: 650; padding: 9px 18px; border-radius: 9px;
-    }
-    .btn-verify:hover { background: var(--primary-hover); }
-    .btn-verify:disabled { opacity: 0.6; cursor: wait; }
-    .btn-swap {
-      background: var(--amber-bg); border-color: var(--amber); color: var(--amber);
-      font-size: 12px; padding: 5px 10px;
-    }
-    .domain-strip {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
-    }
-    .domain-pill {
-      cursor: pointer; white-space: nowrap; padding: 8px 13px; border-radius: 9px;
-      border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 550;
-    }
-    .domain-pill .sub { display: block; font-size: 11px; color: var(--muted); font-weight: 400; font-family: var(--mono); }
-    .domain-pill.active { border-color: var(--primary); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--primary); }
-    .preset-bar {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
-      padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: space-between; gap: 10px;
-    }
-    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .chip {
-      cursor: pointer; font-size: 12px; padding: 5px 10px; border-radius: 7px;
-      border: 1px solid var(--border); background: var(--surface-3);
-    }
-    .chip.active { border-color: var(--primary); background: var(--blue-bg); color: var(--text); font-weight: 600; }
-    .chip.bug::before { content: "● "; color: var(--red); }
-    .chip.safe::before { content: "● "; color: var(--green); }
-    .chip.warn::before { content: "● "; color: var(--amber); }
-
-    .workbench-grid {
-      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; align-items: start;
-    }
-    @media (max-width: 1024px) {
-      .workbench-grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
-    }
-    .panel-hdr {
-      padding: 11px 15px; border-bottom: 1px solid var(--border); background: var(--surface-2);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .panel-title { font-weight: 650; font-size: 13px; letter-spacing: 0.01em; }
-    .panel-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .step-box {
-      border: 1px solid var(--border); border-radius: 10px; background: var(--surface-3); padding: 11px 12px;
-    }
-    .step-hdr {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;
-    }
-    .step-num {
-      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-      color: var(--primary); font-family: var(--mono);
-    }
-    .hint { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
-    textarea.code {
-      width: 100%; min-height: 150px; resize: vertical; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
-      font-family: var(--mono); font-size: 12.5px; line-height: 1.5; outline: none;
-    }
-    textarea.code:focus, input.field:focus, select.field:focus { border-color: var(--primary); }
-    input.field, select.field {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 7px;
-      padding: 6px 9px; font-size: 12.5px; color: var(--text); outline: none;
-    }
-    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 8px; margin-bottom: 8px; }
-    .field-lbl { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-
-    /* Output Cards */
-    .verdict-banner {
-      border-radius: 11px; padding: 14px 16px; border: 1px solid var(--border); background: var(--surface-3);
-    }
-    .verdict-banner.PROVEN { border-color: var(--green); background: var(--green-bg); }
-    .verdict-banner.CHECKED_INSTANCE { border-color: var(--blue); background: var(--blue-bg); }
-    .verdict-banner.VIOLATED { border-color: var(--red); background: var(--red-bg); }
-    .verdict-banner.INCONCLUSIVE { border-color: var(--amber); background: var(--amber-bg); }
-    .verdict-banner.UNSUPPORTED, .verdict-banner.ERROR { border-color: var(--muted); background: var(--gray-bg); }
-    .badge {
-      display: inline-block; font-family: var(--mono); font-size: 12px; font-weight: 700;
-      padding: 3px 9px; border-radius: 6px; border: 1px solid currentColor;
-    }
-    .badge.PROVEN { color: var(--green); }
-    .badge.CHECKED_INSTANCE { color: var(--blue); }
-    .badge.VIOLATED { color: var(--red); }
-    .badge.INCONCLUSIVE { color: var(--amber); }
-    .badge.UNSUPPORTED, .badge.ERROR { color: var(--muted); }
-
-    .meta-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-    .meta-pill {
-      font-size: 12px; padding: 4px 9px; border-radius: 7px; background: var(--surface);
-      border: 1px solid var(--border); font-family: var(--mono);
-    }
-    .cex-card {
-      border: 1px solid var(--red); border-radius: 10px; padding: 12px; background: var(--surface-3);
-    }
-    .kv-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
-    .kv-table th, .kv-table td {
-      border: 1px solid var(--border); padding: 6px 9px; text-align: left; vertical-align: top;
-    }
-    .kv-table th { background: var(--surface-2); color: var(--muted); font-weight: 600; }
-    details.drawer {
-      border: 1px solid var(--border); border-radius: 9px; background: var(--surface-3); overflow: hidden;
-    }
-    details.drawer > summary {
-      cursor: pointer; padding: 9px 12px; font-size: 12.5px; font-weight: 600;
-      background: var(--surface-2); user-select: none;
-    }
-    details.drawer .drawer-body { padding: 10px 12px; font-size: 12px; }
-    pre.raw {
-      margin: 0; padding: 10px; border-radius: 7px; background: var(--bg); border: 1px solid var(--border);
-      font-family: var(--mono); font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
-    }
-    .batch-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .batch-table th, .batch-table td {
-      padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left;
-    }
-    .batch-table th { background: var(--surface-2); font-size: 11.5px; color: var(--muted); text-transform: uppercase; }
-    .batch-table tr:hover td { background: var(--surface-3); }
-    .hidden { display: none !important; }
-    .progress-track { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-    .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.15s ease; }
-  </style>
+  <link rel="stylesheet" href="/static/workbench.css" />
+  <link rel="stylesheet" href="/static/editor.css" />
+  <link rel="stylesheet" href="/static/architecture.css" />
+  <script defer src="/static/editor.js"></script>
+  <script defer src="/static/dashboard.js"></script>
+  <script defer src="/static/help.js"></script>
+  <script defer src="/static/report.js"></script>
+  <script defer src="/static/architecture.js"></script>
+  <script defer src="/static/workbench.js"></script>
 </head>
 <body>
-  <div class="wrap">
+  <aside class="rail" id="rail">
+    <div class="brand">
+      <svg class="brand-seal" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="31" height="31" rx="6" fill="#140909" stroke="#7F1D1D" stroke-width="1.5"/>
+        <text x="17" y="24" text-anchor="middle" fill="#DC2626" font-family="'Noto Serif JP','Yu Mincho','MS PMincho',Georgia,serif" font-size="20" font-weight="700">解</text>
+      </svg>
+      <div class="brand-text">
+        <span>KAI</span>
+        <small>GENJUTSU BREAKER</small>
+      </div>
+    </div>
+    <nav aria-label="Workspace">
+      <div class="rail-label">Workspace</div>
+      <button id="nav-live" class="active" aria-current="page" onclick="setMode('live')"><i data-icon="panes"></i>Workbench</button>
+      <button id="nav-batch" onclick="setMode('batch')"><i data-icon="tests"></i>Test suite</button>
+      <button id="nav-caps" onclick="setMode('caps')"><i data-icon="box"></i>Capabilities</button>
+      <button id="nav-dashboard" onclick="setMode('dashboard')"><i data-icon="chart"></i>Dashboard<span id="dash-count-badge">0</span></button>
+      <button id="nav-arch" onclick="setMode('arch')"><i data-icon="arch"></i>Architecture</button>
+    </nav>
+    <div class="rail-label">Verifiers</div>
+    <nav id="domain-strip" aria-label="Load an example by verifier"></nav>
+    <button class="rail-foot" id="conn-pill" onclick="refreshStatus()" aria-label="Refresh verifier connection">
+      <span id="conn-dot" class="dot"></span><span id="conn-text" role="status">Connecting…</span><i data-icon="refresh"></i>
+    </button>
+  </aside>
 
-    <!-- Top Bar -->
+  <div class="workspace">
     <header class="topbar">
-      <div class="brand">
-        <span class="logo">KAI (解)</span>
-        <h1>Live Verification Workbench</h1>
-        <span id="conn-pill" class="status-dot" title="Headless kai-verifier connection">
-          <span id="conn-dot" class="dot"></span>
-          <span id="conn-text">Checking kai-verifier...</span>
-        </span>
-      </div>
-      <div class="nav-tabs">
-        <button id="nav-live" class="btn active" onclick="setMode('live')">1. Live Verifier (Input → Output)</button>
-        <button id="nav-batch" class="btn" onclick="setMode('batch')">2. Test Suite Runner (46)</button>
-        <button id="nav-caps" class="btn" onclick="setMode('caps')">3. What KAI Supports (7)</button>
-        <button class="btn" onclick="toggleTheme()" title="Switch Light / Dark theme">◐ Theme</button>
-      </div>
+      <button class="icon-btn mobile-only" aria-label="Toggle navigation" id="menu" aria-expanded="false" aria-controls="rail" onclick="toggleMenu()"><i data-icon="menu"></i></button>
+      <div class="crumb"><span id="section-name">Workbench</span><span id="domain-crumb"><i data-icon="right"></i><strong id="domain-name"></strong></span></div>
+      <button class="quiet" onclick="document.getElementById('guide').showModal()"><i data-icon="book"></i>Quick guide</button>
+      <button class="icon-btn" id="theme" onclick="toggleTheme()" aria-label="Light mode" aria-pressed="true"><i data-icon="sun"></i></button>
     </header>
 
-    <!-- MODE 1: LIVE VERIFIER -->
+    <div class="wrap">
     <main id="mode-live">
-      <!-- 7 Plain-English Capability Tabs -->
-      <div id="domain-strip" class="domain-strip"></div>
-
-      <!-- Starter Presets & 1-Click Bug/Fix Swap -->
-      <div class="preset-bar">
-        <div class="preset-chips">
-          <span style="font-size:12px;color:var(--muted);font-weight:600;margin-right:4px;">Starter Examples:</span>
-          <div id="preset-chips" class="preset-chips"></div>
-          <button id="swap-btn" class="btn btn-swap hidden" onclick="swapPairedCase()">⇄ Load Paired Fix / Bug</button>
+      <div class="toolbar">
+        <div class="case-heading">
+          <div class="case-selector">
+            <h1 id="input-subtitle">Loading examples…</h1><i data-icon="down"></i>
+            <select id="all-cases-select" aria-label="Load an example or saved case" onchange="loadCaseById(this.value)"></select>
+          </div>
+          <div class="case-meta">
+            <span id="engine"></span>
+            <span id="edited" class="hidden">Edited</span>
+            <button id="swap-btn" class="hidden" onclick="swapPairedCase()"><i data-icon="swap"></i><span></span></button>
+          </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <select id="all-cases-select" class="field" onchange="loadCaseById(this.value)" style="max-width:300px;">
-            <option value="">Load any of the 46 corpus cases...</option>
-          </select>
+        <div class="actions">
+          <button class="btn" id="save-case" onclick="window.KaiDashboard.saveCurrentAsCustomCase()" disabled><i data-icon="bookmark"></i>Save case</button>
+          <button id="verify-btn" class="btn btn-verify" onclick="runLiveVerification()" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>
+            <i data-icon="play"></i><span>Run verification</span><kbd>Ctrl ↵</kbd>
+          </button>
         </div>
       </div>
 
-      <!-- Left = INPUT, Right = OUTPUT -->
       <div class="workbench-grid">
-
-        <!-- LEFT COLUMN: INPUT -->
-        <section class="panel">
+        <section class="panel" id="input" aria-labelledby="input-title">
           <div class="panel-hdr">
-            <div>
-              <div class="panel-title">INPUT — What You Send to KAI</div>
-              <div id="input-subtitle" style="font-size:12px;color:var(--muted);">Edit the artifact or rule below, then click Verify Live.</div>
+            <div class="heading"><i data-icon="code"></i><h2 id="input-title">Input</h2>
+              <button class="help" id="input-help" aria-label="How to use Input" data-help="Pick an example from the case title above. Edit the file and rule here, or switch to JSON for the whole request. Run with Ctrl+Enter or ⌘+Enter."></button>
             </div>
-            <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer;">
-              <input type="checkbox" id="raw-mode-toggle" onchange="toggleRawMode(this.checked)" />
-              Raw JSON mode
-            </label>
+            <div class="switch">
+              <input id="raw-mode-toggle" class="sr-only" type="checkbox" onchange="toggleRawMode(this.checked)" />
+              <button id="guided-mode-btn" onclick="toggleRawMode(false)">Guided</button>
+              <label for="raw-mode-toggle">JSON</label>
+            </div>
           </div>
-
-          <!-- Guided Editor Mode -->
+          <div id="validation-summary" class="validation-summary hidden" role="alert" tabindex="-1">
+            <h3 id="validation-summary-title">Fix the highlighted fields</h3>
+            <ul id="validation-summary-list"></ul>
+          </div>
           <div id="guided-editor" class="panel-body">
-            <!-- Step 1: Artifact -->
-            <div class="step-box">
+            <div>
               <div class="step-hdr">
-                <span class="step-num" id="art-step-label">1. Artifact to Verify (Your Code / File)</span>
-                <div style="display:flex;gap:6px;align-items:center;">
-                  <span style="font-size:11px;color:var(--muted);">Entrypoint:</span>
-                  <input id="entrypoint-input" class="field" style="width:190px;font-family:var(--mono);" oninput="syncRawPreview()" />
+                <div class="heading">
+                  <label id="art-step-label" for="art-editor">Artifact</label>
+                  <button class="help" id="art-help" aria-label="About the artifact" data-help="Paste the file to check here."></button>
                 </div>
+                <span class="file" id="art-filename"></span>
               </div>
               <p id="art-hint" class="hint"></p>
-
-              <!-- ORM Guided Helper (only shown for orm_capture) -->
-              <div id="orm-helper" class="hidden" style="margin-bottom:8px;">
+              <div id="orm-helper" class="hidden">
                 <div class="field-grid">
                   <div>
-                    <label class="field-lbl">Authenticated Caller Tenant (JWT/Context)</label>
-                    <input id="orm-auth-tenant" class="field" style="width:100%;font-family:var(--mono);" oninput="syncOrmArtifactFromForm()" />
+                    <div class="heading"><label for="orm-auth-tenant">Caller tenant</label><button class="help" aria-label="About caller tenant" data-help="Enter the tenant ID from the authenticated session or token."></button></div>
+                    <input id="orm-auth-tenant" class="field" oninput="syncOrmArtifactFromForm(this)" />
                   </div>
                   <div>
-                    <label class="field-lbl">Bound SQL Tenant Param Value</label>
-                    <input id="orm-bound-tenant" class="field" style="width:100%;font-family:var(--mono);" oninput="syncOrmArtifactFromForm()" />
+                    <div class="heading"><label for="orm-bound-tenant">Bound tenant</label><button class="help" aria-label="About bound tenant" data-help="Use the value the ORM actually sent for the tenant parameter, even if it differs from the caller."></button></div>
+                    <input id="orm-bound-tenant" class="field" oninput="syncOrmArtifactFromForm(this)" />
                   </div>
                   <div>
-                    <label class="field-lbl">Verified Binding Chain?</label>
-                    <select id="orm-verified-chain" class="field" style="width:100%;" onchange="syncOrmArtifactFromForm()">
-                      <option value="true">true (Trusted caller link)</option>
-                      <option value="false">false (Untrusted header)</option>
-                      <option value="missing">Missing identity_provenance</option>
+                    <div class="heading"><label for="orm-verified-chain">Identity link</label><button class="help" aria-label="About identity link" data-help="Select Verified only if you have traced the binding back to the authenticated caller. Choose Missing when that evidence is absent."></button></div>
+                    <select id="orm-verified-chain" class="field" onchange="syncOrmArtifactFromForm(this)">
+                      <option value="true">Verified</option><option value="false">Unverified</option><option value="missing">Missing</option>
                     </select>
                   </div>
                 </div>
-                <label class="field-lbl">Captured Emitted SQL</label>
-                <input id="orm-emitted-sql" class="field" style="width:100%;font-family:var(--mono);margin-bottom:6px;" oninput="syncOrmArtifactFromForm()" />
+                <label for="orm-emitted-sql">Captured SQL</label>
+                <textarea id="orm-emitted-sql" class="field" rows="2" spellcheck="false" oninput="syncOrmArtifactFromForm(this)"></textarea>
               </div>
-
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <span id="art-filename" style="font-family:var(--mono);font-size:11.5px;color:var(--muted);"></span>
-              </div>
-              <textarea id="art-editor" class="code" spellcheck="false" oninput="onArtifactEdited()"></textarea>
+              <p class="helper-note">Edit the JSON directly until the linked fields are available.</p>
+              <textarea id="art-editor" class="code" aria-describedby="art-hint" spellcheck="false" oninput="onArtifactEdited()"></textarea>
+              <p id="art-error" class="field-error hidden" role="alert"></p>
             </div>
 
-            <!-- Step 2: Expected Behavior / Specification -->
-            <div class="step-box">
+            <div>
               <div class="step-hdr">
-                <span class="step-num" id="spec-step-label">2. Approved Expected Behavior (Formal Contract)</span>
-                <div id="spec-file-tabs" style="display:flex;gap:4px;"></div>
+                <div class="heading">
+                  <label id="spec-step-label" for="spec-editor">Specification</label>
+                  <button class="help" id="spec-help" aria-label="About the specification" data-help="Use an independent rule that describes correct behavior."></button>
+                </div>
+                <div id="spec-file-tabs" class="file"></div>
               </div>
               <p id="spec-hint" class="hint"></p>
-
-              <!-- SQL Guided Helper (only shown for sql) -->
-              <div id="sql-helper" class="hidden">
-                <div class="field-grid">
-                  <div>
-                    <label class="field-lbl">Table Name</label>
-                    <input id="sql-table" class="field" style="width:100%;font-family:var(--mono);" oninput="syncSqlSpecFromForm()" />
-                  </div>
-                  <div>
-                    <label class="field-lbl">Row Tenant Column</label>
-                    <input id="sql-tenant-col" class="field" style="width:100%;font-family:var(--mono);" oninput="syncSqlSpecFromForm()" />
-                  </div>
-                  <div>
-                    <label class="field-lbl">Caller Tenant Param</label>
-                    <input id="sql-caller-param" class="field" style="width:100%;font-family:var(--mono);" oninput="syncSqlSpecFromForm()" />
-                  </div>
+              <div id="sql-helper" class="field-grid hidden">
+                <div>
+                  <div class="heading"><label for="sql-table">Table</label><button class="help" aria-label="About table" data-help="Match the table in FROM. Use one table without joins or subqueries."></button></div>
+                  <input id="sql-table" class="field" oninput="syncSqlSpecFromForm(this)" />
+                </div>
+                <div>
+                  <div class="heading"><label for="sql-tenant-col">Tenant column</label><button class="help" aria-label="About tenant column" data-help="Use the column that identifies the owner of each row. Include its type in the columns map."></button></div>
+                  <input id="sql-tenant-col" class="field" oninput="syncSqlSpecFromForm(this)" />
+                </div>
+                <div>
+                  <div class="heading"><label for="sql-caller-param">Caller parameter</label><button class="help" aria-label="About caller parameter" data-help="For :t in the query, enter t here. Declare the same name and type in parameters."></button></div>
+                  <input id="sql-caller-param" class="field" oninput="syncSqlSpecFromForm(this)" />
                 </div>
               </div>
-
-              <textarea id="spec-editor" class="code" spellcheck="false" oninput="onSpecEdited()"></textarea>
-
-              <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <span style="font-size:11.5px;color:var(--muted);">Property Description:</span>
-                <input id="ob-desc" class="field" style="flex:1;min-width:200px;" oninput="syncRawPreview()" />
-              </div>
+              <p class="helper-note">Edit the JSON directly until the linked fields are available.</p>
+              <textarea id="spec-editor" class="code" aria-describedby="spec-hint" spellcheck="false" oninput="onSpecEdited()"></textarea>
+              <p id="spec-error" class="field-error hidden" role="alert"></p>
             </div>
-
-            <!-- API Request Preview & Curl -->
+            <div>
+              <div class="heading"><label for="entrypoint-input">Entry point</label><button class="help" id="entry-help" aria-label="About the entry point" data-help="Name the target to check."></button></div>
+              <input id="entrypoint-input" class="field" oninput="syncRawPreview()" />
+              <p id="entrypoint-error" class="field-error hidden" role="alert"></p>
+            </div>
+            <div id="ob-section">
+              <div class="step-hdr">
+                <div class="heading"><span id="ob-label">Checks</span><button class="help" aria-label="About checks" data-help="Each check is one obligation in the request and gets its own row in the report. The ID ties the check to the specification. The description labels it in the report and in run history."></button></div>
+                <span id="ob-count" class="file"></span>
+              </div>
+              <p id="ob-hint" class="hint"></p>
+              <div id="ob-list" role="group" aria-labelledby="ob-label"></div>
+              <datalist id="ob-id-options"></datalist>
+              <div class="actions ob-actions">
+                <button class="btn" id="ob-add" type="button" onclick="addObligation()">Add check</button>
+                <button class="btn" id="ob-fill" type="button" onclick="addObligationsFromSpec()">Add one per clause</button>
+              </div>
+              <p id="ob-desc-error" class="field-error hidden" role="alert"></p>
+            </div>
             <details class="drawer">
-              <summary>Exact API Request Payload (POST /v1/verifications) &amp; curl Command</summary>
-              <div class="drawer-body" style="display:flex;flex-direction:column;gap:8px;">
-                <div style="display:flex;gap:8px;justify-content:flex-end;">
-                  <button class="btn" style="font-size:12px;padding:4px 9px;" onclick="copyCurl()">Copy curl Command</button>
-                  <button class="btn" style="font-size:12px;padding:4px 9px;" onclick="copyRequestJson()">Copy Request JSON</button>
+              <summary>API request &amp; curl</summary>
+              <div class="drawer-body">
+                <div class="actions">
+                  <button class="btn" onclick="copyCurl()">Copy curl</button>
+                  <button class="btn" onclick="copyRequestJson()">Copy JSON</button>
                 </div>
-                <pre id="request-preview" class="raw" style="max-height:220px;"></pre>
+                <pre id="request-preview" class="raw"></pre>
               </div>
             </details>
           </div>
-
-          <!-- Raw Request JSON Editor Mode -->
           <div id="raw-editor-pane" class="panel-body hidden">
-            <p class="hint">Edit the full <code style="font-family:var(--mono);">POST /v1/verifications</code> JSON body directly:</p>
-            <textarea id="raw-request-editor" class="code" style="min-height:420px;" spellcheck="false"></textarea>
-          </div>
-        </section>
-
-        <!-- RIGHT COLUMN: ACTION + OUTPUT -->
-        <section class="panel">
-          <div class="panel-hdr">
             <div>
-              <div class="panel-title">OUTPUT — KAI Verification Result</div>
-              <div style="font-size:12px;color:var(--muted);">Zero LLMs · Real isolated solver verdict &amp; counterexamples</div>
+              <div class="heading"><label for="raw-request-editor">Request JSON</label><button class="help" aria-label="About request JSON" data-help="Keep each file’s content as an escaped string. Check that the entry point in scope matches the artifact and that obligation IDs match the specification."></button></div>
+              <p class="hint">Edit the full request to <code>POST /v1/verifications</code>.</p>
+              <textarea id="raw-request-editor" class="code" spellcheck="false" oninput="markEdited()"></textarea>
+              <p id="raw-error" class="error-text" role="alert"></p>
             </div>
-            <button id="verify-btn" class="btn btn-verify" onclick="runLiveVerification()">
-              ▶ Verify Live
-            </button>
-          </div>
-
-          <div id="output-body" class="panel-body">
-            <div class="step-box" style="text-align:center;padding:28px 16px;color:var(--muted);">
-              Click <strong>▶ Verify Live</strong> (or press <code style="font-family:var(--mono);">Ctrl+Enter</code>) to run this input inside KAI's isolated Linux worker.
-            </div>
+            <button class="btn" onclick="copyRequestJson()">Copy JSON</button>
           </div>
         </section>
 
+        <section class="panel" id="output" tabindex="-1" aria-labelledby="output-title">
+          <div class="panel-hdr">
+            <div class="heading"><i data-icon="terminal"></i><h2 id="output-title">Output</h2>
+              <button class="help" id="output-help" aria-label="How to read Output" data-help="Start with the verdict, then read the reason. A counterexample shows what broke the rule. Check scope and limitations before relying on a result."></button>
+            </div>
+            <span id="run-state" role="status">Not run</span>
+          </div>
+          <div id="output-body" class="panel-body"></div>
+          <a href="#input" class="back-input">Back to input ↑</a>
+        </section>
       </div>
     </main>
 
@@ -397,12 +208,12 @@
       <div class="panel">
         <div class="panel-hdr">
           <div>
-            <div class="panel-title">Corpus Test Suite Explorer &amp; Live Runner (46 Cases)</div>
-            <div style="font-size:12px;color:var(--muted);">Inspect what every test checks, load any case into the Live Editor, or re-run them live against kai-verifier.</div>
+            <div class="panel-title">Test suite</div>
+            <div style="font-size:12px;color:var(--muted);">Open a case to edit it or run the filtered list. Initial verdicts come from the recorded evaluation.</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <select id="batch-cap-filter" class="field" onchange="renderBatchTable()">
-              <option value="all">All 7 Capabilities</option>
+            <select id="batch-cap-filter" aria-label="Filter by verifier" class="field" onchange="renderBatchTable()">
+              <option value="all">All verifiers</option>
               <option value="openjml">Java (openjml)</option>
               <option value="sql">SQL (sql)</option>
               <option value="orm_capture">ORM Capture (orm_capture)</option>
@@ -411,8 +222,9 @@
               <option value="rego">OPA Rego (rego)</option>
               <option value="z3_constraints">Math / Int32 (z3_constraints)</option>
             </select>
-            <select id="batch-type-filter" class="field" onchange="renderBatchTable()">
-              <option value="all">All Cases (46)</option>
+            <select id="batch-type-filter" aria-label="Filter by case type" class="field" onchange="renderBatchTable()">
+              <option value="all">All cases</option>
+              <option value="custom">Saved cases</option>
               <option value="missed">9 Bugs Missed by 206 Conventional Tests</option>
               <option value="defective">All Defective Cases (18)</option>
               <option value="correct">All Correct / Valid Cases (15)</option>
@@ -420,7 +232,7 @@
               <option value="unsupported">Unsupported Fail-Closed Controls (3)</option>
             </select>
             <button id="run-batch-btn" class="btn btn-verify" style="font-size:12.5px;padding:7px 14px;" onclick="runFilteredBatchLive()">
-              ▶ Run Filtered Cases Live
+              Run filtered cases
             </button>
           </div>
         </div>
@@ -437,11 +249,11 @@
           <table class="batch-table">
             <thead>
               <tr>
-                <th>Scenario &amp; What Is Tested</th>
+                <th>Scenario</th>
                 <th>Domain</th>
                 <th>Expected</th>
                 <th>KAI Verdict</th>
-                <th>Conventional Tests (206)</th>
+                <th>Test baseline</th>
                 <th>Latency</th>
                 <th>Action</th>
               </tr>
@@ -457,770 +269,148 @@
       <div class="panel">
         <div class="panel-hdr">
           <div>
-            <div class="panel-title">7 Registered Verification Capabilities (Live from GET /v1/capabilities)</div>
-            <div style="font-size:12px;color:var(--muted);">KAI separates universal deductive proof (PROVEN) from concrete single-file checks (CHECKED_INSTANCE).</div>
+            <div class="panel-title">Capabilities</div>
+            <div style="font-size:12px;color:var(--muted);">Review the supported inputs and limits reported by each verifier.</div>
           </div>
-          <button class="btn" onclick="checkReadiness()">Run Live Worker Readiness Probe (/ready)</button>
+          <button class="btn" onclick="checkReadiness()">Check worker readiness</button>
         </div>
         <div id="ready-banner" class="hidden" style="margin:12px 14px 0;"></div>
-        <div id="caps-grid" class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;"></div>
+        <div id="caps-grid" class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;"></div>
       </div>
     </section>
 
+    <!-- MODE 4: MEASUREMENT DASHBOARD & HISTORY -->
+    <section id="mode-dashboard" class="hidden">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div>
+            <div class="panel-title">Dashboard</div>
+            <div style="font-size:12px;color:var(--muted);">Compare results and timing across runs saved on this workbench server.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="dash-engine-filter" aria-label="Filter by engine" class="field" onchange="window.KaiDashboard?.refresh()">
+              <option value="">All Engines</option>
+              <option value="openjml">openjml</option>
+              <option value="sql">sql</option>
+              <option value="orm_capture">orm_capture</option>
+              <option value="configuration">configuration</option>
+              <option value="terraform_plan">terraform_plan</option>
+              <option value="opa">opa</option>
+              <option value="z3">z3</option>
+            </select>
+            <select id="dash-source-filter" aria-label="Filter by source" class="field" onchange="window.KaiDashboard?.refresh()">
+              <option value="">All Sources</option>
+              <option value="live">Live Editor</option>
+              <option value="batch">Batch Runner</option>
+              <option value="repair">Repair Loop</option>
+            </select>
+            <button class="btn" onclick="window.KaiDashboard?.refresh()">Refresh</button>
+            <button class="btn" onclick="window.KaiDashboard?.exportData('csv')">Export CSV</button>
+            <button class="btn" onclick="window.KaiDashboard?.exportData('json')">Export JSON</button>
+            <button class="btn" style="color:var(--red);" onclick="window.KaiDashboard?.clearHistory()">Clear history</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div id="dash-kpis" class="field-grid"></div>
+
+          <div class="workbench-grid">
+            <div class="step-box">
+              <div class="step-hdr">
+                <span class="step-num">Verdict distribution</span>
+              </div>
+              <div id="dash-verdict-chart"></div>
+            </div>
+            <div class="step-box">
+              <div class="step-hdr">
+                <span class="step-num">Recent run times (HTTP ms)</span>
+              </div>
+              <div id="dash-timeline-chart"></div>
+            </div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-hdr">
+              <span class="step-num">Results by engine</span>
+            </div>
+            <div id="dash-cap-chart" style="overflow-x:auto;"></div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-hdr">
+              <span class="step-num">Compare runs</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="dash-diff-a" aria-label="First run" class="field" style="max-width:260px;"></select>
+                <span style="font-size:12px;color:var(--muted);">vs.</span>
+                <select id="dash-diff-b" aria-label="Second run" class="field" style="max-width:260px;"></select>
+              </div>
+            </div>
+            <div id="dash-diff-out"></div>
+          </div>
+
+          <div class="step-box">
+            <div class="step-hdr">
+              <span class="step-num">Run history</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="batch-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Run / Reason</th>
+                    <th>Engine</th>
+                    <th>Verdict</th>
+                    <th>Cache</th>
+                    <th>Worker / HTTP</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 5: INTERACTIVE ARCHITECTURE & VERIFIER GUIDE -->
+    <section id="mode-arch" class="hidden">
+      <div id="arch-root"></div>
+    </section>
+    </div>
   </div>
 
-  <script>
-    const DOMAINS = [
-      {
-        cap: "openjml", label: "Java Method", sub: "OpenJML 21 + Z3",
-        artHint: "Write a deterministic Java 21 class/method. KAI verifies actual Java 32-bit int semantics.",
-        specHint: "Write JML preconditions (requires) and postconditions (ensures). Line numbers sync automatically.",
-        presets: ["dev_oj_02_auth_bad", "dev_oj_01_auth_ok", "ho_oj_03_fee_overflow_defect", "ho_oj_04_fee_bounded_ok", "ho_oj_02_clamp_equal_bounds_defect", "ho_oj_06_throwing_todo_stub"]
-      },
-      {
-        cap: "sql", label: "SQL Query", sub: "sqlglot + Z3 Proof",
-        artHint: "Write a single-table SELECT query with named parameters (e.g., :t). KAI proves every returned row belongs to the caller's tenant.",
-        specHint: "Define table columns and which column/parameter represents the tenant.",
-        presets: ["dev_sql_02_or_public_bypass", "dev_sql_01_tenant_ok", "ho_sql_02_and_or_precedence_leak", "ho_sql_01_compound_status_ok", "ho_sql_03_demorgan_negation_leak", "ho_sql_05_vacuous_impossible_total"]
-      },
-      {
-        cap: "orm_capture", label: "ORM Query + Auth", sub: "SQL + Identity Chain",
-        artHint: "Verify an ORM-emitted SQL query together with bound parameter values and authenticated caller tenant provenance.",
-        specHint: "Defines the ledger/table schema and required tenant parameter.",
-        presets: ["ho_orm_02_cross_org_binding_defect", "ho_orm_01_filtered_ledger_ok", "dev_orm_02_missing_provenance", "ho_orm_03_unverified_binding_chain"]
-      },
-      {
-        cap: "configuration", label: "YAML / JSON Config", sub: "YAML 1.2 + Schema",
-        artHint: "Paste a YAML or JSON config. KAI enforces strict YAML 1.2 (rejecting duplicate keys, merge keys <<:, and Norway 'NO' boolean coercion).",
-        specHint: "JSON Schema + cross-field rules (e.g., env == 'prod' implies tls_enabled == true).",
-        presets: ["ho_cfg_02_prod_tls_off_defect", "dev_cfg_01_yaml12_ok", "ho_cfg_03_yaml_dup_key_override_defect", "ho_cfg_04_yaml_merge_key_defect", "ho_cfg_05_unresolved_unknown_value"]
-      },
-      {
-        cap: "terraform", label: "Terraform Plan", sub: "Offline Plan JSON",
-        artHint: "Paste resolved Terraform plan JSON (resource_changes). KAI checks database public accessibility & 0.0.0.0/0 or ::/0 ingress.",
-        specHint: "Protected database ports and prohibited public CIDRs.",
-        presets: ["ho_tf_01_ipv6_public_db_ingress_defect", "dev_tf_01_private_db_ok", "ho_tf_02_rds_cluster_public_defect", "ho_tf_03_computed_cidr_unknown"]
-      },
-      {
-        cap: "rego", label: "OPA Rego Policy", sub: "OPA 1.0.0 Check+Eval",
-        artHint: "Write a candidate OPA Rego v1 policy. KAI runs OPA 1.0.0 inside rootfs-m2-v1 and compares it against your approved policy/decision.",
-        specHint: "Switch tabs between Test Input/Data (spec.json) and Reference Approved Policy (approved.rego).",
-        presets: ["ho_rego_02_viewer_delete_escalation_defect", "ho_rego_01_same_tenant_admin_ok", "dev_rego_01_match_ok", "ho_rego_03_undefined_decision_nonpass"]
-      },
-      {
-        cap: "z3_constraints", label: "Int32 / Math Formula", sub: "Z3 4.13 Typed SMT",
-        artHint: "Typed arithmetic/boolean model separating mathematical integers (math_int) from 32-bit machine integers (checked or wrap32).",
-        specHint: "Preconditions and assertion AST (z3_typed_v1).",
-        presets: ["ho_z3_03_needle_pin_backdoor_defect", "ho_z3_04_wrap32_increment_max_defect", "ho_z3_02_high_int32_overflow_defect", "dev_z3_01_auth_ok", "dev_z3_02_auth_bad"]
-      }
-    ];
-
-    const PAIRED_CASES = {
-      "dev_oj_02_auth_bad": "dev_oj_01_auth_ok",
-      "dev_oj_01_auth_ok": "dev_oj_02_auth_bad",
-      "ho_oj_03_fee_overflow_defect": "ho_oj_04_fee_bounded_ok",
-      "ho_oj_04_fee_bounded_ok": "ho_oj_03_fee_overflow_defect",
-      "ho_oj_02_clamp_equal_bounds_defect": "ho_oj_01_clamp_ok",
-      "ho_oj_01_clamp_ok": "ho_oj_02_clamp_equal_bounds_defect",
-      "dev_sql_02_or_public_bypass": "dev_sql_01_tenant_ok",
-      "dev_sql_01_tenant_ok": "dev_sql_02_or_public_bypass",
-      "ho_sql_02_and_or_precedence_leak": "ho_sql_01_compound_status_ok",
-      "ho_sql_01_compound_status_ok": "ho_sql_02_and_or_precedence_leak",
-      "ho_orm_02_cross_org_binding_defect": "ho_orm_01_filtered_ledger_ok",
-      "ho_orm_01_filtered_ledger_ok": "ho_orm_02_cross_org_binding_defect",
-      "ho_cfg_02_prod_tls_off_defect": "dev_cfg_01_yaml12_ok",
-      "dev_cfg_01_yaml12_ok": "ho_cfg_02_prod_tls_off_defect",
-      "ho_tf_01_ipv6_public_db_ingress_defect": "dev_tf_01_private_db_ok",
-      "dev_tf_01_private_db_ok": "ho_tf_01_ipv6_public_db_ingress_defect",
-      "ho_rego_02_viewer_delete_escalation_defect": "ho_rego_01_same_tenant_admin_ok",
-      "ho_rego_01_same_tenant_admin_ok": "ho_rego_02_viewer_delete_escalation_defect",
-      "dev_z3_02_auth_bad": "dev_z3_01_auth_ok",
-      "dev_z3_01_auth_ok": "dev_z3_02_auth_bad"
-    };
-
-    const VERDICT_PLAIN_ENGLISH = {
-      PROVEN: {
-        headline: "PROVEN — Mathematically Guaranteed Within Declared Scope",
-        explain: "No counterexample exists across the entire modeled input domain. KAI proved this property deductively without running conventional unit tests."
-      },
-      CHECKED_INSTANCE: {
-        headline: "CHECKED_INSTANCE — This Concrete File / Plan Passed",
-        explain: "This specific document, plan, or policy input satisfies all rules. KAI labels this CHECKED_INSTANCE (not PROVEN) so single-file validation is never confused with a universal proof."
-      },
-      VIOLATED: {
-        headline: "VIOLATED — Defect Confirmed With Concrete Counterexample",
-        explain: "KAI found a concrete failing scenario where valid inputs satisfy all preconditions but break the approved specification."
-      },
-      INCONCLUSIVE: {
-        headline: "INCONCLUSIVE — Blocked From Passing (Vacuous, Unknown, or Unreachable)",
-        explain: "KAI refused to claim correctness because the preconditions are contradictory, normal return is unreachable (always throws), caller provenance is missing, or a field is unknown."
-      },
-      UNSUPPORTED: {
-        headline: "UNSUPPORTED — Fail-Closed Outside Verified Fragment",
-        explain: "This input uses a construct outside KAI's verified adapter boundary. KAI fails closed explicitly rather than guessing."
-      },
-      ERROR: {
-        headline: "ERROR — Engine or Validation Failure",
-        explain: "An internal solver, parser, or request error prevented verification. Errors are never treated as passes."
-      }
-    };
-
-    let ALL_CASES = [];
-    let CASES_BY_ID = {};
-    let LIVE_RESULTS_BY_ID = {};
-    let CAPABILITIES = [];
-    let currentDomain = "openjml";
-    let currentCaseId = null;
-    let currentRequest = null;
-    let activeSpecFileIdx = 0;
-    let preserveExplicitLocator = false;
-
-    function esc(s) {
-      return String(s ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function prettyMaybeJson(path, text) {
-      if (path && path.endsWith(".json")) {
-        try { return JSON.stringify(JSON.parse(text), null, 2); } catch (_) { return text; }
-      }
-      return text;
-    }
-
-    function toggleTheme() {
-      document.documentElement.classList.toggle("light");
-    }
-
-    function setMode(m) {
-      ["live", "batch", "caps"].forEach(k => {
-        document.getElementById(`mode-${k}`).classList.toggle("hidden", k !== m);
-        document.getElementById(`nav-${k}`).classList.toggle("active", k === m);
-      });
-    }
-
-    function renderDomainStrip() {
-      const el = document.getElementById("domain-strip");
-      el.innerHTML = DOMAINS.map(d => `
-        <button class="domain-pill ${d.cap === currentDomain ? 'active' : ''}" onclick="selectDomain('${d.cap}')">
-          ${esc(d.label)}
-          <span class="sub">${esc(d.sub)}</span>
-        </button>
-      `).join("");
-    }
-
-    function selectDomain(cap) {
-      currentDomain = cap;
-      renderDomainStrip();
-      const dom = DOMAINS.find(d => d.cap === cap);
-      renderPresets(dom);
-      if (dom && dom.presets.length > 0) {
-        loadCaseById(dom.presets[0], true);
-      }
-    }
-
-    function renderPresets(dom) {
-      const chipsEl = document.getElementById("preset-chips");
-      if (!dom) return;
-      chipsEl.innerHTML = dom.presets.map(cid => {
-        const c = CASES_BY_ID[cid];
-        if (!c) return "";
-        const cls = c.ground_truth_class === "defective" ? "bug" : (c.ground_truth_class === "correct" ? "safe" : "warn");
-        const active = cid === currentCaseId ? "active" : "";
-        const shortTitle = c.title.replace(/^.*?—\s*/, "");
-        return `<button class="chip ${cls} ${active}" onclick="loadCaseById('${cid}', true)" title="${esc(c.title)}">${esc(shortTitle)}</button>`;
-      }).join("");
-
-      const swapBtn = document.getElementById("swap-btn");
-      const paired = PAIRED_CASES[currentCaseId];
-      if (paired && CASES_BY_ID[paired]) {
-        const targetIsSafe = CASES_BY_ID[paired].ground_truth_class === "correct";
-        swapBtn.textContent = targetIsSafe ? "⇄ Load Fixed Version" : "⇄ Inject Buggy Version";
-        swapBtn.classList.remove("hidden");
-      } else {
-        swapBtn.classList.add("hidden");
-      }
-    }
-
-    function swapPairedCase() {
-      const paired = PAIRED_CASES[currentCaseId];
-      if (paired) loadCaseById(paired, true);
-    }
-
-    function loadCaseById(cid, autoRun = false) {
-      if (!cid || !CASES_BY_ID[cid]) return;
-      const c = CASES_BY_ID[cid];
-      currentCaseId = cid;
-      currentDomain = c.capability;
-      currentRequest = JSON.parse(JSON.stringify(c.request));
-      activeSpecFileIdx = 0;
-      preserveExplicitLocator = (cid === "ho_oj_08_unmapped_jml_line");
-
-      document.getElementById("all-cases-select").value = cid;
-      renderDomainStrip();
-      const dom = DOMAINS.find(d => d.cap === currentDomain);
-      renderPresets(dom);
-
-      document.getElementById("art-hint").textContent = dom ? dom.artHint : "";
-      document.getElementById("spec-hint").textContent = dom ? dom.specHint : "";
-      document.getElementById("input-subtitle").textContent = `Loaded: ${c.title} (${cid})`;
-
-      // Populate Artifact editor
-      const artFile = currentRequest.artifact.files[0];
-      document.getElementById("art-filename").textContent = `File: ${artFile.path} (${currentRequest.artifact.kind})`;
-      document.getElementById("entrypoint-input").value = currentRequest.artifact.entrypoint || "";
-      document.getElementById("art-editor").value = prettyMaybeJson(artFile.path, artFile.content);
-
-      // ORM guided helper
-      const ormHelper = document.getElementById("orm-helper");
-      if (currentDomain === "orm_capture") {
-        ormHelper.classList.remove("hidden");
-        populateOrmHelper(artFile.content);
-      } else {
-        ormHelper.classList.add("hidden");
-      }
-
-      // SQL guided helper
-      const sqlHelper = document.getElementById("sql-helper");
-      if (currentDomain === "sql") {
-        sqlHelper.classList.remove("hidden");
-        populateSqlHelper(currentRequest.specification.files[0].content);
-      } else {
-        sqlHelper.classList.add("hidden");
-      }
-
-      renderSpecTabs();
-      loadActiveSpecFile();
-      document.getElementById("ob-desc").value = currentRequest.obligations[0]?.description || "";
-      syncRawPreview();
-
-      if (autoRun) {
-        runLiveVerification();
-      }
-    }
-
-    function populateOrmHelper(raw) {
-      try {
-        const d = JSON.parse(raw);
-        document.getElementById("orm-emitted-sql").value = d.emitted_sql || "";
-        const bpKeys = Object.keys(d.bound_parameters || {});
-        const tKey = bpKeys[0] || "org_p";
-        document.getElementById("orm-bound-tenant").value = d.bound_parameters?.[tKey] ?? "";
-        if (!d.identity_provenance) {
-          document.getElementById("orm-auth-tenant").value = "";
-          document.getElementById("orm-verified-chain").value = "missing";
-        } else {
-          document.getElementById("orm-auth-tenant").value = d.identity_provenance.authenticated_tenant || "";
-          document.getElementById("orm-verified-chain").value = d.identity_provenance.verified_binding_chain ? "true" : "false";
-        }
-      } catch (_) {}
-    }
-
-    function syncOrmArtifactFromForm() {
-      try {
-        const cur = JSON.parse(document.getElementById("art-editor").value);
-        cur.emitted_sql = document.getElementById("orm-emitted-sql").value;
-        const specObj = JSON.parse(currentRequest.specification.files[0].content);
-        const reqParam = specObj.required_tenant_parameter || Object.keys(cur.bound_parameters || {})[0] || "org_p";
-        cur.bound_parameters = cur.bound_parameters || {};
-        cur.bound_parameters[reqParam] = document.getElementById("orm-bound-tenant").value;
-        const chainMode = document.getElementById("orm-verified-chain").value;
-        if (chainMode === "missing") {
-          cur.identity_provenance = null;
-        } else {
-          cur.identity_provenance = {
-            authenticated_tenant: document.getElementById("orm-auth-tenant").value,
-            source: chainMode === "true" ? "SecurityContext.jwt" : "untrusted_header",
-            verified_binding_chain: chainMode === "true"
-          };
-        }
-        document.getElementById("art-editor").value = JSON.stringify(cur, null, 2);
-        onArtifactEdited();
-      } catch (_) {}
-    }
-
-    function populateSqlHelper(raw) {
-      try {
-        const s = JSON.parse(raw);
-        document.getElementById("sql-table").value = s.table || "";
-        document.getElementById("sql-tenant-col").value = s.tenant_column || "";
-        document.getElementById("sql-caller-param").value = s.caller_tenant_param || "";
-      } catch (_) {}
-    }
-
-    function syncSqlSpecFromForm() {
-      try {
-        const s = JSON.parse(document.getElementById("spec-editor").value);
-        s.table = document.getElementById("sql-table").value.trim();
-        s.tenant_column = document.getElementById("sql-tenant-col").value.trim();
-        s.caller_tenant_param = document.getElementById("sql-caller-param").value.trim();
-        document.getElementById("spec-editor").value = JSON.stringify(s, null, 2);
-        onSpecEdited();
-      } catch (_) {}
-    }
-
-    function renderSpecTabs() {
-      const tabsEl = document.getElementById("spec-file-tabs");
-      const files = currentRequest.specification.files;
-      if (files.length <= 1) {
-        tabsEl.innerHTML = `<span style="font-family:var(--mono);font-size:11.5px;color:var(--muted);">${esc(files[0].path)}</span>`;
-        return;
-      }
-      tabsEl.innerHTML = files.map((f, idx) => `
-        <button class="chip ${idx === activeSpecFileIdx ? 'active' : ''}" onclick="switchSpecFile(${idx})">${esc(f.path)}</button>
-      `).join("");
-    }
-
-    function switchSpecFile(idx) {
-      saveActiveSpecFile();
-      activeSpecFileIdx = idx;
-      renderSpecTabs();
-      loadActiveSpecFile();
-    }
-
-    function loadActiveSpecFile() {
-      const f = currentRequest.specification.files[activeSpecFileIdx];
-      document.getElementById("spec-editor").value = prettyMaybeJson(f.path, f.content);
-    }
-
-    function saveActiveSpecFile() {
-      if (!currentRequest) return;
-      const f = currentRequest.specification.files[activeSpecFileIdx];
-      f.content = document.getElementById("spec-editor").value;
-    }
-
-    function onArtifactEdited() {
-      preserveExplicitLocator = false;
-      if (currentDomain === "orm_capture") {
-        populateOrmHelper(document.getElementById("art-editor").value);
-      }
-      syncRawPreview();
-    }
-
-    function onSpecEdited() {
-      preserveExplicitLocator = false;
-      if (currentDomain === "sql" && activeSpecFileIdx === 0) {
-        populateSqlHelper(document.getElementById("spec-editor").value);
-      }
-      syncRawPreview();
-    }
-
-    function buildRequestFromForm() {
-      if (document.getElementById("raw-mode-toggle").checked) {
-        return JSON.parse(document.getElementById("raw-request-editor").value);
-      }
-      const req = JSON.parse(JSON.stringify(currentRequest));
-      const ep = document.getElementById("entrypoint-input").value.trim();
-      req.artifact.entrypoint = ep;
-      req.scope = req.scope || {};
-      req.scope.entrypoint = ep;
-      req.artifact.files[0].content = document.getElementById("art-editor").value;
-      saveActiveSpecFile();
-      req.specification.files = JSON.parse(JSON.stringify(currentRequest.specification.files));
-      if (req.obligations && req.obligations[0]) {
-        req.obligations[0].description = document.getElementById("ob-desc").value;
-      }
-      // Auto-detect JML ensures line so editing JML comments/whitespace never breaks locator.line
-      if (req.options?.engine === "openjml" && !preserveExplicitLocator && req.obligations?.[0]?.locator) {
-        const jmlFile = req.specification.files[0];
-        const lines = jmlFile.content.split("\n");
-        const ensuresIdx = lines.findIndex(ln => /\bensures\b/.test(ln));
-        if (ensuresIdx >= 0) {
-          req.obligations[0].locator.file = jmlFile.path;
-          req.obligations[0].locator.line = ensuresIdx + 1;
-          req.obligations[0].locator.clause_kind = "ensures";
-        }
-      }
-      return req;
-    }
-
-    function syncRawPreview() {
-      if (!currentRequest) return;
-      try {
-        const req = buildRequestFromForm();
-        const pretty = JSON.stringify(req, null, 2);
-        document.getElementById("request-preview").textContent = pretty;
-        if (!document.getElementById("raw-mode-toggle").checked) {
-          document.getElementById("raw-request-editor").value = pretty;
-        }
-      } catch (_) {}
-    }
-
-    function toggleRawMode(on) {
-      document.getElementById("guided-editor").classList.toggle("hidden", on);
-      document.getElementById("raw-editor-pane").classList.toggle("hidden", !on);
-      if (on) syncRawPreview();
-    }
-
-    async function copyRequestJson() {
-      const txt = JSON.stringify(buildRequestFromForm(), null, 2);
-      await navigator.clipboard.writeText(txt);
-    }
-
-    async function copyCurl() {
-      const body = JSON.stringify(buildRequestFromForm());
-      const cmd = `curl -sS -X POST http://127.0.0.1:8000/v1/verifications -H 'Content-Type: application/json' -d '${body.replace(/'/g, "'\\''")}'`;
-      await navigator.clipboard.writeText(cmd);
-    }
-
-    async function runLiveVerification() {
-      const btn = document.getElementById("verify-btn");
-      const out = document.getElementById("output-body");
-      let reqPayload;
-      try {
-        reqPayload = buildRequestFromForm();
-      } catch (err) {
-        out.innerHTML = `<div class="verdict-banner ERROR"><strong>Invalid Request JSON:</strong> ${esc(err.message)}</div>`;
-        return;
-      }
-
-      btn.disabled = true;
-      const t0 = performance.now();
-      const timer = setInterval(() => {
-        const s = ((performance.now() - t0) / 1000).toFixed(1);
-        btn.textContent = `⏳ Verifying (${s}s)...`;
-      }, 100);
-      out.innerHTML = `
-        <div class="step-box" style="padding:22px 16px;text-align:center;">
-          <div style="font-weight:650;margin-bottom:4px;">Running Isolated Linux Namespace Worker...</div>
-          <div style="font-size:12px;color:var(--muted);font-family:var(--mono);">
-            POST /v1/verifications → engine=${esc(reqPayload.options?.engine)} · zero-network pivot_root sandbox
-          </div>
-        </div>
-      `;
-
-      try {
-        const resp = await fetch("/api/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(reqPayload)
-        });
-        const envelope = await resp.json();
-        renderVerificationOutput(envelope, reqPayload);
-      } catch (err) {
-        out.innerHTML = `<div class="verdict-banner ERROR"><strong>Workbench Network Error:</strong> ${esc(err.message)}</div>`;
-      } finally {
-        clearInterval(timer);
-        btn.disabled = false;
-        btn.textContent = "▶ Verify Live";
-      }
-    }
-
-    function renderVerificationOutput(envelope, reqPayload) {
-      const out = document.getElementById("output-body");
-      const code = envelope.http_status;
-      const rep = envelope.report || {};
-
-      if (code !== 200 || !rep.overall_status) {
-        out.innerHTML = `
-          <div class="verdict-banner ERROR">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="badge ERROR">HTTP ${esc(code)} REJECTED</span>
-              <span style="font-family:var(--mono);font-size:12px;">${esc(envelope.roundtrip_ms)} ms</span>
-            </div>
-            <p style="margin:8px 0 6px;font-size:13px;">KAI rejected this request before or during admission validation:</p>
-            <pre class="raw">${esc(JSON.stringify(rep, null, 2))}</pre>
-          </div>
-        `;
-        return;
-      }
-
-      const st = rep.overall_status;
-      const info = VERDICT_PLAIN_ENGLISH[st] || { headline: st, explain: "" };
-      const res0 = (rep.results && rep.results[0]) || {};
-      const ev = rep.evidence || {};
-      const assuranceLabel = res0.assurance === "deductive"
-        ? "Universal Deductive Proof Scope"
-        : "Single-Instance Concrete Validation";
-      const strictGate = rep.all_requested_properties_proven ? "PASS (ALLOW)" : "BLOCK";
-      const instanceGate = (rep.all_requested_properties_proven || st === "CHECKED_INSTANCE") ? "PASS (ALLOW)" : "BLOCK";
-
-      // Counterexample block
-      let cexHtml = "";
-      if (res0.counterexamples && res0.counterexamples.length > 0) {
-        const cx = res0.counterexamples[0];
-        const inEntries = (cx.input && typeof cx.input === "object")
-          ? Object.entries(cx.input).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</td></tr>`).join("")
-          : `<tr><th>input</th><td>${esc(JSON.stringify(cx.input))}</td></tr>`;
-
-        const traceDrawer = (cx.trace && cx.trace.length > 0)
-          ? `<details class="drawer" style="margin-top:8px;">
-               <summary>Step-by-Step Execution Trace (${cx.trace.length} lines)</summary>
-               <div class="drawer-body"><pre class="raw">${esc(cx.trace.join("\n"))}</pre></div>
-             </details>`
-          : "";
-
-        cexHtml = `
-          <div class="cex-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <strong style="color:var(--red);font-size:13px;">Concrete Counterexample Scenario (${esc(cx.source_location || ev.entrypoint)})</strong>
-              <span class="meta-pill" style="border-color:var(--green);color:var(--green);">
-                Independent Witness Audit: ${res0.witness_validated ? "CONFIRMED" : "CHECKED"}
-              </span>
-            </div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Failing Input Values:</div>
-            <table class="kv-table" style="margin-bottom:8px;"><tbody>${inEntries}</tbody></table>
-            <div class="field-grid" style="margin-bottom:0;">
-              <div class="step-box" style="padding:8px 10px;">
-                <div class="field-lbl">Expected by Approved Contract</div>
-                <div style="font-family:var(--mono);font-size:12px;word-break:break-word;">${esc(typeof cx.expected === "string" ? cx.expected : JSON.stringify(cx.expected))}</div>
-              </div>
-              <div class="step-box" style="padding:8px 10px;">
-                <div class="field-lbl">Actual Output From Artifact</div>
-                <div style="font-family:var(--mono);font-size:12px;word-break:break-word;">${esc(typeof cx.actual === "string" ? cx.actual : JSON.stringify(cx.actual))}</div>
-              </div>
-            </div>
-            ${traceDrawer}
-          </div>
-        `;
-      }
-
-      // Baseline comparison note when viewing a corpus case
-      let baselineHtml = "";
-      const loadedCase = currentCaseId ? CASES_BY_ID[currentCaseId] : null;
-      if (loadedCase && JSON.stringify(loadedCase.request.artifact) === JSON.stringify(reqPayload.artifact)) {
-        if (loadedCase.ground_truth_class === "defective" && !loadedCase.baseline_detected) {
-          baselineHtml = `
-            <div class="step-box" style="border-color:var(--amber);background:var(--amber-bg);font-size:12.5px;">
-              <strong style="color:var(--amber);">Why Formal Verification Mattered Here:</strong>
-              206 conventional boundary + random property tests returned <strong>PASS_ASSUMED (False Pass)</strong> on this exact code, while KAI solved directly for the failing case.
-            </div>`;
-        } else if (loadedCase.baseline_false_pass) {
-          baselineHtml = `
-            <div class="step-box" style="border-color:var(--amber);background:var(--amber-bg);font-size:12.5px;">
-              <strong style="color:var(--amber);">Vacuity / Ambiguity Caught:</strong>
-              Conventional tests passed vacuously (${esc(loadedCase.baseline_note || "0 valid test points")}), whereas KAI blocked a false pass with <strong>${esc(st)}</strong>.
-            </div>`;
-        }
-      }
-
-      const argvStr = (ev.worker_argv && ev.worker_argv.length) ? ev.worker_argv.join(" ") : "(rejected before worker spawn)";
-
-      out.innerHTML = `
-        <!-- 1. Plain-English Verdict Banner -->
-        <div class="verdict-banner ${esc(st)}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="badge ${esc(st)}">${esc(st)}</span>
-            <span style="font-family:var(--mono);font-size:12px;">
-              Worker: ${esc(ev.elapsed_ms ?? 0)} ms · HTTP: ${esc(envelope.roundtrip_ms)} ms · Cache: ${esc(envelope.cache)}
-            </span>
-          </div>
-          <div style="font-weight:700;font-size:14.5px;margin-top:8px;">${esc(info.headline)}</div>
-          <p style="margin:5px 0 8px;font-size:12.5px;">${esc(info.explain)}</p>
-          <div style="padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;">
-            <span style="color:var(--muted);">Solver / Validator Diagnosis:</span>
-            <strong> ${esc(res0.reason || "See report details")}</strong>
-          </div>
-          <div class="meta-pills">
-            <span class="meta-pill">Assurance: ${esc(assuranceLabel)}</span>
-            <span class="meta-pill">Strict Proof Gate: ${esc(strictGate)}</span>
-            <span class="meta-pill">Concrete Config Gate: ${esc(instanceGate)}</span>
-          </div>
-        </div>
-
-        ${baselineHtml}
-        ${cexHtml}
-
-        <!-- 2. Scope & Explicit Limitations -->
-        <div class="step-box" style="font-size:12px;">
-          <div style="font-weight:650;margin-bottom:4px;">Scope &amp; Disclosed Limitations (Always Subject to Spec &amp; Model)</div>
-          <div style="color:var(--muted);margin-bottom:6px;">Verified scope: ${esc(res0.scope || ev.entrypoint)} · Ordinary unit tests executed: <code style="font-family:var(--mono);">false</code></div>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);">
-            ${(rep.limitations || []).map(l => `<li>${esc(l)}</li>`).join("")}
-          </ul>
-        </div>
-
-        <!-- 3. Under-the-Hood Execution & Raw API JSON -->
-        <details class="drawer">
-          <summary>Under the Hood: Isolated Linux Worker Command, Hashes &amp; Solver Output</summary>
-          <div class="drawer-body" style="display:flex;flex-direction:column;gap:8px;">
-            <div>
-              <div class="field-lbl">Engine &amp; Air-Gapped Rootfs Image</div>
-              <div style="font-family:var(--mono);">${esc(ev.engine_version)} · ${esc(ev.worker_image_id)} (${esc((ev.worker_rootfs_digest || "").slice(0, 27))}...)</div>
-            </div>
-            <div>
-              <div class="field-lbl">Exact Command Executed Inside Linux Namespace</div>
-              <pre class="raw">${esc(argvStr)}</pre>
-            </div>
-            <div class="field-grid">
-              <div><span class="field-lbl">Artifact SHA-256</span><span style="font-family:var(--mono);font-size:11px;word-break:break-all;">${esc(ev.artifact_hash)}</span></div>
-              <div><span class="field-lbl">Specification SHA-256</span><span style="font-family:var(--mono);font-size:11px;word-break:break-all;">${esc(ev.spec_hash)}</span></div>
-            </div>
-            ${ev.stdout_excerpt ? `<div><div class="field-lbl">Raw Solver Stdout</div><pre class="raw" style="max-height:200px;">${esc(ev.stdout_excerpt)}</pre></div>` : ""}
-          </div>
-        </details>
-
-        <details class="drawer">
-          <summary>Raw JSON Response From POST /v1/verifications</summary>
-          <div class="drawer-body"><pre class="raw" style="max-height:260px;">${esc(JSON.stringify(rep, null, 2))}</pre></div>
-        </details>
-      `;
-    }
-
-    function getFilteredBatchCases() {
-      const cap = document.getElementById("batch-cap-filter").value;
-      const typ = document.getElementById("batch-type-filter").value;
-      return ALL_CASES.filter(c => {
-        if (cap !== "all" && c.capability !== cap) return false;
-        if (typ === "missed" && !(c.ground_truth_class === "defective" && !c.baseline_detected)) return false;
-        if (["defective", "correct", "inconsistent", "unsupported"].includes(typ) && c.ground_truth_class !== typ) return false;
-        return true;
-      });
-    }
-
-    function renderBatchTable() {
-      const rows = getFilteredBatchCases();
-      const tbody = document.getElementById("batch-tbody");
-      tbody.innerHTML = rows.map(c => {
-        const live = LIVE_RESULTS_BY_ID[c.case_id];
-        const statusToShow = live ? live.status : c.recorded_status;
-        const msToShow = live ? `${live.ms} ms (live)` : (c.recorded_http_ms ? `${c.recorded_http_ms.toFixed(0)} ms` : "—");
-        const missed = c.ground_truth_class === "defective" && !c.baseline_detected;
-        const baseCell = missed
-          ? `<span style="color:var(--amber);font-weight:600;">MISSED (False Pass)</span>`
-          : (c.baseline_false_pass ? `<span style="color:var(--amber);">Vacuous False Pass</span>` : esc(c.baseline_outcome || "—"));
-        return `
-          <tr>
-            <td>
-              <div style="font-weight:600;">${esc(c.title)}</div>
-              <div style="font-size:11.5px;color:var(--muted);font-family:var(--mono);">${esc(c.case_id)} · ${esc(c.notes)}</div>
-            </td>
-            <td style="font-family:var(--mono);font-size:12px;">${esc(c.capability)}</td>
-            <td style="font-family:var(--mono);font-size:12px;">${esc((c.acceptable_verdicts || []).join("/"))}</td>
-            <td>${statusToShow === "RUNNING..." ? `<span style="color:var(--primary);font-family:var(--mono);font-weight:600;">⏳ RUNNING...</span>` : `<span class="badge ${esc(statusToShow)}">${esc(statusToShow)}</span>`}</td>
-            <td style="font-size:12px;">${baseCell}</td>
-            <td style="font-family:var(--mono);font-size:12px;white-space:nowrap;">${esc(msToShow)}</td>
-            <td style="white-space:nowrap;">
-              <button class="btn" style="font-size:12px;padding:4px 9px;" onclick="openCaseFromBatch('${c.case_id}')">Open &amp; Edit →</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function openCaseFromBatch(cid) {
-      setMode("live");
-      loadCaseById(cid, false);
-    }
-
-    async function runFilteredBatchLive() {
-      const list = getFilteredBatchCases();
-      if (!list.length) return;
-      const btn = document.getElementById("run-batch-btn");
-      const wrap = document.getElementById("batch-progress-wrap");
-      const bar = document.getElementById("batch-progress-bar");
-      const txt = document.getElementById("batch-progress-text");
-      const cnt = document.getElementById("batch-progress-counts");
-
-      btn.disabled = true;
-      wrap.classList.remove("hidden");
-      let matched = 0;
-
-      for (let i = 0; i < list.length; i++) {
-        const c = list[i];
-        LIVE_RESULTS_BY_ID[c.case_id] = { status: "RUNNING...", ms: "..." };
-        txt.textContent = `Executing (${i + 1}/${list.length}): ${c.title}`;
-        bar.style.width = `${Math.round((i / list.length) * 100)}%`;
-        renderBatchTable();
-
-        try {
-          const resp = await fetch("/api/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(c.request)
-          });
-          const env = await resp.json();
-          const st = env.report?.overall_status || `HTTP_${env.http_status}`;
-          LIVE_RESULTS_BY_ID[c.case_id] = { status: st, ms: Math.round(env.roundtrip_ms) };
-          if ((c.acceptable_verdicts || []).includes(st)) matched++;
-        } catch (_) {
-          LIVE_RESULTS_BY_ID[c.case_id] = { status: "ERROR", ms: 0 };
-        }
-        cnt.textContent = `${matched}/${i + 1} matched expected verdict`;
-        bar.style.width = `${Math.round(((i + 1) / list.length) * 100)}%`;
-        renderBatchTable();
-      }
-      txt.textContent = `Completed ${list.length} live verifications.`;
-      btn.disabled = false;
-    }
-
-    function renderCapabilities() {
-      const grid = document.getElementById("caps-grid");
-      grid.innerHTML = CAPABILITIES.map(c => {
-        const isDed = c.assurance_class === "deductive";
-        return `
-          <div class="step-box" style="display:flex;flex-direction:column;gap:7px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-family:var(--mono);font-size:14px;">${esc(c.capability_id)}</strong>
-              <span class="badge ${isDed ? 'PROVEN' : 'CHECKED_INSTANCE'}">${isDed ? 'Deductive (max: PROVEN)' : 'Concrete (max: CHECKED_INSTANCE)'}</span>
-            </div>
-            <div style="font-family:var(--mono);font-size:11.5px;color:var(--muted);">${esc(c.engine_version)} · ${esc(c.worker_image_id)}</div>
-            <div style="font-size:12.5px;">${esc(c.supported_fragment)}</div>
-            <div style="border-top:1px solid var(--border);padding-top:6px;">
-              <div class="field-lbl">Explicit Fail-Closed Boundaries:</div>
-              <ul style="margin:0;padding-left:17px;font-size:12px;color:var(--muted);">
-                ${(c.limitations || []).map(l => `<li>${esc(l)}</li>`).join("")}
-              </ul>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function checkReadiness() {
-      const b = document.getElementById("ready-banner");
-      b.classList.remove("hidden");
-      b.innerHTML = `<div class="step-box">Probing all 7 isolated worker toolchains via <code style="font-family:var(--mono);">GET /ready</code>...</div>`;
-      const resp = await fetch("/api/ready");
-      const data = await resp.json();
-      const ok = data.http_status === 200;
-      b.innerHTML = `
-        <div class="verdict-banner ${ok ? 'PROVEN' : 'VIOLATED'}">
-          <strong>GET /ready → HTTP ${esc(data.http_status)} (${esc(data.elapsed_ms)} ms)</strong>
-          <pre class="raw" style="margin-top:8px;max-height:180px;">${esc(JSON.stringify(data.body, null, 2))}</pre>
-        </div>
-      `;
-    }
-
-    async function boot() {
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-          e.preventDefault();
-          runLiveVerification();
-        }
-      });
-
-      const [stResp, casesResp] = await Promise.all([fetch("/api/status"), fetch("/api/cases")]);
-      const st = await stResp.json();
-      const cData = await casesResp.json();
-
-      const dot = document.getElementById("conn-dot");
-      const txt = document.getElementById("conn-text");
-      if (st.online) {
-        dot.className = "dot ok";
-        txt.textContent = `kai-verifier LIVE (${st.verifier_url} · ${st.ping_ms} ms)`;
-      } else {
-        dot.className = "dot err";
-        txt.textContent = `kai-verifier offline (${st.verifier_url})`;
-      }
-
-      CAPABILITIES = st.capabilities || [];
-      renderCapabilities();
-
-      ALL_CASES = cData.cases || [];
-      CASES_BY_ID = Object.fromEntries(ALL_CASES.map(c => [c.case_id, c]));
-
-      const sel = document.getElementById("all-cases-select");
-      sel.innerHTML = `<option value="">Load any of the ${ALL_CASES.length} corpus cases...</option>` +
-        ALL_CASES.map(c => `<option value="${esc(c.case_id)}">[${esc(c.capability)}] ${esc(c.title)}</option>`).join("");
-
-      renderBatchTable();
-      selectDomain("openjml");
-    }
-
-    boot();
-  </script>
+  <dialog id="save-dialog" aria-labelledby="save-title">
+    <div class="panel-hdr"><h2 id="save-title">Save a copy</h2>
+      <button class="icon-btn" aria-label="Close save dialog" onclick="document.getElementById('save-dialog').close()"><i data-icon="close"></i></button>
+    </div>
+    <form id="case-form" class="panel-body">
+      <label>Case name<input id="case-name" class="field" required autofocus /></label>
+      <label>Notes (optional)<textarea id="case-notes" class="field" rows="3" placeholder="What should this example check?"></textarea></label>
+      <p class="hint">This saves the full request on the workbench server. Open it again from the case menu or Test suite.</p>
+      <p id="save-error" class="error-text" role="alert"></p>
+      <div class="actions">
+        <button class="btn" type="button" onclick="document.getElementById('save-dialog').close()">Cancel</button>
+        <button class="btn btn-verify" type="submit">Save case</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="panel-hdr"><h2 id="guide-title">Your first verification</h2>
+      <button class="icon-btn" aria-label="Close guide" onclick="document.getElementById('guide').close()"><i data-icon="close"></i></button>
+    </div>
+    <div class="panel-body">
+      <p>Try the credit approval example to see how KAI finds a bug.</p>
+      <ol>
+        <li><strong>Read the input.</strong> The Java method approves any amount up to the credit limit. The JML rule says it must subtract reserved credit first.</li>
+        <li><strong>Run verification.</strong> In Output, look for <code>VIOLATED</code>. Compare the failing inputs with the rule on the <code>ensures</code> line.</li>
+        <li><strong>Try the fix.</strong> Replace <code>amount &lt;= limit</code> with <code>amount &lt;= limit - reserved</code> in the Java file. Run again and review the scope of the proof.</li>
+      </ol>
+      <button class="btn" onclick="openCaseFromBatch('dev_oj_02_auth_bad'); document.getElementById('guide').close()">Open credit approval example <i data-icon="right"></i></button>
+      <p class="hint">Choose another verifier to load its starter case. Use Save case to keep a copy before switching. The server stores submitted requests in run history. Remove secrets first.</p>
+    </div>
+  </dialog>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <div id="dash-toast" class="hidden" role="status"></div>
 </body>
 </html>

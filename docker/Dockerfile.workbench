@@ -1,0 +1,46 @@
+# syntax=docker/dockerfile:1
+# Decoupled KAI Live Workbench & Measurement Dashboard UI container.
+# Runs strictly as a non-root HTTP client talking to kai-verifier; no OpenJML, Z3, OPA,
+# or nested user namespaces are needed here (default seccomp applies).
+#
+# Build:
+#   docker build -f docker/Dockerfile.workbench -t kai-workbench:dev .
+
+ARG BASE_IMAGE=python:3.12-slim
+
+FROM ${BASE_IMAGE}
+
+LABEL org.opencontainers.image.title="kai-workbench" \
+      org.opencontainers.image.description="Decoupled KAI Live Workbench & Measurement Dashboard UI"
+
+COPY docker/constraints.txt /tmp/constraints.txt
+RUN pip install --no-cache-dir -c /tmp/constraints.txt fastapi uvicorn \
+    && rm -f /tmp/constraints.txt
+
+RUN groupadd -g 10001 kai \
+    && useradd -u 10001 -g 10001 -m -d /home/kai -s /usr/sbin/nologin kai \
+    && mkdir -p /app/tools /app/scripts /data/workbench \
+    && chown -R 10001:10001 /app /data/workbench
+
+COPY --chown=10001:10001 tools/__init__.py /app/tools/__init__.py
+COPY --chown=10001:10001 tools/workbench/ /app/tools/workbench/
+# Optional fix-and-resubmit drafting (tools/workbench/repair.py); stdlib only, no model bundled.
+COPY --chown=10001:10001 scripts/model_dispatch.py /app/scripts/model_dispatch.py
+
+ENV HOME=/home/kai \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    KAI_ROOT=/app \
+    KAI_VERIFIER_URL=http://kai-verifier:8000 \
+    KAI_WORKBENCH_DATA_DIR=/data/workbench
+
+USER 10001:10001
+WORKDIR /app
+EXPOSE 8080
+VOLUME ["/data/workbench"]
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=3).read()"]
+
+CMD ["python", "-m", "uvicorn", "tools.workbench.server:app", "--host", "0.0.0.0", "--port", "8080"]

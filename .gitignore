@@ -12,3 +12,8 @@ build/
 .coverage
 tmp/
 .tmp/
+.kai_workbench/
+
+
+# Model draft records (prompts, replies, run logs) stay local
+/evidence/model_runs/

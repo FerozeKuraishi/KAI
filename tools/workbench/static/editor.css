@@ -1,0 +1,118 @@
+/* The textarea remains the only interactive layer. Keep the same text metrics
+   on both layers so that selection, tabs and the caret follow the source. */
+textarea.code,
+.kai-editor .editor-ink,
+.kai-editor .editor-lines {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 12px;
+  font: 400 13px/21px var(--mono, monospace);
+  font-variant-ligatures: none;
+  font-kerning: none;
+  letter-spacing: normal;
+  text-align: left;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+  tab-size: 4;
+  color: var(--text);
+}
+
+textarea.code,
+.kai-editor {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code-bg, var(--surface));
+}
+
+textarea.code {
+  resize: vertical;
+  min-height: 72px;
+  overflow: auto;
+  caret-color: var(--text);
+}
+
+textarea.code:focus,
+.kai-editor:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.kai-editor {
+  --gutter: 38px;
+  --keyword: #5B21B6;
+  --symbol: #1E3A8A;
+  --string: #047857;
+  --literal: #9A3412;
+  position: relative;
+  overflow: hidden;
+  padding-left: var(--gutter);
+}
+
+html.dark .kai-editor {
+  --keyword: #C4B5FD;
+  --symbol: #93C5FD;
+  --string: #6EE7B7;
+  --literal: #FDBA74;
+}
+
+.kai-editor textarea.code {
+  position: relative;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+}
+
+.kai-editor .editor-ink,
+.kai-editor .editor-lines {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kai-editor .editor-lines {
+  width: var(--gutter);
+  padding-inline: 0 9px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+}
+
+.kai-editor .editor-ink {
+  left: var(--gutter);
+  right: 0;
+}
+
+/* Keep a trailing empty row scrollable even when the source ends in \n. */
+.kai-editor .editor-ink::after { content: "\200b"; }
+.kai-editor .editor-keyword { color: var(--keyword); }
+.kai-editor .editor-symbol { color: var(--symbol); }
+.kai-editor .editor-string { color: var(--string); }
+.kai-editor .editor-literal { color: var(--literal); }
+.kai-editor .editor-comment { color: var(--muted); }
+.kai-editor .editor-ink { display: none; }
+.kai-editor.has-ink .editor-ink { display: block; }
+.kai-editor.has-ink textarea.code { color: transparent; }
+.kai-editor textarea.code::placeholder { color: var(--muted); }
+.kai-editor textarea.code::selection {
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.kai-editor.is-plain { --gutter: 0px; }
+.kai-editor.is-plain .editor-lines { display: none; }
+
+@media (forced-colors: active), print {
+  .kai-editor.has-ink .editor-ink { display: none; }
+  .kai-editor.has-ink textarea.code { color: CanvasText; }
+}
