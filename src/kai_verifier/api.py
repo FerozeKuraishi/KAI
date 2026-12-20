@@ -324,6 +324,12 @@ def create_app(
                 verif_req,
                 active_admission,
             )
+        except AdapterRequestValidationError as exc:
+            # prepare() parses the embedded artifact/spec documents, so a malformed one surfaces here.
+            return JSONResponse(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                content={"error": "adapter_validation_error", "detail": str(exc)},
+            )
         except AdmissionSaturatedError as exc:
             return JSONResponse(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

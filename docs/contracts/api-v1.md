@@ -41,6 +41,7 @@ Validation errors that reject malformed requests before execution (`422 Unproces
 - Any obligation `id` is empty/whitespace or duplicated within `obligations`.
 - Any file path violates `KAI-BUNDLE-V1` (`docs/contracts/bundle-hashing.md`: traversal `..`, leading/trailing `/`, `\`, NUL byte, exact duplicate, NFC collision, or case-insensitive collision).
 - `timeout_ms` outside `[500, 120000]` or `max_counterexamples_per_obligation` outside `[1, 10]`.
+- The selected adapter cannot accept the bundle (`error: "adapter_validation_error"`): wrong `artifact.kind` or `specification.format`, or an embedded JSON document that is malformed or lacks required top-level keys. Two engines report malformed embedded JSON in a `200` report with `status: "ERROR"` instead: `z3` for its model and specification, and `terraform_plan` for the plan file.
 
 ---
 
