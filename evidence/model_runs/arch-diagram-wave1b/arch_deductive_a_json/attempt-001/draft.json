@@ -1,0 +1,116 @@
+[
+  {
+    "capability_id": "openjml",
+    "label": "OpenJML Deductive Verifier",
+    "tagline": "Deductive verification of Java methods against JML contracts using OpenJML",
+    "what_it_is": "A deductive verification capability that checks Java source code against JML (Java Modeling Language) specifications using the OpenJML engine. It proves or disproves that method implementations satisfy their preconditions, postconditions, and frame constraints.",
+    "how_it_works_steps": [
+      "Parse the Java artifact and extract the entrypoint method body along with any JML annotations in the specification files.",
+      "Encode the JML requires/ensures/assignable clauses as verification conditions (VCs) over the method's control-flow graph.",
+      "Discharge the VCs using the OpenJML deductive engine; report proof, counterexample, or timeout.",
+      "Map each obligation ID to its corresponding VC result and emit a verdict (safe, buggy, or fail_closed)."
+    ],
+    "fail_closed_boundaries": [
+      "If the JML specification contains a vacuous precondition (e.g., always false), the verifier cannot produce a meaningful proof and must report fail_closed.",
+      "If the artifact fails to compile or the entrypoint method is not found, the case is rejected with a 422 error.",
+      "If the OpenJML engine times out before discharging all VCs, the result is fail_closed rather than safe.",
+      "If the specification format is not JML or the obligation locator references a non-existent file/line, the case is rejected."
+    ],
+    "input_guide": {
+      "entrypoint_rule": "Must be a fully qualified method reference in the form ClassName.methodName (e.g., Authorization.approve). The method must exist in the artifact source files.",
+      "artifact_files": "Array of file objects with 'path' and 'content' keys. Must include at least one .java file containing the entrypoint method implementation. Kind must be 'java'.",
+      "spec_files": "Array of file objects with 'path' and 'content' keys. Must include at least one .jml file containing JML annotations (requires, ensures, assignable). Format must be 'jml'.",
+      "obligations_rule": "Each obligation must have a unique 'id', a 'description', and a 'locator' object with 'clause_kind', 'file', and 'line' fields pointing into the specification.",
+      "common_422_pitfalls": [
+        "Entrypoint method name does not match any method declared in the artifact Java source files.",
+        "JML specification file is missing or contains malformed annotations that OpenJML cannot parse.",
+        "Obligation locator references a file path or line number that does not exist in the supplied specification files."
+      ],
+      "minimal_template": {
+        "artifact": {
+          "entrypoint": "ClassName.methodName",
+          "files": [{"content": "public class ClassName {\n    public static int methodName(int x) {\n        return x;\n    }\n}\n", "path": "ClassName.java"}],
+          "kind": "java"
+        },
+        "contract_version": "1.0",
+        "obligations": [{"description": "Verify methodName postcondition", "id": "OB-1", "locator": {"clause_kind": "ensures", "file": "ClassName.jml", "line": 2}}],
+        "options": {"engine": "openjml", "timeout_ms": 30000},
+        "scope": {"entrypoint": "ClassName.methodName"},
+        "specification": {
+          "files": [{"content": "public class ClassName {\n    //@ requires x >= 0;\n    //@ ensures \\result == x;\n    //@ assignable \\nothing;\n    public static int methodName(int x);\n}\n", "path": "ClassName.jml"}],
+          "format": "jml",
+          "id": "SPEC-example",
+          "supplied_by": "user"
+        }
+      }
+    },
+    "output_checklist": [
+      {"field": "verdict", "what_to_verify": "Must be one of: safe, buggy, fail_closed. Safe means all obligations proved; buggy means a counterexample was found; fail_closed means the verifier could not determine the result.", "red_flag": "A verdict of 'safe' when the implementation clearly violates the ensures clause, or 'buggy' when the precondition is vacuously false."},
+      {"field": "obligations", "what_to_verify": "Each obligation ID from the input must appear in the output with a corresponding proof status or counterexample.", "red_flag": "An obligation ID present in the input is missing from the output, or an unknown obligation ID appears."},
+      {"field": "counterexample", "what_to_verify": "If verdict is 'buggy', a concrete counterexample (input values violating the postcondition) must be provided.", "red_flag": "Verdict is 'buggy' but no counterexample is supplied, or the counterexample does not actually violate the specification."},
+      {"field": "engine_metadata", "what_to_verify": "Engine field must be 'openjml', worker_image_id must match the expected image, and assurance_class must be 'deductive'.", "red_flag": "Engine field is missing or differs from 'openjml', or assurance_class is not 'deductive'."}
+    ],
+    "example_trio": {
+      "safe": {"case_id": "dev_oj_01_auth_ok", "label": "Correct authorization implementation", "expected_verdict": "safe", "takeaway": "The implementation correctly accounts for reserved amount, satisfying the ensures clause that result equals (amount <= limit - reserved)."},
+      "buggy": {"case_id": "dev_oj_02_auth_bad", "label": "Defective authorization ignoring reserved", "expected_verdict": "buggy", "takeaway": "The implementation checks amount <= limit but ignores the reserved parameter, violating the ensures clause that requires amount <= limit - reserved."},
+      "fail_closed": {"case_id": "dev_oj_03_auth_vacuous", "label": "Vacuous precondition prevents verification", "expected_verdict": "fail_closed", "takeaway": "The specification contains a precondition that is always false, making the obligation vacuously true but providing no meaningful assurance."}
+    }
+  },
+  {
+    "capability_id": "z3_constraints",
+    "label": "Z3 Expression Verifier",
+    "tagline": "Deductive verification of Z3-typed expression models against formal specifications",
+    "what_it_is": "A deductive verification capability that checks Z3-typed expression models (JSON-encoded variable definitions and constraints) against formal specifications expressed in the z3_typed_v1 format. It uses the Z3 SMT solver to determine satisfiability and verify properties.",
+    "how_it_works_steps": [
+      "Parse the artifact model.json to extract variable declarations, numeric mode settings, and expression definitions.",
+      "Parse the specification spec.json to extract preconditions and per-obligation property assertions.",
+      "Construct a Z3 query combining preconditions as assumptions and the negation of each obligation's property as the goal; check satisfiability.",
+      "Map UNSAT results to 'safe' (property holds), SAT results to 'buggy' (counterexample exists), and timeouts/errors to 'fail_closed'."
+    ],
+    "fail_closed_boundaries": [
+      "If the model.json contains unsupported operations (e.g., modulo on certain types), the solver cannot produce a result and the case is fail_closed.",
+      "If the specification references a variable not declared in the model, the case is rejected with a 422 error.",
+      "If the Z3 engine times out before reaching a conclusion, the result is fail_closed rather than safe.",
+      "If the specification format is not z3_typed_v1 or the obligation ID does not match any key in the assertions object, the case is rejected."
+    ],
+    "input_guide": {
+      "entrypoint_rule": "Must be in the form 'expr.<case_identifier>' matching the artifact's logical entry point. Used for scoping and routing.",
+      "artifact_files": "Array of file objects with 'path' and 'content' keys. Must include a model.json file containing variables, numeric_mode, and definitions. Kind must be 'z3_expression'.",
+      "spec_files": "Array of file objects with 'path' and 'content' keys. Must include a spec.json file containing preconditions array and assertions object keyed by obligation ID. Format must be 'z3_typed_v1'.",
+      "obligations_rule": "Each obligation must have a unique 'id' and 'description'. The obligation ID must correspond to a key in the specification's assertions object.",
+      "common_422_pitfalls": [
+        "The model.json definitions reference a variable name not declared in the variables array.",
+        "The spec.json assertions object does not contain a key matching the obligation ID.",
+        "The numeric_mode or type annotations are inconsistent between model.json and spec.json (e.g., int32 vs int64 mismatch)."
+      ],
+      "minimal_template": {
+        "artifact": {
+          "entrypoint": "expr.example_case",
+          "files": [{"content": "{\"variables\": [{\"name\": \"x\", \"type\": \"int32\"}], \"numeric_mode\": {\"int32_overflow\": \"checked\"}, \"definitions\": {\"res\": {\"op\": \"le\", \"args\": [{\"var\": \"x\"}, {\"const\": 10, \"type\": \"int32\"}]}}}", "path": "model.json"}],
+          "kind": "z3_expression"
+        },
+        "contract_version": "1.0",
+        "obligations": [{"description": "Verify res equals (x <= 10)", "id": "OB-1"}],
+        "options": {"engine": "z3", "timeout_ms": 15000},
+        "scope": {"entrypoint": "expr.example_case"},
+        "specification": {
+          "files": [{"content": "{\"preconditions\": [{\"op\": \"ge\", \"args\": [{\"var\": \"x\"}, {\"const\": 0, \"type\": \"int32\"}]}], \"assertions\": {\"OB-1\": {\"property\": {\"op\": \"iff\", \"args\": [{\"var\": \"res\"}, {\"op\": \"le\", \"args\": [{\"var\": \"x\"}, {\"const\": 10, \"type\": \"int32\"}]}]}}}}", "path": "spec.json"}],
+          "format": "z3_typed_v1",
+          "id": "SPEC-example",
+          "supplied_by": "user"
+        }
+      }
+    },
+    "output_checklist": [
+      {"field": "verdict", "what_to_verify": "Must be one of: safe, buggy, fail_closed. Safe means all obligations are unsatisfiable (property holds under preconditions); buggy means a satisfying assignment exists (counterexample found); fail_closed means the solver could not determine the result.", "red_flag": "A verdict of 'safe' when the model definition clearly contradicts the specification assertion, or 'buggy' when preconditions are unsatisfiable."},
+      {"field": "obligations", "what_to_verify": "Each obligation ID from the input must appear in the output with a corresponding satisfiability result or counterexample model.", "red_flag": "An obligation ID present in the input is missing from the output, or an unknown obligation ID appears."},
+      {"field": "counterexample", "what_to_verify": "If verdict is 'buggy', a concrete variable assignment satisfying preconditions but violating the property must be provided.", "red_flag": "Verdict is 'buggy' but no counterexample model is supplied, or the counterexample violates the preconditions rather than the property."},
+      {"field": "engine_metadata", "what_to_verify": "Engine field must be 'z3', worker_image_id must match the expected image, and assurance_class must be 'deductive'.", "red_flag": "Engine field is missing or differs from 'z3', or assurance_class is not 'deductive'."}
+    ],
+    "example_trio": {
+      "safe": {"case_id": "dev_z3_01_auth_ok", "label": "Correct Z3 expression model", "expected_verdict": "safe", "takeaway": "The model definition correctly encodes the authorization logic, satisfying the specification's iff property that res equals (amount <= limit - reserved)."},
+      "buggy": {"case_id": "ho_z3_03_needle_pin_backdoor_defect", "label": "Defective Z3 expression with backdoor", "expected_verdict": "buggy", "takeaway": "The model definition contains a logic error that violates the specification property, and Z3 finds a concrete counterexample assignment."},
+      "fail_closed": {"case_id": "ho_z3_06_unsupported_mod_op", "label": "Unsupported operation causes fail_closed", "expected_verdict": "fail_closed", "takeaway": "The model uses an operation (e.g., modulo) that the Z3 engine configuration does not support, preventing verification from completing."}
+    }
+  }
+]

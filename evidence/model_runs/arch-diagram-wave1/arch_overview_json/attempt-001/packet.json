@@ -1,0 +1,23 @@
+{
+  "id": "arch_overview_json",
+  "model": "qwen4:35b-a3b",
+  "think": false,
+  "temperature": 0.1,
+  "num_ctx": 16384,
+  "num_predict": 4608,
+  "extract": "json",
+  "context_files": [
+    "GENESIS.md"
+  ],
+  "facts": [
+    "POST /v1/verifications accepts JSON with contract_version, artifact, specification, obligations, scope, and options.",
+    "Stage 1 'admit' (src/kai_verifier/api.py): strict JSON decode rejecting duplicate keys, NaN, Infinity, and float overflow; byte & nesting depth limits (413/422); Pydantic VerificationRequest schema validation; optional Bearer auth; SHA-256 provenance cache key lookup.",
+    "Stage 2 'route' (src/kai_verifier/registry.py): AdapterRegistry discovers 7 self-registered adapters and routes (artifact.kind, options.engine) to the matching adapter; unknown pairs return explicit UNSUPPORTED with hashes.",
+    "Stage 3 'sandbox' (worker/runner.py): every run enters fresh Linux user, mount, network, PID, IPC, and UTS namespaces and pivot_roots into a read-only, digest-pinned worker rootfs (rootfs-m0-v1 for 6 adapters, rootfs-m2-v1 adding OPA 1.0.0 for rego), with zero network and prlimit ceilings.",
+    "Stage 4 'decide_replay' (adapter worker + aggregation): engine solves or evaluates; every VIOLATED counterexample is independently replayed before reporting; anything outside scope fails closed as UNSUPPORTED or INCONCLUSIVE.",
+    "All 8 verdict statuses: PROVEN, VIOLATED, CHECKED_INSTANCE, BOUNDED_VERIFIED, POTENTIAL_VIOLATION, INCONCLUSIVE, UNSUPPORTED, ERROR.",
+    "CI gates: Strict proof gate passes (exit 0) only when all requested obligations are PROVEN with deductive assurance, clean report, zero warnings, no timeout; instance gate also allows BOUNDED_VERIFIED and CHECKED_INSTANCE. VIOLATED returns exit 1; INCONCLUSIVE/UNSUPPORTED/ERROR returns exit 2.",
+    "Never claim CHECKED_INSTANCE or BOUNDED_VERIFIED is a universal proof."
+  ],
+  "task": "Return EXACTLY ONE ```json code block with keys: title, tagline, summary, inputs (array of 3 objects for artifact, specification, obligations_scope with id, title, subtitle, description, examples), stages (array of 4 objects for admit, route, sandbox, decide_replay with id, step, title, subtitle, source, summary, checks), verdicts (array of all 8 objects with status, genesis_phrase, meaning, ci_strict, ci_instance, what_to_check), ci_gates (array of 3 objects for exit 0, 1, 2 with exit_code, label, condition, action). Keep copy crisp, factual, and grounded in the verified facts."
+}

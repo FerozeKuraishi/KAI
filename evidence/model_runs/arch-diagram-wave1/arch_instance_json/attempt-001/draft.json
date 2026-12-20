@@ -1,0 +1,125 @@
+[
+  {
+    "capability_id": "configuration",
+    "label": "Configuration Cross-Field Validation",
+    "tagline": "YAML config validated against schema and cross-field invariant rules",
+    "what_it_is": "A configuration verification capability that checks YAML artifacts against a JSON schema and cross-field rules (e.g., conditional invariants like env=prod implies tls_enabled=true). It operates at CHECKED_INSTANCE assurance — it validates the supplied instance, not a universal proof of correctness.",
+    "how_it_works_steps": [
+      "Parse the YAML artifact using YAML 1.2 Core Schema (no aliases, merge keys, custom tags, or duplicate keys).",
+      "Validate the parsed object against the JSON schema (required fields, types, minimums).",
+      "Evaluate each cross_field_rule (e.g., lte, implies_eq) against the resolved object.",
+      "Return a verdict: PASS if all schema and cross-field checks succeed, FAIL if any rule is violated."
+    ],
+    "fail_closed_boundaries": [
+      "Unresolved or unknown values in the YAML cause INCONCLUSIVE (fail-closed).",
+      "Duplicate keys, YAML aliases, merge keys, or custom tags are rejected outright.",
+      "YAML 1.2 Core Schema treats on/off/yes/no as strings, not booleans.",
+      "Assurance is CHECKED_INSTANCE only — never a universal proof of correctness."
+    ],
+    "input_guide": {
+      "entrypoint_rule": "scope.entrypoint must name the YAML file to validate (e.g., service.yaml).",
+      "artifact_files": "Provide the YAML file(s) under artifact.files with path matching the entrypoint.",
+      "spec_files": "Provide rules.json under specification.files with format config_rules_v1 containing schema and cross_field_rules.",
+      "obligations_rule": "Each obligation must describe the invariant or defect being tested.",
+      "common_422_pitfalls": [
+        "Using YAML 1.1 booleans (yes/no/on/off) expecting boolean semantics — YAML 1.2 Core Schema treats them as strings.",
+        "Omitting required fields listed in the spec schema, causing schema validation failure rather than the intended cross-field check.",
+        "Including YAML anchors/aliases or merge keys which are explicitly rejected by the engine."
+      ],
+      "minimal_template": {"artifact":{"entrypoint":"service.yaml","files":[{"content":"env: prod\ntls_enabled: true\nmin_nodes: 2\nmax_nodes: 4\nregion_code: EU\n","path":"service.yaml"}],"kind":"configuration"},"contract_version":"1.0","obligations":[{"description":"Valid prod config with TLS enabled","id":"OB-1"}],"options":{"engine":"configuration","timeout_ms":10000},"scope":{"entrypoint":"service.yaml"},"specification":{"files":[{"content":"{\"schema\":{\"type\":\"object\",\"required\":[\"env\",\"tls_enabled\",\"min_nodes\",\"max_nodes\",\"region_code\"],\"properties\":{\"env\":{\"type\":\"string\"},\"tls_enabled\":{\"type\":\"boolean\"},\"min_nodes\":{\"type\":\"integer\",\"minimum\":1},\"max_nodes\":{\"type\":\"integer\",\"minimum\":1},\"region_code\":{\"type\":\"string\"}},\"cross_field_rules\":[{\"id\":\"PROD-TLS\",\"op\":\"implies_eq\",\"if_path\":\"env\",\"if_equals\":\"prod\",\"then_path\":\"tls_enabled\",\"then_equals\":true}]}","path":"rules.json"}],"format":"config_rules_v1","id":"SPEC-example","supplied_by":"user"}}
+    },
+    "output_checklist": [
+      {"field": "verdict", "what_to_verify": "Must be PASS for valid configs, FAIL for rule violations", "red_flag": "PASS returned when a cross-field invariant is violated"},
+      {"field": "schema_validation", "what_to_verify": "All required fields present with correct types and minimums", "red_flag": "Missing required field silently accepted"},
+      {"field": "cross_field_rules", "what_to_verify": "Each rule (lte, implies_eq) evaluated against resolved values", "red_flag": "Rule not evaluated due to missing field treated as pass"},
+      {"field": "assurance_class", "what_to_verify": "Must be instance_validation (CHECKED_INSTANCE)", "red_flag": "Claim of universal proof or deployed-state guarantee"}
+    ],
+    "example_trio": {
+      "safe": {"case_id": "dev_cfg_01_yaml12_ok", "label": "Valid YAML config passing all rules", "expected_verdict": "PASS", "takeaway": "All schema constraints and cross-field invariants satisfied."},
+      "buggy": {"case_id": "ho_cfg_02_prod_tls_off_defect", "label": "Prod environment with TLS disabled violating PROD-TLS rule", "expected_verdict": "FAIL", "takeaway": "Cross-field rule implies_eq correctly catches env=prod with tls_enabled=false."},
+      "fail_closed": {"case_id": "ho_cfg_05_unresolved_unknown_value", "label": "Config with unresolved/unknown value", "expected_verdict": "INCONCLUSIVE", "takeaway": "Engine fails closed on unresolvable values rather than guessing."}
+    }
+  },
+  {
+    "capability_id": "terraform",
+    "label": "Terraform Plan Ingress Rule Validation",
+    "tagline": "Terraform plan JSON checked for prohibited public database ingress rules",
+    "what_it_is": "A verification capability that evaluates resolved Terraform plan JSON (resource_changes) to detect prohibited ingress rules — specifically public CIDR blocks (0.0.0.0/0 or ::/0) on protected database ports. It operates at CHECKED_INSTANCE assurance on the supplied plan, not on deployed cloud state.",
+    "how_it_works_steps": [
+      "Parse the Terraform plan JSON and extract resource_changes with their after state.",
+      "Identify resources of type aws_vpc_security_group_ingress_rule (or equivalent).",
+      "Check each resource's CIDR block against the prohibited_cidrs list in the spec.",
+      "Check each resource's port range against the protected_db_ports list; flag if both match."
+    ],
+    "fail_closed_boundaries": [
+      "Computed/unknown CIDR values (after_unknown) cause INCONCLUSIVE (fail-closed).",
+      "Only evaluates the resolved plan JSON — .tf HCL source is hashed context only.",
+      "Assurance is CHECKED_INSTANCE — never deployed cloud state.",
+      "Resources not present in the plan are not evaluated."
+    ],
+    "input_guide": {
+      "entrypoint_rule": "scope.entrypoint must name the plan JSON file (e.g., plan.json).",
+      "artifact_files": "Provide the Terraform plan JSON under artifact.files with resource_changes array.",
+      "spec_files": "Provide rule.json under specification.files with format tf_ingress_v1 containing protected_db_ports and prohibited_cidrs.",
+      "obligations_rule": "Each obligation must describe the ingress defect or policy being tested.",
+      "common_422_pitfalls": [
+        "Providing raw .tf HCL instead of resolved plan JSON — the engine requires plan JSON format.",
+        "Using IPv4-only prohibited_cidrs list but testing IPv6 ::/0 ingress — spec must list both.",
+        "Expecting evaluation of unknown/computed values — these trigger fail-closed INCONCLUSIVE."
+      ],
+      "minimal_template": {"artifact":{"entrypoint":"plan.json","files":[{"content":"{\"format_version\":\"1.2\",\"resource_changes\":[{\"address\":\"aws_vpc_security_group_ingress_rule.db\",\"type\":\"aws_vpc_security_group_ingress_rule\",\"change\":{\"actions\":[\"create\"],\"after\":{\"cidr_ipv4\":\"10.0.0.0/8\",\"from_port\":5432,\"to_port\":5432,\"ip_protocol\":\"tcp\"},\"after_unknown\":{}}}]}","path":"plan.json"}],"kind":"terraform"},"contract_version":"1.0","obligations":[{"description":"Private database ingress should pass","id":"OB-1"}],"options":{"engine":"terraform_plan","timeout_ms":10000},"scope":{"entrypoint":"plan.json"},"specification":{"files":[{"content":"{\"rule\":\"no_public_database_ingress\",\"protected_db_ports\":[5432,3306,1433],\"prohibited_cidrs\":[\"0.0.0.0/0\",\"::/0\"]}","path":"rule.json"}],"format":"tf_ingress_v1","id":"SPEC-example","supplied_by":"user"}}
+    },
+    "output_checklist": [
+      {"field": "verdict", "what_to_verify": "Must be FAIL for public CIDR on protected port, PASS for private CIDR", "red_flag": "PASS returned when ::/0 or 0.0.0.0/0 is open on a database port"},
+      {"field": "resource_changes_evaluated", "what_to_verify": "All resource_changes entries with matching type are inspected", "red_flag": "Ingress rule resource skipped due to type mismatch"},
+      {"field": "after_unknown_handling", "what_to_verify": "Unknown/computed values trigger INCONCLUSIVE, not PASS", "red_flag": "Computed CIDR silently treated as safe"},
+      {"field": "assurance_class", "what_to_verify": "Must be instance_validation (CHECKED_INSTANCE)", "red_flag": "Claim of deployed-state verification"}
+    ],
+    "example_trio": {
+      "safe": {"case_id": "dev_tf_01_private_db_ok", "label": "Private CIDR on database port passes", "expected_verdict": "PASS", "takeaway": "Ingress rule with RFC1918 CIDR does not match prohibited_cidrs."},
+      "buggy": {"case_id": "ho_tf_01_ipv6_public_db_ingress_defect", "label": "IPv6 ::/0 open on PostgreSQL port 5432", "expected_verdict": "FAIL", "takeaway": "Prohibited CIDR ::/0 on protected port correctly detected."},
+      "fail_closed": {"case_id": "ho_tf_03_computed_cidr_unknown", "label": "Computed/unknown CIDR value", "expected_verdict": "INCONCLUSIVE", "takeaway": "Engine fails closed on unresolvable CIDR rather than assuming safe."}
+    }
+  },
+  {
+    "capability_id": "rego",
+    "label": "Rego Authorization Policy Equivalence Check",
+    "tagline": "OPA Rego policy tested against concrete input to detect privilege escalation",
+    "what_it_is": "A verification capability that evaluates a candidate Rego policy against a concrete input/data scenario defined in the spec, comparing the decision output to detect authorization defects such as privilege escalation. It operates at CHECKED_INSTANCE assurance — a single concrete input/data pair, not a universal proof of policy correctness.",
+    "how_it_works_steps": [
+      "Load the candidate Rego policy and the spec's data and input context.",
+      "Evaluate the decision_path (e.g., data.authz.allow) using OPA 1.0.0 with the supplied input and data.",
+      "Compare the actual decision output against the expected authorization outcome.",
+      "Return a verdict: PASS if the policy correctly denies/permits, FAIL if escalation or incorrect access is detected."
+    ],
+    "fail_closed_boundaries": [
+      "Undefined rule evaluation returns INCONCLUSIVE unless spec.undefined_interpretation models it.",
+      "Only the single concrete input/data pair in the spec is evaluated — not a universal proof.",
+      "Assurance is CHECKED_INSTANCE — never a proof of policy correctness for all inputs.",
+      "Worker image rootfs-m2-v1 includes OPA 1.0.0; policy syntax must be compatible."
+    ],
+    "input_guide": {
+      "entrypoint_rule": "scope.entrypoint must name the decision path (e.g., data.authz.allow).",
+      "artifact_files": "Provide the candidate Rego file(s) under artifact.files.",
+      "spec_files": "Provide spec.json under specification.files with format rego_equiv_v1 containing decision_path, data, and input.",
+      "obligations_rule": "Each obligation must describe the authorization defect or equivalence being tested.",
+      "common_422_pitfalls": [
+        "Assuming the engine proves universal policy correctness — it only checks one concrete input.",
+        "Using Rego syntax incompatible with OPA 1.0.0 (e.g., deprecated keywords).",
+        "Expecting PASS when the decision rule is undefined — this triggers INCONCLUSIVE fail-closed behavior."
+      ],
+      "minimal_template": {"artifact":{"entrypoint":"data.authz.allow","files":[{"content":"package authz\ndefault allow := false\nallow if {\n  input.role in data.perms[input.action]\n  input.user_tenant == input.resource_tenant\n}\n","path":"candidate.rego"}],"kind":"rego"},"contract_version":"1.0","obligations":[{"description":"Viewer cannot delete invoice","id":"OB-1"}],"options":{"engine":"opa","timeout_ms":10000},"scope":{"entrypoint":"data.authz.allow"},"specification":{"files":[{"content":"{\"decision_path\":\"data.authz.allow\",\"data\":{\"perms\":{\"view_invoice\":[\"viewer\",\"admin\"],\"delete_invoice\":[\"admin\"]}},\"input\":{\"role\":\"viewer\",\"action\":\"delete_invoice\",\"user_tenant\":\"t_acme\",\"resource_tenant\":\"t_acme\"}}","path":"spec.json"},{"content":"package authz\ndefault allow := false\nallow if {\n  input.role in data.perms[input.action]\n  input.user_tenant == input.resource_tenant\n}\n","path":"approved.rego"}],"format":"rego_equiv_v1","id":"SPEC-example","supplied_by":"user"}}
+    },
+    "output_checklist": [
+      {"field": "verdict", "what_to_verify": "Must be FAIL when policy grants unauthorized access (e.g., viewer deleting)", "red_flag": "PASS returned when privilege escalation scenario is allowed"},
+      {"field": "decision_path_evaluation", "what_to_verify": "The specified decision_path is evaluated with the spec's input/data", "red_flag": "Decision path not evaluated or silently defaulted"},
+      {"field": "undefined_handling", "what_to_verify": "Undefined rules produce INCONCLUSIVE unless spec models them", "red_flag": "Undefined rule treated as false without spec guidance"},
+      {"field": "assurance_class", "what_to_verify": "Must be instance_validation (CHECKED_INSTANCE)", "red_flag": "Claim of universal policy proof"}
+    ],
+    "example_trio": {
+      "safe": {"case_id": "ho_rego_01_same_tenant_admin_ok", "label": "Admin with same-tenant access correctly allowed", "expected_verdict": "PASS", "takeaway": "Policy correctly permits admin role for authorized action within same tenant."},
+      "buggy": {"case_id": "ho_rego_02_viewer_delete_escalation_defect", "label": "Viewer can delete invoice due to missing role check", "expected_verdict": "FAIL", "takeaway": "Candidate policy omits role permission check, allowing privilege escalation."},
+      "fail_closed": {"case_id": "ho_rego_03_undefined_decision_nonpass", "label": "Undefined decision rule triggers fail-closed", "expected_verdict": "INCONCLUSIVE", "takeaway": "Engine fails closed when the decision rule is undefined rather than assuming denial."}
+    }
+  }
+]

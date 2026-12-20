@@ -1,0 +1,148 @@
+```json
+[
+  {
+    "capability_id": "sql",
+    "label": "SQL Tenant Isolation",
+    "tagline": "Deductive verification that raw SQL queries enforce correct tenant scoping",
+    "what_it_is": "A formal verification capability that analyzes raw SQL queries against a tenant-isolation specification to prove or disprove that every query path correctly restricts data access to the authenticated tenant. It uses deductive assurance over the query's logical structure, parameter bindings, and WHERE-clause semantics to detect tenant bypass defects such as OR-precedence leaks.",
+    "how_it_works_steps": [
+      "Parse the artifact SQL file and the spec.json to extract table schema, tenant column, parameter bindings, and obligation definitions.",
+      "Evaluate the query's WHERE-clause logic against the tenant_isolation obligation, checking for operator-precedence bugs, missing guards, or bypass paths that expose cross-tenant rows.",
+      "Produce a verdict (safe, buggy, or fail_closed) with a deductive proof trace explaining why the query does or does not satisfy the isolation obligation.",
+      "Return structured results including per-obligation verdicts and any detected defect patterns."
+    ],
+    "fail_closed_boundaries": [
+      "Queries using unsupported subquery constructs that the engine cannot fully analyze are rejected as fail_closed rather than assumed safe.",
+      "If the spec declares a tenant_column but the query contains no reference to it in any reachable WHERE path, the case is flagged as buggy.",
+      "Missing or malformed spec.json that prevents schema resolution causes fail_closed, not a false safe verdict.",
+      "OR-precedence patterns that allow a boolean bypass of the tenant filter are detected as buggy, not silently passed."
+    ],
+    "input_guide": {
+      "entrypoint_rule": "Must match the scope.entrypoint field (e.g., 'orders.select') and correspond to the logical query being verified.",
+      "artifact_files": "At least one file with path 'query.sql' containing the raw SQL statement to verify. The artifact.kind must be 'sql'.",
+      "spec_files": "A spec.json file with format 'sql_isolation_v1' declaring dialect, table, columns, tenant_column, parameters, caller_tenant_param, and per-obligation kind (e.g., 'tenant_isolation').",
+      "obligations_rule": "Each obligation id (e.g., 'OB-1') must appear in both the top-level obligations array and the spec's obligations map with a matching kind.",
+      "common_422_pitfalls": [
+        "Omitting the tenant_column field in spec.json causes the engine to be unable to resolve isolation boundaries, resulting in a 422 rejection.",
+        "Mismatched obligation ids between the case-level obligations array and the spec.json obligations map triggers validation failure.",
+        "Providing a spec format other than 'sql_isolation_v1' (e.g., 'orm_binding_v1') is rejected because the engine expects the SQL-specific schema."
+      ],
+      "minimal_template": {
+        "artifact": {
+          "entrypoint": "orders.select",
+          "files": [{"content": "SELECT id, total FROM orders WHERE tenant_id = :t", "path": "query.sql"}],
+          "kind": "sql"
+        },
+        "contract_version": "1.0",
+        "obligations": [{"description": "Tenant isolation check", "id": "OB-1"}],
+        "options": {"engine": "sql", "timeout_ms": 15000},
+        "scope": {"entrypoint": "orders.select"},
+        "specification": {
+          "files": [{"content": "{\"dialect\":\"postgres\",\"table\":\"orders\",\"columns\":{\"id\":\"int\",\"tenant_id\":\"string\",\"total\":\"int\"},\"tenant_column\":\"tenant_id\",\"parameters\":{\"t\":\"string\"},\"caller_tenant_param\":\"t\",\"non_null_columns\":true,\"obligations\":{\"OB-1\":{\"kind\":\"tenant_isolation\"}}}", "path": "spec.json"}],
+          "format": "sql_isolation_v1",
+          "id": "SPEC-example",
+          "supplied_by": "example"
+        }
+      }
+    },
+    "output_checklist": [
+      {"field": "verdict", "what_to_verify": "Must be one of 'safe', 'buggy', or 'fail_closed'—never null or ambiguous.", "red_flag": "A missing or null verdict field indicates the engine did not complete analysis."},
+      {"field": "obligations", "what_to_verify": "Each obligation id from the input must have a corresponding verdict entry in the output.", "red_flag": "An obligation present in the input but absent from the output means the engine skipped or failed to evaluate it."},
+      {"field": "proof_trace", "what_to_verify": "The deductive proof trace should reference the tenant_column and explain how the WHERE clause enforces (or fails to enforce) isolation.", "red_flag": "An empty or generic proof trace suggests the engine could not resolve the query semantics."},
+      {"field": "defect_pattern", "what_to_verify": "For buggy verdicts, a defect pattern identifier should be present (e.g., 'or_precedence_bypass').", "red_flag": "A buggy verdict with no defect_pattern indicates an incomplete analysis rather than a confirmed defect."}
+    ],
+    "example_trio": {
+      "safe": {
+        "case_id": "dev_sql_01_tenant_ok",
+        "label": "Correctly scoped tenant query",
+        "expected_verdict": "safe",
+        "takeaway": "A query with a direct equality filter on tenant_column (e.g., WHERE tenant_id = :t) satisfies the isolation obligation with no bypass paths."
+      },
+      "buggy": {
+        "case_id": "dev_sql_02_or_public_bypass",
+        "label": "OR-precedence tenant bypass",
+        "expected_verdict": "buggy",
+        "takeaway": "An OR condition on a non-tenant column (e.g., WHERE tenant_id = :t OR is_public = true) allows rows from any tenant to leak when the OR branch evaluates true, bypassing isolation."
+      },
+      "fail_closed": {
+        "case_id": "ho_sql_06_unsupported_subquery",
+        "label": "Unsupported subquery construct",
+        "expected_verdict": "fail_closed",
+        "takeaway": "Queries containing subquery patterns the engine cannot fully analyze are conservatively rejected rather than assumed safe, enforcing fail-closed semantics."
+      }
+    }
+  },
+  {
+    "capability_id": "orm_capture",
+    "label": "ORM Capture Binding Verification",
+    "tagline": "Deductive verification that ORM-emitted SQL binds the correct tenant parameter",
+    "what_it_is": "A formal verification capability that analyzes captured ORM query emissions (emitted SQL, bound parameters, and identity provenance) to prove or disprove that the ORM framework correctly binds the authenticated tenant's identity to the tenant-scoping parameter. It operates deductively on the captured query path, not on full ORM/Java translation.",
+    "how_it_works_steps": [
+      "Parse the artifact capture.json to extract the emitted SQL, bound parameters, and identity provenance metadata (authenticated_tenant, source, verified_binding_chain).",
+      "Cross-reference the spec.json to identify the required_tenant_parameter and confirm that the bound value for that parameter matches the authenticated_tenant from the security context.",
+      "Evaluate the binding chain: if the bound parameter value diverges from the authenticated tenant identity, flag as a cross-org binding defect.",
+      "Produce a verdict (safe, buggy, or fail_closed) with a deductive trace showing parameter-to-identity alignment or divergence."
+    ],
+    "fail_closed_boundaries": [
+      "If verified_binding_chain is false in the identity_provenance, the case is fail_closed because the binding cannot be trusted.",
+      "Missing required_tenant_parameter in the spec prevents the engine from identifying which parameter should carry the tenant identity, causing fail_closed.",
+      "If the emitted SQL contains no reference to the tenant column in its WHERE clause, the case is flagged as buggy regardless of parameter bindings.",
+      "The assurance class is deductive but scoped strictly to the captured emitted query path—it does not verify the full ORM/Java translation layer."
+    ],
+    "input_guide": {
+      "entrypoint_rule": "Must match the scope.entrypoint field (e.g., 'LedgerRepository.method_name') and correspond to the repository method that produced the capture.",
+      "artifact_files": "At least one file with path 'capture.json' containing the ORM capture payload. The artifact.kind must be 'orm_capture'.",
+      "spec_files": "A spec.json file with format 'orm_binding_v1' declaring dialect, table, columns, tenant_column, parameters, required_tenant_parameter, and non_null_columns.",
+      "obligations_rule": "Obligations are declared at the case level; the spec does not carry a per-obligation map for orm_capture. Each obligation id must be unique within the case.",
+      "common_422_pitfalls": [
+        "Omitting required_tenant_parameter in spec.json prevents the engine from identifying the tenant-binding target, causing a 422 rejection.",
+        "Providing a spec format other than 'orm_binding_v1' (e.g., 'sql_isolation_v1') is rejected because the engine expects the ORM-specific schema.",
+        "Including identity_provenance.verified_binding_chain as true while the bound parameter value contradicts authenticated_tenant creates an inconsistency that may cause unexpected verdict behavior."
+      ],
+      "minimal_template": {
+        "artifact": {
+          "entrypoint": "LedgerRepository.find",
+          "files": [{"content": "{\"captured_path\":\"LedgerRepository.find#L10\",\"emitted_sql\":\"SELECT id, amount_cents FROM ledger WHERE org_id = :org_p\",\"bound_parameters\":{\"org_p\":\"org_acme\"},\"identity_provenance\":{\"authenticated_tenant\":\"org_acme\",\"source\":\"SecurityContext.org\",\"verified_binding_chain\":true}}", "path": "capture.json"}],
+          "kind": "orm_capture"
+        },
+        "contract_version": "1.0",
+        "obligations": [{"description": "ORM binding correctly targets caller org", "id": "OB-1"}],
+        "options": {"engine": "orm_capture", "timeout_ms": 15000},
+        "scope": {"entrypoint": "LedgerRepository.find"},
+        "specification": {
+          "files": [{"content": "{\"dialect\":\"postgres\",\"table\":\"ledger\",\"columns\":{\"id\":\"int\",\"org_id\":\"string\",\"amount_cents\":\"int\"},\"tenant_column\":\"org_id\",\"parameters\":{\"org_p\":\"string\"},\"required_tenant_parameter\":\"org_p\",\"non_null_columns\":true}", "path": "spec.json"}],
+          "format": "orm_binding_v1",
+          "id": "SPEC-example-orm",
+          "supplied_by": "example"
+        }
+      }
+    },
+    "output_checklist": [
+      {"field": "verdict", "what_to_verify": "Must be one of 'safe', 'buggy', or 'fail_closed'—never null or ambiguous.", "red_flag": "A missing or null verdict field indicates the engine did not complete analysis."},
+      {"field": "parameter_binding_check", "what_to_verify": "The output should confirm whether the bound value for the required_tenant_parameter matches the authenticated_tenant.", "red_flag": "Absence of a binding check result suggests the engine could not resolve the parameter mapping."},
+      {"field": "identity_provenance_validation", "what_to_verify": "The verified_binding_chain flag and source field should be reflected in the output's reasoning.", "red_flag": "If verified_binding_chain is false but the verdict is 'safe', the engine may have an unsound inference."},
+      {"field": "defect_pattern", "what_to_verify": "For buggy verdicts, a defect pattern identifier should be present (e.g., 'cross_org_binding').", "red_flag": "A buggy verdict with no defect_pattern indicates an incomplete analysis rather than a confirmed defect."}
+    ],
+    "example_trio": {
+      "safe": {
+        "case_id": "ho_orm_01_filtered_ledger_ok",
+        "label": "Correctly bound ORM query",
+        "expected_verdict": "safe",
+        "takeaway": "When the ORM binds the required_tenant_parameter to the authenticated_tenant value and verified_binding_chain is true, the query is correctly scoped and passes isolation."
+      },
+      "buggy": {
+        "case_id": "ho_orm_02_cross_org_binding_defect",
+        "label": "Cross-org binding defect",
+        "expected_verdict": "buggy",
+        "takeaway": "When the ORM binds the tenant parameter to a different org value than the authenticated_tenant (e.g., bound to 'org_other' while authenticated as 'org_acme'), data from another organization leaks."
+      },
+      "fail_closed": {
+        "case_id": "ho_orm_03_unverified_binding_chain",
+        "label": "Unverified binding chain",
+        "expected_verdict": "fail_closed",
+        "takeaway": "When verified_binding_chain is false, the engine conservatively rejects the case rather than trusting an unproven binding, enforcing fail-closed semantics."
+      }
+    }
+  }
+]
+```

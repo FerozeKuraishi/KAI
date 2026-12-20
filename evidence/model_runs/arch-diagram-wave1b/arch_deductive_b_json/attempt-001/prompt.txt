@@ -1,0 +1,91 @@
+FILE evaluation/cases/dev_sql_02_or_public_bypass.json
+<<<
+{
+  "artifact": {
+    "entrypoint": "orders.select",
+    "files": [
+      {
+        "content": "SELECT id, total FROM orders WHERE tenant_id = :t OR is_public = true",
+        "path": "query.sql"
+      }
+    ],
+    "kind": "sql"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "M2 SQL OR-precedence tenant bypass",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "sql",
+    "timeout_ms": 15000
+  },
+  "scope": {
+    "entrypoint": "orders.select"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"dialect\": \"postgres\", \"table\": \"orders\", \"columns\": {\"id\": \"int\", \"tenant_id\": \"string\", \"status\": \"string\", \"is_public\": \"bool\", \"total\": \"int\"}, \"tenant_column\": \"tenant_id\", \"parameters\": {\"t\": \"string\"}, \"caller_tenant_param\": \"t\", \"non_null_columns\": true, \"obligations\": {\"OB-1\": {\"kind\": \"tenant_isolation\"}}}",
+        "path": "spec.json"
+      }
+    ],
+    "format": "sql_isolation_v1",
+    "id": "SPEC-dev_sql_02_or_public_bypass",
+    "supplied_by": "m3-independent-corpus"
+  }
+}
+
+>>>
+
+FILE evaluation/cases/ho_orm_02_cross_org_binding_defect.json
+<<<
+{
+  "artifact": {
+    "entrypoint": "LedgerRepository.ho_orm_02_cross_org_binding_defect",
+    "files": [
+      {
+        "content": "{\"captured_path\": \"LedgerRepository.ho_orm_02_cross_org_binding_defect#L30\", \"emitted_sql\": \"SELECT id, amount_cents FROM ledger WHERE org_id = :org_p AND amount_cents >= :min_p\", \"bound_parameters\": {\"org_p\": \"org_other\", \"min_p\": 100}, \"identity_provenance\": {\"authenticated_tenant\": \"org_acme\", \"source\": \"SecurityContext.org\", \"verified_binding_chain\": true}}",
+        "path": "capture.json"
+      }
+    ],
+    "kind": "orm_capture"
+  },
+  "contract_version": "1.0",
+  "obligations": [
+    {
+      "description": "Held-out ORM capture binding target org parameter instead of caller org",
+      "id": "OB-1"
+    }
+  ],
+  "options": {
+    "engine": "orm_capture",
+    "timeout_ms": 15000
+  },
+  "scope": {
+    "entrypoint": "LedgerRepository.ho_orm_02_cross_org_binding_defect"
+  },
+  "specification": {
+    "files": [
+      {
+        "content": "{\"dialect\": \"postgres\", \"table\": \"ledger\", \"columns\": {\"id\": \"int\", \"org_id\": \"string\", \"amount_cents\": \"int\"}, \"tenant_column\": \"org_id\", \"parameters\": {\"org_p\": \"string\", \"min_p\": \"int\"}, \"required_tenant_parameter\": \"org_p\", \"non_null_columns\": true}",
+        "path": "spec.json"
+      }
+    ],
+    "format": "orm_binding_v1",
+    "id": "SPEC-ho_orm_02_cross_org_binding_defect",
+    "supplied_by": "m3-independent-corpus"
+  }
+}
+
+>>>
+
+VERIFIED FACTS (from the orchestrator):
+- sql: engine=sql, artifact_kind=sql, accepted_spec_format=sql_isolation_v1, worker_image_id=rootfs-m0-v1, assurance_class=deductive. Safe=dev_sql_01_tenant_ok, buggy=dev_sql_02_or_public_bypass, fail_closed=ho_sql_06_unsupported_subquery.
+- orm_capture: engine=orm_capture, artifact_kind=orm_capture, accepted_spec_format=orm_binding_v1, worker_image_id=rootfs-m0-v1, assurance_class=deductive (scoped strictly to the captured emitted query path, NOT full ORM/Java translation). Safe=ho_orm_01_filtered_ledger_ok, buggy=ho_orm_02_cross_org_binding_defect, fail_closed=ho_orm_03_unverified_binding_chain.
+- Do NOT invent case_ids; use the exact safe, buggy, and fail_closed case_ids above.
+
+TASK:
+Return EXACTLY ONE ```json code block containing a JSON array of 2 verifier guide objects in order [sql, orm_capture]. Each object must have: capability_id, label, tagline, what_it_is, how_it_works_steps (array of 3-4 short strings), fail_closed_boundaries (array of 2-4 strings), input_guide ({entrypoint_rule, artifact_files, spec_files, obligations_rule, common_422_pitfalls (array of 3 strings), minimal_template (compact valid JSON object matching the context files)}), output_checklist (array of 4 objects with {field, what_to_verify, red_flag}), example_trio ({safe: {case_id, label, expected_verdict, takeaway}, buggy: {case_id, label, expected_verdict, takeaway}, fail_closed: {case_id, label, expected_verdict, takeaway}}).

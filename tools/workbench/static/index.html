@@ -1,26 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KAI — Live Verification Workbench</title>
   <link rel="stylesheet" href="/static/workbench.css" />
   <link rel="stylesheet" href="/static/editor.css" />
+  <link rel="stylesheet" href="/static/architecture.css" />
   <script defer src="/static/editor.js"></script>
   <script defer src="/static/dashboard.js"></script>
   <script defer src="/static/help.js"></script>
   <script defer src="/static/report.js"></script>
+  <script defer src="/static/architecture.js"></script>
   <script defer src="/static/workbench.js"></script>
 </head>
 <body>
   <aside class="rail" id="rail">
     <div class="brand">
-      <svg width="34" height="33" viewBox="0 0 34 33" fill="none" aria-hidden="true">
-        <path d="M1 10 17 1l16 9-16 9z" fill="#80ead3"/>
-        <path d="M1 16.8 6 14l11 6.2L28 14l5 2.8-16 9z" fill="#49c4af"/>
-        <path d="M1 23.5 6 20.7l11 6.2 11-6.2 5 2.8-16 9z" fill="#2c978e"/>
+      <svg class="brand-seal" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="31" height="31" rx="6" fill="#140909" stroke="#7F1D1D" stroke-width="1.5"/>
+        <text x="17" y="24" text-anchor="middle" fill="#DC2626" font-family="'Noto Serif JP','Yu Mincho','MS PMincho',Georgia,serif" font-size="20" font-weight="700">解</text>
       </svg>
-      KAI
+      <div class="brand-text">
+        <span>KAI</span>
+        <small>GENJUTSU BREAKER</small>
+      </div>
     </div>
     <nav aria-label="Workspace">
       <div class="rail-label">Workspace</div>
@@ -28,6 +32,7 @@
       <button id="nav-batch" onclick="setMode('batch')"><i data-icon="tests"></i>Test suite</button>
       <button id="nav-caps" onclick="setMode('caps')"><i data-icon="box"></i>Capabilities</button>
       <button id="nav-dashboard" onclick="setMode('dashboard')"><i data-icon="chart"></i>Dashboard<span id="dash-count-badge">0</span></button>
+      <button id="nav-arch" onclick="setMode('arch')"><i data-icon="arch"></i>Architecture</button>
     </nav>
     <div class="rail-label">Verifiers</div>
     <nav id="domain-strip" aria-label="Load an example by verifier"></nav>
@@ -41,7 +46,7 @@
       <button class="icon-btn mobile-only" aria-label="Toggle navigation" id="menu" aria-expanded="false" aria-controls="rail" onclick="toggleMenu()"><i data-icon="menu"></i></button>
       <div class="crumb"><span id="section-name">Workbench</span><span id="domain-crumb"><i data-icon="right"></i><strong id="domain-name"></strong></span></div>
       <button class="quiet" onclick="document.getElementById('guide').showModal()"><i data-icon="book"></i>Quick guide</button>
-      <button class="icon-btn" id="theme" onclick="toggleTheme()" aria-label="Dark mode" aria-pressed="false"><i data-icon="moon"></i></button>
+      <button class="icon-btn" id="theme" onclick="toggleTheme()" aria-label="Light mode" aria-pressed="true"><i data-icon="sun"></i></button>
     </header>
 
     <div class="wrap">
@@ -144,17 +149,24 @@
               <textarea id="spec-editor" class="code" aria-describedby="spec-hint" spellcheck="false" oninput="onSpecEdited()"></textarea>
               <p id="spec-error" class="field-error hidden" role="alert"></p>
             </div>
-            <div class="field-grid">
-              <div>
-                <div class="heading"><label for="entrypoint-input">Entry point</label><button class="help" id="entry-help" aria-label="About the entry point" data-help="Name the target to check."></button></div>
-                <input id="entrypoint-input" class="field" oninput="syncRawPreview()" />
-                <p id="entrypoint-error" class="field-error hidden" role="alert"></p>
+            <div>
+              <div class="heading"><label for="entrypoint-input">Entry point</label><button class="help" id="entry-help" aria-label="About the entry point" data-help="Name the target to check."></button></div>
+              <input id="entrypoint-input" class="field" oninput="syncRawPreview()" />
+              <p id="entrypoint-error" class="field-error hidden" role="alert"></p>
+            </div>
+            <div id="ob-section">
+              <div class="step-hdr">
+                <div class="heading"><span id="ob-label">Checks</span><button class="help" aria-label="About checks" data-help="Each check is one obligation in the request and gets its own row in the report. The ID ties the check to the specification. The description labels it in the report and in run history."></button></div>
+                <span id="ob-count" class="file"></span>
               </div>
-              <div>
-                <div class="heading"><label for="ob-desc">Check description</label><button class="help" aria-label="About the check description" data-help="This labels the first check in run history. Edit the specification to change the rule being checked."></button></div>
-                <input id="ob-desc" class="field" oninput="syncRawPreview()" />
-                <p id="ob-desc-error" class="field-error hidden" role="alert"></p>
+              <p id="ob-hint" class="hint"></p>
+              <div id="ob-list" role="group" aria-labelledby="ob-label"></div>
+              <datalist id="ob-id-options"></datalist>
+              <div class="actions ob-actions">
+                <button class="btn" id="ob-add" type="button" onclick="addObligation()">Add check</button>
+                <button class="btn" id="ob-fill" type="button" onclick="addObligationsFromSpec()">Add one per clause</button>
               </div>
+              <p id="ob-desc-error" class="field-error hidden" role="alert"></p>
             </div>
             <details class="drawer">
               <summary>API request &amp; curl</summary>
@@ -359,6 +371,11 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- MODE 5: INTERACTIVE ARCHITECTURE & VERIFIER GUIDE -->
+    <section id="mode-arch" class="hidden">
+      <div id="arch-root"></div>
     </section>
     </div>
   </div>

@@ -1,0 +1,34 @@
+{
+  "id": "arch_instance_json",
+  "provider": "ollama",
+  "attempt_dir": "arch_instance_json/attempt-001",
+  "started_at": "2026-12-20T03:04:47+00:00",
+  "model": "qwen4:35b-a3b",
+  "model_digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+  "options": {
+    "num_ctx": 16384,
+    "num_predict": 4608,
+    "temperature": 0.1
+  },
+  "think": false,
+  "system_prompt_sha256": "sha256:dc925e84d905cd7f2d78a703a798215ef2f0f6697b840ffb9d4ed38785037a15",
+  "dispatcher_sha256": "sha256:3795f1dfec6d0e3965636548a91e60743ef8a3088643c67d47b1706fc5b9cfca",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "evaluation/cases/ho_cfg_02_prod_tls_off_defect.json": "sha256:25da0006b1d98213ad8988f159dd7b69cd64cb980096fc5dfce468e0ec3194ab",
+    "evaluation/cases/ho_tf_01_ipv6_public_db_ingress_defect.json": "sha256:e36acfddbed93dfb2b76c4a06eb782040da7d1b2e2873dc40ab2c4f41fe3ec60",
+    "evaluation/cases/ho_rego_02_viewer_delete_escalation_defect.json": "sha256:0f9337cb9b807022dc4b8cadd36dff658851210f0ed56c0f7ca0a70251e07133"
+  },
+  "prompt_sha256": "sha256:160f8b5346e9d312e467f73969f6a053b2f948201ae58f3ae56bf5bcd8cdef13",
+  "estimated_prompt_tokens": 2130,
+  "wall_seconds": 428.9,
+  "reply_model": "qwen4:35b-a3b",
+  "reply_sha256": "sha256:412d9e761399b23f625a44dadd2e962d803d8636b5424c873277594ab69e9424",
+  "prompt_eval_count": 2058,
+  "eval_count": 3420,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 428.9,
+  "draft": "draft.json",
+  "draft_sha256": "sha256:c000b705262986450853c7891b89a4c170c10696d212a345f51b7354ead6ad86"
+}

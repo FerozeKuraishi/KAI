@@ -1,0 +1,8 @@
+VERIFIED FACTS (from the orchestrator):
+- Existing workbench.css tokens: --bg, --surface, --surface-2, --surface-3, --code-bg, --border, --text, --muted, --primary, --action, --tint, --green, --green-bg, --blue, --blue-bg, --red, --red-bg, --amber, --amber-bg, --mono.
+- Design aesthetic: 95% calm Obsidian (#09090C/#0F0F13/#050507) & Silver-Chalk (#F4F4F5/#A1A1AA) in dark mode, Warm Washi (#F6F4F0/#FFFFFF) in light mode. Muted crimson (#991B1B / #DC2626) ONLY for subtle active markers, VIOLATED highlights, and thin indicator bars — never red glare.
+- Prefix all selectors with .arch- so nothing leaks into existing Workbench views.
+- Must support both desktop and narrow (375px) viewports without horizontal page overflow: SVGs use width:100%; height:auto; grids wrap cleanly; pre/code blocks wrap or scroll inside their container.
+
+TASK:
+Return EXACTLY ONE ```css code block implementing complete styles for the interactive KAI Architecture Explorer (.arch-shell, .arch-header, .arch-tabs, .arch-tab, .arch-svg-wrap, .arch-node, .arch-edge, .arch-inspector, .arch-verdict-strip, .arch-verdict-card, .arch-gate-grid, .arch-vgrid, .arch-vcard, .arch-pill, .arch-subtabs, .arch-subtab, .arch-panel, .arch-checklist, .arch-trio-tabs, .arch-trio-card, .arch-code-box, .arch-copy-btn, .arch-open-btn, .arch-cta, .arch-empty). Keep it crisp, high-contrast in both dark and light modes, and compact (under 240 lines).

@@ -1,0 +1,74 @@
+# Audit Findings
+
+## 1. Unescaped XSS Sinks
+
+**Finding 1a — `renderInspector` outputs node IDs unescaped.**
+In the `outputs` branch, the string `contract_version: "1.0"` is hardcoded (safe). However, in the generic stage branch, `stg.id` is never rendered directly — only `stg.step`, `stg.title`, `stg.subtitle`, `stg.source`, and `stg.summary` are used, and all of those pass through `esc()`. **No defect here.**
+
+**Finding 1b — `renderSubPanel` sub-tab 0: `v.engine_version` is unescaped.**
+```js
+'<div class="arch-kv-box"><strong>Engine</strong>' + esc(v.engine_version) + '</div>'
+```
+This one *is* escaped. On closer inspection, all interpolations in sub-tab 0 pass through `esc()`. **No defect.**
+
+**Finding 1c — `renderSubPanel` sub-tab 1: `ig.entrypoint_rule`, `ig.artifact_files`, `ig.spec_files`, `ig.obligations_rule` are all escaped.** Confirmed safe.
+
+**Finding 1d — `renderSubPanel` sub-tab 3 (example trio): `entry.case_id` appears in two places.**
+```js
+'<code>' + esc(entry.case_id) + '</code>'
+```
+and
+```js
+'<button ... data-case-id="' + esc(entry.case_id) + '">...'
+```
+Both escaped. **No defect.**
+
+**Finding 1e — `renderVerifiers`: `item.label`, `item.tagline`, `item.engine`, `item.assurance_class`, `item.worker_image_id` all escaped.** Confirmed safe.
+
+**Finding 1f — `buildMiniFlowSVG`: `v.artifact_kind`, `v.accepted_spec_format`, `v.capability_id`, `v.worker_image_id` all escaped.** Confirmed safe.
+
+**Finding 1g — `renderOverview`: `v.genesis_phrase`, `v.meaning`, `v.what_to_check`, `v.ci_strict`, `v.ci_instance` all escaped.** Confirmed safe.
+
+**Finding 1h — `renderOverview` CI gates: `g.label`, `g.condition`, `g.action` all escaped.** Confirmed safe.
+
+**Finding 1i — `render()` error path:**
+```js
+root.innerHTML = '...Could not load architecture data: ' + esc(err && err.message ? err.message : err) + '...';
+```
+Escaped. **No defect.**
+
+**Finding 1j — `renderSubPanel` sub-tab 1: `tpl` variable.**
+```js
+var tpl = typeof ig.minimal_template === "string" ? ig.minimal_template : JSON.stringify(ig.minimal_template || {}, null, 2);
+```
+Then rendered as:
+```js
+'<pre><code>' + esc(tpl) + '</code></pre>'
+```
+Escaped. **No defect.**
+
+**Finding 1k — `renderSubPanel` sub-tab 2 (output checklist): `row.field`, `row.what_to_verify`, `row.red_flag` all escaped.** Confirmed safe.
+
+**Finding 1l — `renderHeaderAndTabs`: `ov.title`, `ov.tagline`, `ov.summary` all escaped.** Confirmed safe.
+
+**Finding 1m — `buildPipelineSVG`: `n.label`, `n.sub`, `n.id` all escaped.** Confirmed safe.
+
+**Conclusion on XSS: NO BLOCKING DEFECTS.** All dynamic strings interpolated into `innerHTML` pass through `esc()`.
+
+---
+
+## 2. Misleading Assurance Wording
+
+**Finding 2a — `toneFor()` maps `CHECKED_INSTANCE` and `BOUNDED_VERIFIED` to `"blue"`, which is appropriate (not green/PROVEN). `instance_validation` also maps to blue.** This is consistent with the verified fact that these are never universal proofs.
+
+**Finding 2b — `buildMiniFlowSVG` verdict node sub-text:**
+```js
+{ title: "Verdict", sub: v.assurance_class === "deductive" ? "PROVEN / VIOLATED" : "CHECKED_INSTANCE" }
+```
+This correctly distinguishes deductive (universal) from instance-level assurance. **No misleading wording.**
+
+**Finding 2c — `renderSubPanel` sub-tab 0 displays `v.assurance_class` with a tone pill.** The tone is derived from `toneFor(v.assurance_class)`, which maps `"deductive"` → green and `"instance_validation"` → blue. This is accurate.
+
+**Finding 2d — `renderVerifiers` card pill:**
+```js
+'<span class="

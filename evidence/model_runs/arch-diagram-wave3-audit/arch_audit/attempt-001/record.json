@@ -1,0 +1,24 @@
+{
+  "id": "arch_audit",
+  "provider": "ollama",
+  "attempt_dir": "arch_audit/attempt-001",
+  "started_at": "2026-12-20T13:24:08+00:00",
+  "model": "qwen4:35b-a3b",
+  "model_digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+  "options": {
+    "num_ctx": 16384,
+    "num_predict": 1024,
+    "temperature": 0.1
+  },
+  "think": false,
+  "system_prompt_sha256": "sha256:dc925e84d905cd7f2d78a703a798215ef2f0f6697b840ffb9d4ed38785037a15",
+  "dispatcher_sha256": "sha256:3795f1dfec6d0e3965636548a91e60743ef8a3088643c67d47b1706fc5b9cfca",
+  "state": "BLOCKED",
+  "input_hashes": {
+    "tools/workbench/static/architecture.js": "sha256:3b80c59f5aa0b7034942cc563507eb0901c505078a8baeee7c6ed86b48aeede2",
+    "tools/workbench/static/architecture_data.json": "sha256:56dd8afa5faabfa336659cd7b53c0c9c17c4cfa818e6bcfae68ae7bcfb39bd37"
+  },
+  "prompt_sha256": "sha256:c40cb7dbecc33893361cc2c729d15e5e9f1031a942f709acb2aa515105a4b45f",
+  "estimated_prompt_tokens": 28395,
+  "reason": "pre-flight estimate exceeds context; split the packet or raise num_ctx"
+}

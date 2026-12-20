@@ -44,20 +44,20 @@ textarea.code:focus,
 
 .kai-editor {
   --gutter: 38px;
-  --keyword: #70419b;
-  --symbol: #215394;
-  --string: #106650;
-  --literal: #a04811;
+  --keyword: #5B21B6;
+  --symbol: #1E3A8A;
+  --string: #047857;
+  --literal: #9A3412;
   position: relative;
   overflow: hidden;
   padding-left: var(--gutter);
 }
 
 html.dark .kai-editor {
-  --keyword: #c7abff;
-  --symbol: #89c4ff;
-  --string: #81d9bf;
-  --literal: #ffbd87;
+  --keyword: #C4B5FD;
+  --symbol: #93C5FD;
+  --string: #6EE7B7;
+  --literal: #FDBA74;
 }
 
 .kai-editor textarea.code {

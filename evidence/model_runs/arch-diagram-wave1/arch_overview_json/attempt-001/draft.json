@@ -1,0 +1,186 @@
+{
+  "title": "KAI — The Genjutsu Breaker",
+  "tagline": "Break the illusion of correctness.",
+  "summary": "KAI is a headless formal verification service that treats AI-generated code as an illusion until proven otherwise. It does not argue with the illusion or ask whether the code looks right; it disrupts the flow by turning claims into logic. Every run happens in a fresh sandbox with no network and a toolchain sealed by digest. Every counterexample is independently replayed before reporting. KAI fails closed: if it cannot see through the illusion, it says so rather than casting one of its own.",
+  "inputs": [
+    {
+      "id": "artifact",
+      "title": "Artifact",
+      "subtitle": "The code under examination",
+      "description": "The generated or human-written code that KAI will verify. The artifact carries a `kind` field that the adapter registry uses to route it to the correct verification engine. KAI does not trust the artifact's author, its tests, or its own assumptions about it.",
+      "examples": [
+        "A Python module with a multi-tenant query function",
+        "An OPA Rego policy defining access control rules",
+        "A smart contract or configuration plan"
+      ]
+    },
+    {
+      "id": "specification",
+      "title": "Specification",
+      "subtitle": "The claim that must hold",
+      "description": "The formal property or contract the artifact is supposed to satisfy. KAI turns this claim into logic and checks whether the logic holds. If it does not, the illusion cracks and one concrete input that breaks it is surfaced.",
+      "examples": [
+        "∀ tenant: query(tenant) returns only rows owned by tenant",
+        "Policy allows request R if and only if role(role) ∈ allowed_roles",
+        "Invariant: balance never goes negative after any sequence of transfers"
+      ]
+    },
+    {
+      "id": "obligations_scope",
+      "title": "Obligations & Scope",
+      "subtitle": "What to prove and where sight ends",
+      "description": "The set of obligations KAI must discharge and the boundary of its analysis. Obligations declare what must be proven; scope declares what KAI knows how to see. Anything outside scope fails closed as UNSUPPORTED or INCONCLUSIVE rather than pretending there was no seam.",
+      "examples": [
+        "obligations: [\"tenant_isolation\", \"no_negative_balance\"]",
+        "scope: { input_domain: \"bounded integers ≤ 2^64\", engine: \"z3\" }",
+        "options: { engine: \"opal\", timeout: 300 }"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "admit",
+      "step": 1,
+      "title": "Admit",
+      "subtitle": "Strict gate at the door",
+      "source": "src/kai_verifier/api.py",
+      "summary": "The request is decoded under strict rules: duplicate JSON keys are rejected, NaN/Infinity/float-overflow values are refused, byte-size and nesting-depth limits are enforced (413/422 on breach), and the payload is validated against the Pydantic VerificationRequest schema. Optional Bearer authentication is checked. A SHA-256 provenance cache key is computed for lookup.",
+      "checks": [
+        "Strict JSON decode — duplicate keys rejected",
+        "NaN, Infinity, float overflow rejected",
+        "Byte-size and nesting-depth limits enforced (413/422)",
+        "Pydantic VerificationRequest schema validation",
+        "Optional Bearer token authentication",
+        "SHA-256 provenance cache key lookup"
+      ]
+    },
+    {
+      "id": "route",
+      "step": 2,
+      "title": "Route",
+      "subtitle": "Match the artifact to its engine",
+      "source": "src/kai_verifier/registry.py",
+      "summary": "The AdapterRegistry discovers 7 self-registered adapters and routes the request by matching (artifact.kind, options.engine) to the correct adapter. Unknown pairs do not silently pass — they return an explicit UNSUPPORTED verdict with hashes so the caller knows exactly what was not recognized.",
+      "checks": [
+        "AdapterRegistry discovers 7 self-registered adapters",
+        "Routing by (artifact.kind, options.engine) pair",
+        "Unknown pairs return explicit UNSUPPORTED with hashes"
+      ]
+    },
+    {
+      "id": "sandbox",
+      "step": 3,
+      "title": "Sandbox",
+      "subtitle": "Sealed execution environment",
+      "source": "worker/runner.py",
+      "summary": "Every run enters a fresh Linux environment with isolated user, mount, network, PID, IPC, and UTS namespaces, then pivot_roots into a read-only, digest-pinned worker rootfs. rootfs-m0-v1 serves 6 adapters; rootfs-m2-v1 adds OPA 1.0.0 for Rego. Network is zeroed. prlimit ceilings cap resource usage. The caster cannot reach outside the sandbox.",
+      "checks": [
+        "Fresh Linux user, mount, network, PID, IPC, UTS namespaces",
+        "pivot_root into read-only, digest-pinned worker rootfs",
+        "rootfs-m0-v1 (6 adapters) / rootfs-m2-v1 (adds OPA 1.0.0 for rego)",
+        "Zero network access",
+        "prlimit resource ceilings enforced"
+      ]
+    },
+    {
+      "id": "decide_replay",
+      "step": 4,
+      "title": "Decide & Replay",
+      "subtitle": "Prove, or show the seam",
+      "source": "adapter worker + aggregation",
+      "summary": "The engine solves or evaluates the obligation. Every VIOLATED counterexample is independently replayed before it is reported — the breaker must show its work. Anything outside scope fails closed as UNSUPPORTED or INCONCLUSIVE. KAI tells you only what it saw, and nothing it didn't.",
+      "checks": [
+        "Engine solves or evaluates each obligation",
+        "Every VIOLATED counterexample independently replayed before reporting",
+        "Out-of-scope inputs fail closed as UNSUPPORTED or INCONCLUSIVE",
+        "No universal proof claimed from CHECKED_INSTANCE or BOUNDED_VERIFIED"
+      ]
+    }
+  ],
+  "verdicts": [
+    {
+      "status": "PROVEN",
+      "genesis_phrase": "There was no illusion.",
+      "meaning": "The property holds for every input within the stated scope. The logic survived being questioned without a seam appearing.",
+      "ci_strict": "exit 0",
+      "ci_instance": "exit 0",
+      "what_to_check": "Confirm the scope matches your actual domain. PROVEN is relative to the stated scope, not to all possible inputs."
+    },
+    {
+      "status": "VIOLATED",
+      "genesis_phrase": "The seam is visible.",
+      "meaning": "One concrete, validated input exists where the code betrays its specification. The counterexample has been independently replayed before reporting.",
+      "ci_strict": "exit 1",
+      "ci_instance": "exit 1",
+      "what_to_check": "Inspect the replayed counterexample. It is a real input, not a hypothetical — the illusion has cracked."
+    },
+    {
+      "status": "CHECKED_INSTANCE",
+      "genesis_phrase": "This one input is real and checked.",
+      "meaning": "KAI verified this specific configuration, plan, or policy input. No claim is made beyond it. This is not a universal proof.",
+      "ci_strict": "exit 2",
+      "ci_instance": "exit 0",
+      "what_to_check": "Do not generalize. CHECKED_INSTANCE means one instance was checked, not that the property holds universally."
+    },
+    {
+      "status": "BOUNDED_VERIFIED",
+      "genesis_phrase": "The property holds within a bounded domain.",
+      "meaning": "Verification succeeded but only over a finite, bounded input space. This is not a universal proof — inputs outside the bound are unexamined.",
+      "ci_strict": "exit 2",
+      "ci_instance": "exit 0",
+      "what_to_check": "Confirm the bound covers your actual input domain. BOUNDED_VERIFIED is not PROVEN."
+    },
+    {
+      "status": "POTENTIAL_VIOLATION",
+      "genesis_phrase": "A seam may exist but could not be confirmed.",
+      "meaning": "The engine found evidence suggesting a violation but could not produce a fully validated counterexample within resource limits.",
+      "ci_strict": "exit 2",
+      "ci_instance": "exit 2",
+      "what_to_check": "Treat as a warning. Increase resources or narrow scope to attempt confirmation."
+    },
+    {
+      "status": "INCONCLUSIVE",
+      "genesis_phrase": "KAI looked and could not see through this one.",
+      "meaning": "KAI attempted verification but could not determine whether the property holds or fails. It says so rather than guessing.",
+      "ci_strict": "exit 2",
+      "ci_instance": "exit 2",
+      "what_to_check": "Review scope and resource limits. The inability to decide is itself information — knowing where sight ends is also a kind of sight."
+    },
+    {
+      "status": "UNSUPPORTED",
+      "genesis_phrase": "The input is outside what KAI knows how to see.",
+      "meaning": "The artifact kind, engine pair, or input domain falls outside KAI's current capabilities. KAI declines rather than casting an illusion of its own.",
+      "ci_strict": "exit 2",
+      "ci_instance": "exit 2",
+      "what_to_check": "Check whether a matching adapter exists for this (artifact.kind, options.engine) pair. UNSUPPORTED is an honest refusal, not a failure."
+    },
+    {
+      "status": "ERROR",
+      "genesis_phrase": "The breaker itself encountered a fault.",
+      "meaning": "An unexpected failure occurred during verification — infrastructure fault, timeout, or internal error. KAI does not mask errors as verdicts.",
+      "ci_strict": "exit 2",
+      "ci_instance": "exit 2",
+      "what_to_check": "Inspect infrastructure logs. ERROR means the verification pipeline itself failed, not that the artifact is wrong."
+    }
+  ],
+  "ci_gates": [
+    {
+      "exit_code": 0,
+      "label": "Strict proof gate passes",
+      "condition": "All requested obligations are PROVEN with deductive assurance, clean report, zero warnings, no timeout.",
+      "action": "CI pipeline proceeds. The illusion was broken or never existed."
+    },
+    {
+      "exit_code": 1,
+      "label": "Violation found",
+      "condition": "At least one obligation returned VIOLATED with an independently replayed counterexample.",
+      "action": "CI pipeline fails. The seam is visible — inspect the concrete counterexample."
+    },
+    {
+      "exit_code": 2,
+      "label": "Cannot confirm",
+      "condition": "Any obligation returned INCONCLUSIVE, UNSUPPORTED, or ERROR.",
+      "action": "CI pipeline fails. KAI could not see through the illusion and says so. Review scope, adapters, and infrastructure."
+    }
+  ]
+}

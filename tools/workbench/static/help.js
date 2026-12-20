@@ -4,6 +4,7 @@ const iconPaths = {
   tests: "M9 5h12M9 12h12M9 19h12M2 5l1.5 1.5L6 3M2 12l1.5 1.5L6 10M2 19l1.5 1.5L6 17",
   box: "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5",
   chart: "M3 3v18h18M8 16v-5m5 5V5m5 11V9",
+  arch: "M3 5h6v5H3zm12 0h6v5h-6zM9 14h6v5H9zM9 7.5h6M12 10v4",
   refresh: "M20 5v5h-5M4 19v-5h5M5 9a8 8 0 0115 1M4 14a8 8 0 0015 1",
   menu: "M3 5h18M3 12h18M3 19h18",
   right: "M9 6l6 6-6 6", down: "M6 9l6 6 6-6", close: "M6 6l12 12M18 6L6 18",

@@ -1,0 +1,16 @@
+{
+  "id": "arch_audit_js",
+  "model": "qwen4:35b-a3b",
+  "think": false,
+  "temperature": 0.1,
+  "num_ctx": 16384,
+  "num_predict": 1024,
+  "context_files": [
+    "tools/workbench/static/architecture.js"
+  ],
+  "facts": [
+    "CHECKED_INSTANCE and BOUNDED_VERIFIED are never universal proofs.",
+    "Every dynamic string interpolated into innerHTML must pass through esc()."
+  ],
+  "task": "Audit architecture.js for: (1) any unescaped XSS sink, (2) any misleading assurance wording, and (3) any keyboard accessibility defect. Output concise findings or state NO BLOCKING DEFECTS."
+}

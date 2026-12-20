@@ -1,0 +1,33 @@
+{
+  "id": "arch_deductive_b_json",
+  "provider": "ollama",
+  "attempt_dir": "arch_deductive_b_json/attempt-001",
+  "started_at": "2026-12-20T12:04:23+00:00",
+  "model": "qwen4:35b-a3b",
+  "model_digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+  "options": {
+    "num_ctx": 16384,
+    "num_predict": 3200,
+    "temperature": 0.1
+  },
+  "think": false,
+  "system_prompt_sha256": "sha256:dc925e84d905cd7f2d78a703a798215ef2f0f6697b840ffb9d4ed38785037a15",
+  "dispatcher_sha256": "sha256:3795f1dfec6d0e3965636548a91e60743ef8a3088643c67d47b1706fc5b9cfca",
+  "state": "PROPOSED",
+  "input_hashes": {
+    "evaluation/cases/dev_sql_02_or_public_bypass.json": "sha256:acbc9be8ee9fcd968329aa0bcacd3bb178c09a61b64c4354e4eb93cafab35ead",
+    "evaluation/cases/ho_orm_02_cross_org_binding_defect.json": "sha256:316332468434c1944967befea569fe44d0224c5b77c4b3077910a082b80e30ea"
+  },
+  "prompt_sha256": "sha256:14ad630d926472f001b1de1567bcf73f3d8eae9f6df1aa5475dd7c195cc4fe3a",
+  "estimated_prompt_tokens": 1399,
+  "wall_seconds": 359.8,
+  "reply_model": "qwen4:35b-a3b",
+  "reply_sha256": "sha256:4935d1c93cef654a262a3102bb17156293e24b59d05575d9c76f99ba17de8008",
+  "prompt_eval_count": 1374,
+  "eval_count": 2976,
+  "done": true,
+  "done_reason": "stop",
+  "total_duration_s": 359.8,
+  "draft": "draft.json",
+  "draft_sha256": "sha256:a51c44b572a5c22284bd6f6b7cf7c24f8337e9a7968e119ec3afabade8b2fd8e"
+}

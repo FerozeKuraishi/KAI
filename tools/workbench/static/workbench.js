@@ -120,9 +120,10 @@ function clearValidationErrors() {
   }
   const rawErr = $("raw-error");
   if (rawErr) rawErr.textContent = "";
-  for (const fieldId of ["art-editor", "spec-editor", "entrypoint-input", "ob-desc", "raw-request-editor"]) {
+  for (const fieldId of ["art-editor", "spec-editor", "entrypoint-input", "raw-request-editor"]) {
     $(fieldId)?.removeAttribute("aria-invalid");
   }
+  refreshObligationNotes();
 }
 
 function selectTextInField(field, needle) {
@@ -237,6 +238,16 @@ function findMalformedNestedJson(req) {
   return null;
 }
 
+// A 422 location such as ["obligations", 1, "id"] names one row of the checks list.
+function obligationRowField(loc) {
+  const parts = { id: ["id", "ID"], description: ["desc", "description"], locator: ["loc", "clause"] };
+  const n = typeof loc[1] === "number" ? loc[1] : /^\d+$/.test(String(loc[1])) ? Number(loc[1]) : NaN;
+  const part = parts[loc[2]];
+  if (loc[0] !== "obligations" || !Number.isInteger(n) || !part) return null;
+  const fieldId = `ob-${part[0]}-${n}`;
+  return $(fieldId) && !$("raw-mode-toggle")?.checked ? { fieldId, n, name: part[1] } : null;
+}
+
 function mapServerValidationErrors(_httpStatus, report, reqPayload) {
   const issues = [];
   const seen = new Set();
@@ -278,10 +289,11 @@ function mapServerValidationErrors(_httpStatus, report, reqPayload) {
           fieldId: "spec-editor", errorId: "spec-error", mode: "guided", specIndex: Number(loc[2]), searchText: '"specification"',
           message: `Specification content error: ${rawMsg}`
         });
-      } else if (loc[0] === "obligations" && Number(loc[1]) === 0 && loc[2] === "description") {
+      } else if (obligationRowField(loc)) {
+        const { fieldId, n, name } = obligationRowField(loc);
         addIssue({
-          fieldId: "ob-desc", errorId: "ob-desc-error", mode: "guided", searchText: '"description"',
-          message: `Check description error: ${rawMsg}`
+          fieldId, errorId: "ob-desc-error", mode: "guided", searchText: '"obligations"',
+          message: `Check ${n + 1} ${name}: ${rawMsg}`
         });
       } else if (loc[0] === "obligations" || /duplicate.*obligation/i.test(rawMsg)) {
         addIssue({
@@ -426,6 +438,7 @@ function activeDomain() {
 function toggleTheme() {
   const dark = document.documentElement.classList.toggle("dark");
   $("theme").innerHTML = icon(dark ? "sun" : "moon");
+  $("theme").setAttribute("aria-label", dark ? "Light mode" : "Dark mode");
   $("theme").setAttribute("aria-pressed", dark);
   try { localStorage.setItem("kai-theme", dark ? "dark" : "light"); } catch {}
 }
@@ -437,7 +450,7 @@ function toggleMenu(open = !document.body.classList.contains("menu-open")) {
 }
 
 function setMode(m) {
-  const names = {live: "Workbench", batch: "Test suite", caps: "Capabilities", dashboard: "Dashboard"};
+  const names = {live: "Workbench", batch: "Test suite", caps: "Capabilities", dashboard: "Dashboard", arch: "Architecture"};
   for (const key of Object.keys(names)) {
     $("mode-" + key).classList.toggle("hidden", key !== m);
     const btn = $("nav-" + key);
@@ -448,6 +461,7 @@ function setMode(m) {
   $("section-name").textContent = names[m];
   $("domain-crumb").classList.toggle("hidden", m !== "live");
   if (m === "dashboard") window.KaiDashboard.refresh();
+  if (m === "arch") window.KaiArchitecture?.init();
   toggleMenu(false);
   window.scrollTo(0, 0);
 }
@@ -508,7 +522,9 @@ function canGuide(req) {
     typeof f?.path === "string" && typeof f?.content === "string");
   return valid(req?.artifact?.files) && valid(req?.specification?.files) &&
     typeof req.artifact.entrypoint === "string" && req.scope?.entrypoint === req.artifact.entrypoint &&
-    Array.isArray(req.obligations) && typeof req.obligations[0]?.id === "string";
+    Array.isArray(req.obligations) && req.obligations.length > 0 &&
+    req.obligations.every(o => o && typeof o === "object" && typeof o.id === "string" &&
+      (o.description === undefined || typeof o.description === "string"));
 }
 
 function populateGuided(req) {
@@ -532,7 +548,7 @@ function populateGuided(req) {
   if (currentDomain === "sql") populateSqlHelper(req.specification.files[0].content);
   renderSpecTabs();
   loadActiveSpecFile();
-  $("ob-desc").value = req.obligations[0].description || "";
+  renderObligations();
   updatePreview();
 }
 
@@ -644,6 +660,221 @@ function syncSqlSpecFromForm(field) {
   } catch { notice("Check the JSON before using these fields.", true); }
 }
 
+// ---- Checks (request obligations) ----------------------------------------
+// Only these engines give each obligation its own verdict. The others check the
+// whole input once and copy that one verdict onto every obligation, so extra
+// checks there would repeat a result rather than test anything new.
+const PER_CHECK_DOMAINS = {
+  openjml: "Each check points at one JML clause and gets its own verdict. Choose the clause for each row.",
+  z3_constraints: "Each check ID must name an assertion in spec.json. Each assertion gets its own verdict."
+};
+const WHOLE_INPUT_NOUN = {
+  sql: "query", orm_capture: "capture", configuration: "document", terraform: "plan", rego: "policy decision"
+};
+const JML_CLAUSE_RE = /\b(ensures|normal_behavior|assignable)\b/;
+
+function jmlClauses() {
+  const out = [];
+  for (const f of currentRequest?.specification?.files || []) {
+    String(f.content ?? "").split("\n").forEach((text, i) => {
+      const m = JML_CLAUSE_RE.exec(text);
+      if (m) out.push({ file: f.path, line: i + 1, clause_kind: m[1], text: text.trim().replace(/^\/\/@\s*|^\/?\*+@?\s*/, "") });
+    });
+  }
+  return out;
+}
+
+// Names the specification maps to verdicts, or null when it does not restrict IDs
+// (or cannot be parsed yet, in which case the spec editor already shows the error).
+function specObligationIds() {
+  const key = currentDomain === "z3_constraints" ? "assertions" : currentDomain === "sql" ? "obligations" : null;
+  if (!key) return null;
+  for (const f of currentRequest?.specification?.files || []) {
+    try {
+      const doc = JSON.parse(f.content);
+      if (doc && typeof doc[key] === "object" && !Array.isArray(doc[key])) return Object.keys(doc[key]);
+    } catch {}
+  }
+  return null;
+}
+
+function sameLocator(a, b) {
+  return a && b && a.file === b.file && Number(a.line) === Number(b.line) && a.clause_kind === b.clause_kind;
+}
+
+function obligationProblem(ob, idx, obs) {
+  const id = typeof ob?.id === "string" ? ob.id.trim() : "";
+  if (!id) return { field: "id", message: "Give this check an ID." };
+  if (obs.findIndex(o => typeof o?.id === "string" && o.id.trim() === id) !== idx) {
+    return { field: "id", message: `ID ${id} is already used by another check.` };
+  }
+  if (currentDomain === "openjml") {
+    const loc = ob.locator;
+    if (!loc?.file || !loc?.line || !loc?.clause_kind) return { field: "loc", message: "Choose the JML clause this check covers." };
+    const file = currentRequest.specification.files.find(f => f.path === loc.file);
+    const text = file ? String(file.content ?? "").split("\n")[loc.line - 1] : undefined;
+    if (text === undefined || !text.includes(loc.clause_kind)) {
+      return { field: "loc", message: `Line ${loc.line} of ${loc.file} has no ${loc.clause_kind} clause, so KAI will report UNSUPPORTED. Choose the clause again.` };
+    }
+  }
+  const known = specObligationIds();
+  if (known && !known.includes(id)) {
+    return { field: "id", message: currentDomain === "z3_constraints"
+      ? `spec.json has no assertion named ${id}. KAI will report ERROR for this check.`
+      : `spec.json does not map ${id} under obligations. KAI will report UNSUPPORTED for this check.` };
+  }
+  return null;
+}
+
+function nextObligationId(obs) {
+  const ids = new Set(obs.map(o => o?.id));
+  const known = specObligationIds();
+  const unused = known?.find(k => !ids.has(k));
+  if (unused) return unused;
+  const last = [...obs].reverse().find(o => /\d+$/.test(o?.id || ""))?.id || "OB-0";
+  const [, prefix, digits] = /^(.*?)(\d+)$/.exec(last);
+  for (let n = Number(digits) + 1; ; n++) {
+    const id = prefix + String(n).padStart(digits.length, "0");
+    if (!ids.has(id)) return id;
+  }
+}
+
+function renderObligations() {
+  if (!currentRequest) return;
+  const obs = currentRequest.obligations;
+  const perCheck = PER_CHECK_DOMAINS[currentDomain];
+  const noun = WHOLE_INPUT_NOUN[currentDomain] || "input";
+  const clauses = currentDomain === "openjml" ? jmlClauses() : [];
+  const known = specObligationIds();
+  $("ob-count").textContent = `${obs.length} ${obs.length === 1 ? "check" : "checks"}`;
+  $("ob-hint").textContent = perCheck ||
+    `This engine checks the whole ${noun} once and gives every check the same verdict. Use one check here and put each rule in the specification.`;
+  $("ob-id-options").innerHTML = (known || []).map(k => `<option value="${esc(k)}"></option>`).join("");
+  $("ob-list").innerHTML = obs.map((ob, i) => {
+    const n = i + 1;
+    let locCell = "";
+    if (currentDomain === "openjml") {
+      const cur = ob.locator;
+      const hit = clauses.findIndex(c => sameLocator(c, cur));
+      const options = clauses.map((c, ci) =>
+        `<option value="${ci}"${ci === hit ? " selected" : ""}>${esc(`${c.file}:${c.line} · ${c.text}`)}</option>`);
+      if (hit < 0) {
+        const label = cur?.line ? `${cur.file}:${cur.line} · ${cur.clause_kind || "?"} (not a clause)` : "Choose a clause";
+        options.unshift(`<option value="keep" selected>${esc(label)}</option>`);
+      }
+      locCell = `<select id="ob-loc-${i}" class="field ob-loc" aria-label="Check ${n} JML clause"
+        onchange="onObligationLocator(${i}, this.value)">${options.join("")}</select>`;
+    }
+    return `<div class="ob-row${locCell ? " with-loc" : ""}" data-idx="${i}">
+      <input id="ob-id-${i}" class="field ob-id" aria-label="Check ${n} ID" value="${esc(ob.id)}" spellcheck="false"
+        ${known ? 'list="ob-id-options"' : ""} oninput="onObligationField(${i}, 'id', this.value)" />
+      <input id="ob-desc-${i}" class="field ob-desc" aria-label="Check ${n} description" placeholder="What this check means"
+        value="${esc(ob.description ?? "")}" oninput="onObligationField(${i}, 'description', this.value)" />
+      ${locCell}
+      <button class="icon-btn ob-remove" type="button" aria-label="Remove check ${n}" ${obs.length < 2 ? "disabled" : ""}
+        onclick="removeObligation(${i})">${icon("close")}</button>
+      <p id="ob-note-${i}" class="field-error ob-note hidden" role="status"></p>
+    </div>`;
+  }).join("");
+  const spare = currentDomain === "openjml"
+    ? clauses.filter(c => !obs.some(o => sameLocator(o.locator, c))).length
+    : (known || []).filter(k => !obs.some(o => o.id === k)).length;
+  $("ob-add").disabled = !perCheck;
+  $("ob-add").title = perCheck ? "" : `Extra checks would repeat the verdict for the whole ${noun}.`;
+  $("ob-fill").classList.toggle("hidden", !perCheck);
+  $("ob-fill").disabled = !spare;
+  $("ob-fill").textContent = currentDomain === "openjml"
+    ? (spare ? `Add one per clause (${spare})` : "Every clause has a check")
+    : (spare ? `Add one per assertion (${spare})` : "Every assertion has a check");
+  refreshObligationNotes();
+}
+
+function refreshObligationNotes() {
+  const obs = currentRequest?.obligations || [];
+  obs.forEach((ob, i) => {
+    const note = $("ob-note-" + i);
+    if (!note) return;
+    const problem = obligationProblem(ob, i, obs);
+    note.textContent = problem?.message || "";
+    note.classList.toggle("hidden", !problem);
+    for (const field of ["id", "loc"]) {
+      const el = $(`ob-${field}-${i}`);
+      if (problem?.field === field) el?.setAttribute("aria-invalid", "true");
+      else el?.removeAttribute("aria-invalid");
+    }
+  });
+}
+
+function obligationsChanged() {
+  updatePreview();
+  markEdited();
+}
+
+function onObligationField(i, field, value) {
+  const ob = currentRequest.obligations[i];
+  // Leave an absent description absent until the user types one.
+  if (field === "description" && !("description" in ob) && value === "") return;
+  ob[field] = value;
+  refreshObligationNotes();
+  obligationsChanged();
+}
+
+function onObligationLocator(i, value) {
+  if (value === "keep") return;
+  const c = jmlClauses()[Number(value)];
+  if (!c) return;
+  currentRequest.obligations[i].locator = { clause_kind: c.clause_kind, file: c.file, line: c.line };
+  preserveExplicitLocator = true;
+  renderObligations();
+  obligationsChanged();
+}
+
+function newObligation(clause) {
+  const ob = { id: nextObligationId(currentRequest.obligations), description: "" };
+  if (currentDomain === "openjml") {
+    const c = clause || jmlClauses().find(c => !currentRequest.obligations.some(o => sameLocator(o.locator, c)));
+    if (c) {
+      ob.locator = { clause_kind: c.clause_kind, file: c.file, line: c.line };
+      ob.description = c.text;
+    }
+  }
+  return ob;
+}
+
+function addObligation() {
+  if (!PER_CHECK_DOMAINS[currentDomain]) return;
+  currentRequest.obligations.push(newObligation());
+  preserveExplicitLocator = true;
+  renderObligations();
+  obligationsChanged();
+  $("ob-desc-" + (currentRequest.obligations.length - 1))?.focus();
+}
+
+function addObligationsFromSpec() {
+  if (!PER_CHECK_DOMAINS[currentDomain]) return;
+  const obs = currentRequest.obligations;
+  if (currentDomain === "openjml") {
+    for (const c of jmlClauses()) {
+      if (!obs.some(o => sameLocator(o.locator, c))) obs.push(newObligation(c));
+    }
+  } else {
+    for (const k of specObligationIds() || []) {
+      if (!obs.some(o => o.id === k)) obs.push({ id: k, description: "" });
+    }
+  }
+  preserveExplicitLocator = true;
+  renderObligations();
+  obligationsChanged();
+}
+
+function removeObligation(i) {
+  if (currentRequest.obligations.length < 2) return;
+  currentRequest.obligations.splice(i, 1);
+  renderObligations();
+  obligationsChanged();
+  $("ob-id-" + Math.min(i, currentRequest.obligations.length - 1))?.focus();
+}
+
 function renderSpecTabs() {
   const tabsEl = $("spec-file-tabs");
   const files = currentRequest.specification.files;
@@ -690,6 +921,7 @@ function onSpecEdited() {
     const index = lines.findIndex(ln => /\bensures\b/.test(ln));
     if (index >= 0) locator.line = index + 1;
   }
+  renderObligations();
   syncRawPreview();
 }
 
@@ -710,9 +942,6 @@ function syncRawPreview() {
   if (!currentRequest) return;
   const ep = $("entrypoint-input").value;
   currentRequest.artifact.entrypoint = currentRequest.scope.entrypoint = ep;
-  if ((currentRequest.obligations[0].description ?? "") !== $("ob-desc").value) {
-    currentRequest.obligations[0].description = $("ob-desc").value;
-  }
   updatePreview();
   markEdited();
 }
@@ -836,7 +1065,8 @@ async function runLiveVerification(source = "live") {
     $("output").scrollIntoView({block: "start"});
   }
   try {
-    const label = req.obligations?.[0]?.description || req.artifact?.entrypoint || "";
+    const more = (req.obligations?.length || 0) - 1;
+    const label = (req.obligations?.[0]?.description || req.artifact?.entrypoint || "") + (more > 0 ? ` (+${more} more)` : "");
     const qs = new URLSearchParams({ label, case_id: currentCaseId || "", source });
     const resp = await fetch(`/api/verify?${qs}`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req)
@@ -1053,7 +1283,7 @@ async function refreshStatus() {
 }
 
 async function boot() {
-  try { if (localStorage.getItem("kai-theme") === "dark") toggleTheme(); } catch {}
+  try { if (localStorage.getItem("kai-theme") === "light") toggleTheme(); } catch {}
   if (/Mac/.test(navigator.platform)) $("verify-btn").querySelector("kbd").textContent = "⌘ ↵";
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && document.body.classList.contains("menu-open")) {

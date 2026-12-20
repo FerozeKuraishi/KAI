@@ -1,0 +1,1064 @@
+{
+  "schema_version": "kai-architecture-v1",
+  "overview": {
+    "title": "KAI — The Genjutsu Breaker",
+    "tagline": "Break the illusion of correctness.",
+    "summary": "KAI is a headless formal verification service that treats AI-generated code as an illusion until proven otherwise. It does not argue with the illusion or ask whether the code looks right; it disrupts the flow by turning claims into logic. Every run happens in a fresh sandbox with no network and a toolchain sealed by digest. Every counterexample is independently replayed before reporting. KAI fails closed: if it cannot see through the illusion, it says so rather than casting one of its own.",
+    "inputs": [
+      {
+        "id": "artifact",
+        "title": "Artifact",
+        "subtitle": "The code under examination",
+        "description": "The generated or human-written code that KAI will verify. The artifact carries a `kind` field that the adapter registry uses to route it to the correct verification engine. KAI does not trust the artifact's author, its tests, or its own assumptions about it.",
+        "examples": [
+          "A Java 21 class with a deterministic method (openjml)",
+          "A single-table SELECT tenant query (sql) or ORM capture (orm_capture)",
+          "A YAML 1.2 config, Terraform plan JSON, or OPA Rego v1 policy"
+        ]
+      },
+      {
+        "id": "specification",
+        "title": "Specification",
+        "subtitle": "The claim that must hold",
+        "description": "The formal property or contract the artifact is supposed to satisfy. KAI turns this claim into logic and checks whether the logic holds. If it does not, the illusion cracks and one concrete input that breaks it is surfaced.",
+        "examples": [
+          "External JML requires/ensures contract (Authorization.jml)",
+          "SQL tenant isolation schema & caller parameter (spec.json)",
+          "Cross-field config rules, Terraform ingress rule, or approved Rego policy"
+        ]
+      },
+      {
+        "id": "obligations_scope",
+        "title": "Obligations & Scope",
+        "subtitle": "What to prove and where sight ends",
+        "description": "The set of obligations KAI must discharge and the boundary of its analysis. Obligations declare what must be proven; scope declares what KAI knows how to see. Anything outside scope fails closed as UNSUPPORTED or INCONCLUSIVE rather than pretending there was no seam.",
+        "examples": [
+          "obligations: [{ \"id\": \"OB-1\", \"description\": \"Tenant isolation\" }]",
+          "scope: { \"entrypoint\": \"Authorization.approve\" }",
+          "options: { \"engine\": \"opa\", \"timeout_ms\": 10000 }"
+        ]
+      }
+    ],
+    "stages": [
+      {
+        "id": "admit",
+        "step": 1,
+        "title": "Admit",
+        "subtitle": "Strict gate at the door",
+        "source": "src/kai_verifier/api.py",
+        "summary": "The request is decoded under strict rules: duplicate JSON keys are rejected, NaN/Infinity/float-overflow values are refused, byte-size and nesting-depth limits are enforced (413/422 on breach), and the payload is validated against the Pydantic VerificationRequest schema. Optional Bearer authentication is checked. A SHA-256 provenance cache key is computed for lookup.",
+        "checks": [
+          "Strict JSON decode — duplicate keys rejected",
+          "NaN, Infinity, float overflow rejected",
+          "Byte-size and nesting-depth limits enforced (413/422)",
+          "Pydantic VerificationRequest schema validation",
+          "Optional Bearer token authentication",
+          "SHA-256 provenance cache key lookup"
+        ]
+      },
+      {
+        "id": "route",
+        "step": 2,
+        "title": "Route",
+        "subtitle": "Match the artifact to its engine",
+        "source": "src/kai_verifier/registry.py",
+        "summary": "The AdapterRegistry discovers 7 self-registered adapters and routes the request by matching (artifact.kind, options.engine) to the correct adapter. Unknown pairs do not silently pass — they return an explicit UNSUPPORTED verdict with hashes so the caller knows exactly what was not recognized.",
+        "checks": [
+          "AdapterRegistry discovers 7 self-registered adapters",
+          "Routing by (artifact.kind, options.engine) pair",
+          "Unknown pairs return explicit UNSUPPORTED with hashes"
+        ]
+      },
+      {
+        "id": "sandbox",
+        "step": 3,
+        "title": "Sandbox",
+        "subtitle": "Sealed execution environment",
+        "source": "worker/runner.py",
+        "summary": "Every run enters a fresh Linux environment with isolated user, mount, network, PID, IPC, and UTS namespaces, then pivot_roots into a read-only, digest-pinned worker rootfs. rootfs-m0-v1 serves 6 adapters; rootfs-m2-v1 adds OPA 1.0.0 for Rego. Network is zeroed. prlimit ceilings cap resource usage. The caster cannot reach outside the sandbox.",
+        "checks": [
+          "Fresh Linux user, mount, network, PID, IPC, UTS namespaces",
+          "pivot_root into read-only, digest-pinned worker rootfs",
+          "rootfs-m0-v1 (6 adapters) / rootfs-m2-v1 (adds OPA 1.0.0 for rego)",
+          "Zero network access",
+          "prlimit resource ceilings enforced"
+        ]
+      },
+      {
+        "id": "decide_replay",
+        "step": 4,
+        "title": "Decide & Replay",
+        "subtitle": "Prove, or show the seam",
+        "source": "adapter worker + aggregation",
+        "summary": "The engine solves or evaluates the obligation. Every VIOLATED counterexample is independently replayed before it is reported — the breaker must show its work. Anything outside scope fails closed as UNSUPPORTED or INCONCLUSIVE. KAI tells you only what it saw, and nothing it didn't.",
+        "checks": [
+          "Engine solves or evaluates each obligation",
+          "Every VIOLATED counterexample independently replayed before reporting",
+          "Out-of-scope inputs fail closed as UNSUPPORTED or INCONCLUSIVE",
+          "No universal proof claimed from CHECKED_INSTANCE or BOUNDED_VERIFIED"
+        ]
+      }
+    ],
+    "verdicts": [
+      {
+        "status": "PROVEN",
+        "genesis_phrase": "There was no illusion.",
+        "meaning": "The property holds for every input within the stated scope. The logic survived being questioned without a seam appearing.",
+        "ci_strict": "exit 0",
+        "ci_instance": "exit 0",
+        "what_to_check": "Confirm the scope matches your actual domain. PROVEN is relative to the stated scope, not to all possible inputs."
+      },
+      {
+        "status": "VIOLATED",
+        "genesis_phrase": "The seam is visible.",
+        "meaning": "One concrete, validated input exists where the code betrays its specification. The counterexample has been independently replayed before reporting.",
+        "ci_strict": "exit 1",
+        "ci_instance": "exit 1",
+        "what_to_check": "Inspect the replayed counterexample. It is a real input, not a hypothetical — the illusion has cracked."
+      },
+      {
+        "status": "CHECKED_INSTANCE",
+        "genesis_phrase": "This one input is real and checked.",
+        "meaning": "KAI verified this specific configuration, plan, or policy input. No claim is made beyond it. This is not a universal proof.",
+        "ci_strict": "exit 2",
+        "ci_instance": "exit 0",
+        "what_to_check": "Do not generalize. CHECKED_INSTANCE means one instance was checked, not that the property holds universally."
+      },
+      {
+        "status": "BOUNDED_VERIFIED",
+        "genesis_phrase": "The property holds within a bounded domain.",
+        "meaning": "Verification succeeded but only over a finite, bounded input space. This is not a universal proof — inputs outside the bound are unexamined.",
+        "ci_strict": "exit 2",
+        "ci_instance": "exit 0",
+        "what_to_check": "Confirm the bound covers your actual input domain. BOUNDED_VERIFIED is not PROVEN."
+      },
+      {
+        "status": "POTENTIAL_VIOLATION",
+        "genesis_phrase": "A seam may exist but could not be confirmed.",
+        "meaning": "The engine found evidence suggesting a violation but could not produce a fully validated counterexample within resource limits.",
+        "ci_strict": "exit 2",
+        "ci_instance": "exit 2",
+        "what_to_check": "Treat as a warning. Increase resources or narrow scope to attempt confirmation."
+      },
+      {
+        "status": "INCONCLUSIVE",
+        "genesis_phrase": "KAI looked and could not see through this one.",
+        "meaning": "KAI attempted verification but could not determine whether the property holds or fails. It says so rather than guessing.",
+        "ci_strict": "exit 2",
+        "ci_instance": "exit 2",
+        "what_to_check": "Review scope and resource limits. The inability to decide is itself information — knowing where sight ends is also a kind of sight."
+      },
+      {
+        "status": "UNSUPPORTED",
+        "genesis_phrase": "The input is outside what KAI knows how to see.",
+        "meaning": "The artifact kind, engine pair, or input domain falls outside KAI's current capabilities. KAI declines rather than casting an illusion of its own.",
+        "ci_strict": "exit 2",
+        "ci_instance": "exit 2",
+        "what_to_check": "Check whether a matching adapter exists for this (artifact.kind, options.engine) pair. UNSUPPORTED is an honest refusal, not a failure."
+      },
+      {
+        "status": "ERROR",
+        "genesis_phrase": "The breaker itself encountered a fault.",
+        "meaning": "An unexpected failure occurred during verification — infrastructure fault, timeout, or internal error. KAI does not mask errors as verdicts.",
+        "ci_strict": "exit 2",
+        "ci_instance": "exit 2",
+        "what_to_check": "Inspect infrastructure logs. ERROR means the verification pipeline itself failed, not that the artifact is wrong."
+      }
+    ],
+    "ci_gates": [
+      {
+        "exit_code": 0,
+        "label": "Strict proof gate passes",
+        "condition": "All requested obligations are PROVEN with deductive assurance, clean report, zero warnings, no timeout.",
+        "action": "CI pipeline proceeds. The illusion was broken or never existed."
+      },
+      {
+        "exit_code": 1,
+        "label": "Violation found",
+        "condition": "At least one obligation returned VIOLATED with an independently replayed counterexample.",
+        "action": "CI pipeline fails. The seam is visible — inspect the concrete counterexample."
+      },
+      {
+        "exit_code": 2,
+        "label": "Cannot confirm",
+        "condition": "Any obligation returned INCONCLUSIVE, UNSUPPORTED, or ERROR.",
+        "action": "CI pipeline fails. KAI could not see through the illusion and says so. Review scope, adapters, and infrastructure."
+      }
+    ]
+  },
+  "verifiers": [
+    {
+      "capability_id": "openjml",
+      "label": "OpenJML Deductive Verifier",
+      "tagline": "Deductive verification of Java methods against JML contracts using OpenJML",
+      "what_it_is": "A deductive verification capability that checks Java source code against JML (Java Modeling Language) specifications using the OpenJML engine. It proves or disproves that method implementations satisfy their preconditions, postconditions, and frame constraints.",
+      "how_it_works_steps": [
+        "Parse the Java artifact and extract the entrypoint method body along with any JML annotations in the specification files.",
+        "Encode the JML requires/ensures/assignable clauses as verification conditions (VCs) over the method's control-flow graph.",
+        "Discharge the VCs using the OpenJML deductive engine; report proof, counterexample, or timeout.",
+        "Map each obligation ID to its corresponding VC result and emit a verdict (safe, buggy, or fail_closed)."
+      ],
+      "fail_closed_boundaries": [
+        "If the JML specification contains a vacuous precondition (e.g., always false), the verifier cannot produce a meaningful proof and must report fail_closed.",
+        "If the artifact fails to compile or the entrypoint method is not found, the case is rejected with a 422 error.",
+        "If the OpenJML engine times out before discharging all VCs, the result is fail_closed rather than safe.",
+        "If the specification format is not JML or the obligation locator references a non-existent file/line, the case is rejected."
+      ],
+      "input_guide": {
+        "entrypoint_rule": "Must be a fully qualified method reference in the form ClassName.methodName (e.g., Authorization.approve). The method must exist in the artifact source files.",
+        "artifact_files": "Array of file objects with 'path' and 'content' keys. Must include at least one .java file containing the entrypoint method implementation. Kind must be 'java'.",
+        "spec_files": "Array of file objects with 'path' and 'content' keys. Must include at least one .jml file containing JML annotations (requires, ensures, assignable). Format must be 'jml'.",
+        "obligations_rule": "Each obligation must have a unique 'id', a 'description', and a 'locator' object with 'clause_kind', 'file', and 'line' fields pointing into the specification.",
+        "common_422_pitfalls": [
+          "Entrypoint method name does not match any method declared in the artifact Java source files.",
+          "JML specification file is missing or contains malformed annotations that OpenJML cannot parse.",
+          "Obligation locator references a file path or line number that does not exist in the supplied specification files."
+        ],
+        "minimal_template": {
+          "artifact": {
+            "entrypoint": "ClassName.methodName",
+            "files": [
+              {
+                "content": "public class ClassName {\n    public static int methodName(int x) {\n        return x;\n    }\n}\n",
+                "path": "ClassName.java"
+              }
+            ],
+            "kind": "java"
+          },
+          "contract_version": "1.0",
+          "obligations": [
+            {
+              "description": "Verify methodName postcondition",
+              "id": "OB-1",
+              "locator": {
+                "clause_kind": "ensures",
+                "file": "ClassName.jml",
+                "line": 2
+              }
+            }
+          ],
+          "options": {
+            "engine": "openjml",
+            "timeout_ms": 30000
+          },
+          "scope": {
+            "entrypoint": "ClassName.methodName"
+          },
+          "specification": {
+            "files": [
+              {
+                "content": "public class ClassName {\n    //@ requires x >= 0;\n    //@ ensures \\result == x;\n    //@ assignable \\nothing;\n    public static int methodName(int x);\n}\n",
+                "path": "ClassName.jml"
+              }
+            ],
+            "format": "jml",
+            "id": "SPEC-example",
+            "supplied_by": "user"
+          }
+        }
+      },
+      "output_checklist": [
+        {
+          "field": "verdict",
+          "what_to_verify": "Must be one of: safe, buggy, fail_closed. Safe means all obligations proved; buggy means a counterexample was found; fail_closed means the verifier could not determine the result.",
+          "red_flag": "A verdict of 'safe' when the implementation clearly violates the ensures clause, or 'buggy' when the precondition is vacuously false."
+        },
+        {
+          "field": "obligations",
+          "what_to_verify": "Each obligation ID from the input must appear in the output with a corresponding proof status or counterexample.",
+          "red_flag": "An obligation ID present in the input is missing from the output, or an unknown obligation ID appears."
+        },
+        {
+          "field": "counterexample",
+          "what_to_verify": "If verdict is 'buggy', a concrete counterexample (input values violating the postcondition) must be provided.",
+          "red_flag": "Verdict is 'buggy' but no counterexample is supplied, or the counterexample does not actually violate the specification."
+        },
+        {
+          "field": "engine_metadata",
+          "what_to_verify": "Engine field must be 'openjml', worker_image_id must match the expected image, and assurance_class must be 'deductive'.",
+          "red_flag": "Engine field is missing or differs from 'openjml', or assurance_class is not 'deductive'."
+        }
+      ],
+      "example_trio": {
+        "safe": {
+          "case_id": "dev_oj_01_auth_ok",
+          "label": "Correct authorization implementation",
+          "expected_verdict": "PROVEN",
+          "takeaway": "The implementation correctly accounts for reserved amount, satisfying the ensures clause that result equals (amount <= limit - reserved).",
+          "ground_truth_class": "correct"
+        },
+        "buggy": {
+          "case_id": "dev_oj_02_auth_bad",
+          "label": "Defective authorization ignoring reserved",
+          "expected_verdict": "VIOLATED",
+          "takeaway": "The implementation checks amount <= limit but ignores the reserved parameter, violating the ensures clause that requires amount <= limit - reserved.",
+          "ground_truth_class": "defective"
+        },
+        "fail_closed": {
+          "case_id": "dev_oj_03_auth_vacuous",
+          "label": "Vacuous precondition prevents verification",
+          "expected_verdict": "INCONCLUSIVE",
+          "takeaway": "The specification contains a precondition that is always false, making the obligation vacuously true but providing no meaningful assurance.",
+          "ground_truth_class": "inconsistent"
+        }
+      },
+      "engine": "openjml",
+      "engine_version": "openjml 21.0.30 (OpenJDK 21, z3-5.1.0)",
+      "artifact_kind": "java",
+      "language_and_version": "Java 21",
+      "accepted_spec_format": "jml",
+      "worker_image_id": "rootfs-m0-v1",
+      "assurance_class": "deductive",
+      "supported_fragment": "Deterministic single-package Java methods with external JML specifications (requires, ensures, assignable, public normal_behavior, signals)",
+      "limitations": [
+        "Single-VC sibling-assertion rule: sequential ensures clauses use assert-then-assume in OpenJML ESC; PROVEN is emitted only when the entire target method validates with zero assertion failures, zero warnings/skips, and reachable normal return.",
+        "Lightweight JML constrains normal returns; use public normal_behavior to refute unchecked RuntimeException exits.",
+        "JVM java.lang.Error subclasses (OutOfMemoryError, StackOverflowError), non-termination (diverges), concurrency, reflection, and unmodeled native I/O are outside default ESC partial correctness."
+      ]
+    },
+    {
+      "capability_id": "z3_constraints",
+      "label": "Z3 Expression Verifier",
+      "tagline": "Deductive verification of Z3-typed expression models against formal specifications",
+      "what_it_is": "A deductive verification capability that checks Z3-typed expression models (JSON-encoded variable definitions and constraints) against formal specifications expressed in the z3_typed_v1 format. It uses the Z3 SMT solver to determine satisfiability and verify properties.",
+      "how_it_works_steps": [
+        "Parse the artifact model.json to extract variable declarations, numeric mode settings, and expression definitions.",
+        "Parse the specification spec.json to extract preconditions and per-obligation property assertions.",
+        "Construct a Z3 query combining preconditions as assumptions and the negation of each obligation's property as the goal; check satisfiability.",
+        "Map UNSAT results to 'safe' (property holds), SAT results to 'buggy' (counterexample exists), and timeouts/errors to 'fail_closed'."
+      ],
+      "fail_closed_boundaries": [
+        "If the model.json contains unsupported operations (e.g., modulo on certain types), the solver cannot produce a result and the case is fail_closed.",
+        "If the specification references a variable not declared in the model, the case is rejected with a 422 error.",
+        "If the Z3 engine times out before reaching a conclusion, the result is fail_closed rather than safe.",
+        "If the specification format is not z3_typed_v1 or the obligation ID does not match any key in the assertions object, the case is rejected."
+      ],
+      "input_guide": {
+        "entrypoint_rule": "Must be in the form 'expr.<case_identifier>' matching the artifact's logical entry point. Used for scoping and routing.",
+        "artifact_files": "Array of file objects with 'path' and 'content' keys. Must include a model.json file containing variables, numeric_mode, and definitions. Kind must be 'z3_expression'.",
+        "spec_files": "Array of file objects with 'path' and 'content' keys. Must include a spec.json file containing preconditions array and assertions object keyed by obligation ID. Format must be 'z3_typed_v1'.",
+        "obligations_rule": "Each obligation must have a unique 'id' and 'description'. The obligation ID must correspond to a key in the specification's assertions object.",
+        "common_422_pitfalls": [
+          "The model.json definitions reference a variable name not declared in the variables array.",
+          "The spec.json assertions object does not contain a key matching the obligation ID.",
+          "The numeric_mode or type annotations are inconsistent between model.json and spec.json (e.g., int32 vs int64 mismatch)."
+        ],
+        "minimal_template": {
+          "artifact": {
+            "entrypoint": "expr.example_case",
+            "files": [
+              {
+                "content": "{\"variables\": [{\"name\": \"x\", \"type\": \"int32\"}], \"numeric_mode\": {\"int32_overflow\": \"checked\"}, \"definitions\": {\"res\": {\"op\": \"le\", \"args\": [{\"var\": \"x\"}, {\"const\": 10, \"type\": \"int32\"}]}}}",
+                "path": "model.json"
+              }
+            ],
+            "kind": "z3_expression"
+          },
+          "contract_version": "1.0",
+          "obligations": [
+            {
+              "description": "Verify res equals (x <= 10)",
+              "id": "OB-1"
+            }
+          ],
+          "options": {
+            "engine": "z3",
+            "timeout_ms": 15000
+          },
+          "scope": {
+            "entrypoint": "expr.example_case"
+          },
+          "specification": {
+            "files": [
+              {
+                "content": "{\"preconditions\": [{\"op\": \"ge\", \"args\": [{\"var\": \"x\"}, {\"const\": 0, \"type\": \"int32\"}]}], \"assertions\": {\"OB-1\": {\"property\": {\"op\": \"iff\", \"args\": [{\"var\": \"res\"}, {\"op\": \"le\", \"args\": [{\"var\": \"x\"}, {\"const\": 10, \"type\": \"int32\"}]}]}}}}",
+                "path": "spec.json"
+              }
+            ],
+            "format": "z3_typed_v1",
+            "id": "SPEC-example",
+            "supplied_by": "user"
+          }
+        }
+      },
+      "output_checklist": [
+        {
+          "field": "verdict",
+          "what_to_verify": "Must be one of: safe, buggy, fail_closed. Safe means all obligations are unsatisfiable (property holds under preconditions); buggy means a satisfying assignment exists (counterexample found); fail_closed means the solver could not determine the result.",
+          "red_flag": "A verdict of 'safe' when the model definition clearly contradicts the specification assertion, or 'buggy' when preconditions are unsatisfiable."
+        },
+        {
+          "field": "obligations",
+          "what_to_verify": "Each obligation ID from the input must appear in the output with a corresponding satisfiability result or counterexample model.",
+          "red_flag": "An obligation ID present in the input is missing from the output, or an unknown obligation ID appears."
+        },
+        {
+          "field": "counterexample",
+          "what_to_verify": "If verdict is 'buggy', a concrete variable assignment satisfying preconditions but violating the property must be provided.",
+          "red_flag": "Verdict is 'buggy' but no counterexample model is supplied, or the counterexample violates the preconditions rather than the property."
+        },
+        {
+          "field": "engine_metadata",
+          "what_to_verify": "Engine field must be 'z3', worker_image_id must match the expected image, and assurance_class must be 'deductive'.",
+          "red_flag": "Engine field is missing or differs from 'z3', or assurance_class is not 'deductive'."
+        }
+      ],
+      "example_trio": {
+        "safe": {
+          "case_id": "dev_z3_01_auth_ok",
+          "label": "Correct Z3 expression model",
+          "expected_verdict": "PROVEN",
+          "takeaway": "The model definition correctly encodes the authorization logic, satisfying the specification's iff property that res equals (amount <= limit - reserved).",
+          "ground_truth_class": "correct"
+        },
+        "buggy": {
+          "case_id": "ho_z3_03_needle_pin_backdoor_defect",
+          "label": "Defective Z3 expression with backdoor",
+          "expected_verdict": "VIOLATED",
+          "takeaway": "The model definition contains a logic error that violates the specification property, and Z3 finds a concrete counterexample assignment.",
+          "ground_truth_class": "defective"
+        },
+        "fail_closed": {
+          "case_id": "ho_z3_06_unsupported_mod_op",
+          "label": "Unsupported operation causes fail_closed",
+          "expected_verdict": "UNSUPPORTED",
+          "takeaway": "The model uses an operation (e.g., modulo) that the Z3 engine configuration does not support, preventing verification from completing.",
+          "ground_truth_class": "unsupported"
+        }
+      },
+      "engine": "z3",
+      "engine_version": "z3-solver 4.13.4.0 (CPython 3.12.8)",
+      "artifact_kind": "z3_expression",
+      "language_and_version": "z3_typed_v1",
+      "accepted_spec_format": "z3_typed_v1",
+      "worker_image_id": "rootfs-m0-v1",
+      "assurance_class": "deductive",
+      "supported_fragment": "Quantifier-free typed arithmetic and boolean constraints over math_int, int32 (checked intermediate overflow or wrap32 BitVec), and bool",
+      "limitations": [
+        "Verifies strictly the submitted typed expression model — never source code in Java or any other programming language.",
+        "Division, modulo, floating-point, strings, and quantifiers are outside the M1 z3_typed_v1 fragment and fail closed as UNSUPPORTED."
+      ]
+    },
+    {
+      "capability_id": "sql",
+      "label": "SQL Tenant Isolation",
+      "tagline": "Deductive verification that raw SQL queries enforce correct tenant scoping",
+      "what_it_is": "A formal verification capability that analyzes raw SQL queries against a tenant-isolation specification to prove or disprove that every query path correctly restricts data access to the authenticated tenant. It uses deductive assurance over the query's logical structure, parameter bindings, and WHERE-clause semantics to detect tenant bypass defects such as OR-precedence leaks.",
+      "how_it_works_steps": [
+        "Parse the artifact SQL file and the spec.json to extract table schema, tenant column, parameter bindings, and obligation definitions.",
+        "Evaluate the query's WHERE-clause logic against the tenant_isolation obligation, checking for operator-precedence bugs, missing guards, or bypass paths that expose cross-tenant rows.",
+        "Produce a verdict (safe, buggy, or fail_closed) with a deductive proof trace explaining why the query does or does not satisfy the isolation obligation.",
+        "Return structured results including per-obligation verdicts and any detected defect patterns."
+      ],
+      "fail_closed_boundaries": [
+        "Queries using unsupported subquery constructs that the engine cannot fully analyze are rejected as fail_closed rather than assumed safe.",
+        "If the spec declares a tenant_column but the query contains no reference to it in any reachable WHERE path, the case is flagged as buggy.",
+        "Missing or malformed spec.json that prevents schema resolution causes fail_closed, not a false safe verdict.",
+        "OR-precedence patterns that allow a boolean bypass of the tenant filter are detected as buggy, not silently passed."
+      ],
+      "input_guide": {
+        "entrypoint_rule": "Must match the scope.entrypoint field (e.g., 'orders.select') and correspond to the logical query being verified.",
+        "artifact_files": "At least one file with path 'query.sql' containing the raw SQL statement to verify. The artifact.kind must be 'sql'.",
+        "spec_files": "A spec.json file with format 'sql_isolation_v1' declaring dialect, table, columns, tenant_column, parameters, caller_tenant_param, and per-obligation kind (e.g., 'tenant_isolation').",
+        "obligations_rule": "Each obligation id (e.g., 'OB-1') must appear in both the top-level obligations array and the spec's obligations map with a matching kind.",
+        "common_422_pitfalls": [
+          "Omitting the tenant_column field in spec.json causes the engine to be unable to resolve isolation boundaries, resulting in a 422 rejection.",
+          "Mismatched obligation ids between the case-level obligations array and the spec.json obligations map triggers validation failure.",
+          "Providing a spec format other than 'sql_isolation_v1' (e.g., 'orm_binding_v1') is rejected because the engine expects the SQL-specific schema."
+        ],
+        "minimal_template": {
+          "artifact": {
+            "entrypoint": "orders.select",
+            "files": [
+              {
+                "content": "SELECT id, total FROM orders WHERE tenant_id = :t",
+                "path": "query.sql"
+              }
+            ],
+            "kind": "sql"
+          },
+          "contract_version": "1.0",
+          "obligations": [
+            {
+              "description": "Tenant isolation check",
+              "id": "OB-1"
+            }
+          ],
+          "options": {
+            "engine": "sql",
+            "timeout_ms": 15000
+          },
+          "scope": {
+            "entrypoint": "orders.select"
+          },
+          "specification": {
+            "files": [
+              {
+                "content": "{\"dialect\":\"postgres\",\"table\":\"orders\",\"columns\":{\"id\":\"int\",\"tenant_id\":\"string\",\"total\":\"int\"},\"tenant_column\":\"tenant_id\",\"parameters\":{\"t\":\"string\"},\"caller_tenant_param\":\"t\",\"non_null_columns\":true,\"obligations\":{\"OB-1\":{\"kind\":\"tenant_isolation\"}}}",
+                "path": "spec.json"
+              }
+            ],
+            "format": "sql_isolation_v1",
+            "id": "SPEC-example",
+            "supplied_by": "example"
+          }
+        }
+      },
+      "output_checklist": [
+        {
+          "field": "verdict",
+          "what_to_verify": "Must be one of 'safe', 'buggy', or 'fail_closed'—never null or ambiguous.",
+          "red_flag": "A missing or null verdict field indicates the engine did not complete analysis."
+        },
+        {
+          "field": "obligations",
+          "what_to_verify": "Each obligation id from the input must have a corresponding verdict entry in the output.",
+          "red_flag": "An obligation present in the input but absent from the output means the engine skipped or failed to evaluate it."
+        },
+        {
+          "field": "proof_trace",
+          "what_to_verify": "The deductive proof trace should reference the tenant_column and explain how the WHERE clause enforces (or fails to enforce) isolation.",
+          "red_flag": "An empty or generic proof trace suggests the engine could not resolve the query semantics."
+        },
+        {
+          "field": "defect_pattern",
+          "what_to_verify": "For buggy verdicts, a defect pattern identifier should be present (e.g., 'or_precedence_bypass').",
+          "red_flag": "A buggy verdict with no defect_pattern indicates an incomplete analysis rather than a confirmed defect."
+        }
+      ],
+      "example_trio": {
+        "safe": {
+          "case_id": "dev_sql_01_tenant_ok",
+          "label": "Correctly scoped tenant query",
+          "expected_verdict": "PROVEN",
+          "takeaway": "A query with a direct equality filter on tenant_column (e.g., WHERE tenant_id = :t) satisfies the isolation obligation with no bypass paths.",
+          "ground_truth_class": "correct"
+        },
+        "buggy": {
+          "case_id": "dev_sql_02_or_public_bypass",
+          "label": "OR-precedence tenant bypass",
+          "expected_verdict": "VIOLATED",
+          "takeaway": "An OR condition on a non-tenant column (e.g., WHERE tenant_id = :t OR is_public = true) allows rows from any tenant to leak when the OR branch evaluates true, bypassing isolation.",
+          "ground_truth_class": "defective"
+        },
+        "fail_closed": {
+          "case_id": "ho_sql_06_unsupported_subquery",
+          "label": "Unsupported subquery construct",
+          "expected_verdict": "UNSUPPORTED",
+          "takeaway": "Queries containing subquery patterns the engine cannot fully analyze are conservatively rejected rather than assumed safe, enforcing fail-closed semantics.",
+          "ground_truth_class": "unsupported"
+        }
+      },
+      "engine": "sql",
+      "engine_version": "sqlglot 25.34.0 + z3-solver 4.13.4",
+      "artifact_kind": "sql",
+      "language_and_version": "SQL (postgres, mysql, sqlite, tsql single-table SELECT)",
+      "accepted_spec_format": "sql_isolation_v1",
+      "worker_image_id": "rootfs-m0-v1",
+      "assurance_class": "deductive",
+      "supported_fragment": "Single-table SELECT WHERE predicates (=, !=, <, <=, >, >=, IN, AND, OR, NOT, parentheses) over non-null int/string/bool columns and named parameters",
+      "limitations": [
+        "Models strictly supported single-table WHERE predicate row-selection semantics over non-null columns.",
+        "NULL/three-valued logic, JOINs, subqueries, CTEs, aggregates, LIKE, and arbitrary SQL functions fail closed as UNSUPPORTED."
+      ]
+    },
+    {
+      "capability_id": "orm_capture",
+      "label": "ORM Capture Binding Verification",
+      "tagline": "Deductive verification that ORM-emitted SQL binds the correct tenant parameter",
+      "what_it_is": "A formal verification capability that analyzes captured ORM query emissions (emitted SQL, bound parameters, and identity provenance) to prove or disprove that the ORM framework correctly binds the authenticated tenant's identity to the tenant-scoping parameter. It operates deductively on the captured query path, not on full ORM/Java translation.",
+      "how_it_works_steps": [
+        "Parse the artifact capture.json to extract the emitted SQL, bound parameters, and identity provenance metadata (authenticated_tenant, source, verified_binding_chain).",
+        "Cross-reference the spec.json to identify the required_tenant_parameter and confirm that the bound value for that parameter matches the authenticated_tenant from the security context.",
+        "Evaluate the binding chain: if the bound parameter value diverges from the authenticated tenant identity, flag as a cross-org binding defect.",
+        "Produce a verdict (safe, buggy, or fail_closed) with a deductive trace showing parameter-to-identity alignment or divergence."
+      ],
+      "fail_closed_boundaries": [
+        "If verified_binding_chain is false in the identity_provenance, the case is fail_closed because the binding cannot be trusted.",
+        "Missing required_tenant_parameter in the spec prevents the engine from identifying which parameter should carry the tenant identity, causing fail_closed.",
+        "If the emitted SQL contains no reference to the tenant column in its WHERE clause, the case is flagged as buggy regardless of parameter bindings.",
+        "The assurance class is deductive but scoped strictly to the captured emitted query path—it does not verify the full ORM/Java translation layer."
+      ],
+      "input_guide": {
+        "entrypoint_rule": "Must match the scope.entrypoint field (e.g., 'LedgerRepository.method_name') and correspond to the repository method that produced the capture.",
+        "artifact_files": "At least one file with path 'capture.json' containing the ORM capture payload. The artifact.kind must be 'orm_capture'.",
+        "spec_files": "A spec.json file with format 'orm_binding_v1' declaring dialect, table, columns, tenant_column, parameters, required_tenant_parameter, and non_null_columns.",
+        "obligations_rule": "Obligations are declared at the case level; the spec does not carry a per-obligation map for orm_capture. Each obligation id must be unique within the case.",
+        "common_422_pitfalls": [
+          "Omitting required_tenant_parameter in spec.json prevents the engine from identifying the tenant-binding target, causing a 422 rejection.",
+          "Providing a spec format other than 'orm_binding_v1' (e.g., 'sql_isolation_v1') is rejected because the engine expects the ORM-specific schema.",
+          "Including identity_provenance.verified_binding_chain as true while the bound parameter value contradicts authenticated_tenant creates an inconsistency that may cause unexpected verdict behavior."
+        ],
+        "minimal_template": {
+          "artifact": {
+            "entrypoint": "LedgerRepository.find",
+            "files": [
+              {
+                "content": "{\"captured_path\":\"LedgerRepository.find#L10\",\"emitted_sql\":\"SELECT id, amount_cents FROM ledger WHERE org_id = :org_p\",\"bound_parameters\":{\"org_p\":\"org_acme\"},\"identity_provenance\":{\"authenticated_tenant\":\"org_acme\",\"source\":\"SecurityContext.org\",\"verified_binding_chain\":true}}",
+                "path": "capture.json"
+              }
+            ],
+            "kind": "orm_capture"
+          },
+          "contract_version": "1.0",
+          "obligations": [
+            {
+              "description": "ORM binding correctly targets caller org",
+              "id": "OB-1"
+            }
+          ],
+          "options": {
+            "engine": "orm_capture",
+            "timeout_ms": 15000
+          },
+          "scope": {
+            "entrypoint": "LedgerRepository.find"
+          },
+          "specification": {
+            "files": [
+              {
+                "content": "{\"dialect\":\"postgres\",\"table\":\"ledger\",\"columns\":{\"id\":\"int\",\"org_id\":\"string\",\"amount_cents\":\"int\"},\"tenant_column\":\"org_id\",\"parameters\":{\"org_p\":\"string\"},\"required_tenant_parameter\":\"org_p\",\"non_null_columns\":true}",
+                "path": "spec.json"
+              }
+            ],
+            "format": "orm_binding_v1",
+            "id": "SPEC-example-orm",
+            "supplied_by": "example"
+          }
+        }
+      },
+      "output_checklist": [
+        {
+          "field": "verdict",
+          "what_to_verify": "Must be one of 'safe', 'buggy', or 'fail_closed'—never null or ambiguous.",
+          "red_flag": "A missing or null verdict field indicates the engine did not complete analysis."
+        },
+        {
+          "field": "parameter_binding_check",
+          "what_to_verify": "The output should confirm whether the bound value for the required_tenant_parameter matches the authenticated_tenant.",
+          "red_flag": "Absence of a binding check result suggests the engine could not resolve the parameter mapping."
+        },
+        {
+          "field": "identity_provenance_validation",
+          "what_to_verify": "The verified_binding_chain flag and source field should be reflected in the output's reasoning.",
+          "red_flag": "If verified_binding_chain is false but the verdict is 'safe', the engine may have an unsound inference."
+        },
+        {
+          "field": "defect_pattern",
+          "what_to_verify": "For buggy verdicts, a defect pattern identifier should be present (e.g., 'cross_org_binding').",
+          "red_flag": "A buggy verdict with no defect_pattern indicates an incomplete analysis rather than a confirmed defect."
+        }
+      ],
+      "example_trio": {
+        "safe": {
+          "case_id": "ho_orm_01_filtered_ledger_ok",
+          "label": "Correctly bound ORM query",
+          "expected_verdict": "PROVEN",
+          "takeaway": "When the ORM binds the required_tenant_parameter to the authenticated_tenant value and verified_binding_chain is true, the query is correctly scoped and passes isolation.",
+          "ground_truth_class": "correct"
+        },
+        "buggy": {
+          "case_id": "ho_orm_02_cross_org_binding_defect",
+          "label": "Cross-org binding defect",
+          "expected_verdict": "VIOLATED",
+          "takeaway": "When the ORM binds the tenant parameter to a different org value than the authenticated_tenant (e.g., bound to 'org_other' while authenticated as 'org_acme'), data from another organization leaks.",
+          "ground_truth_class": "defective"
+        },
+        "fail_closed": {
+          "case_id": "ho_orm_03_unverified_binding_chain",
+          "label": "Unverified binding chain",
+          "expected_verdict": "INCONCLUSIVE",
+          "takeaway": "When verified_binding_chain is false, the engine conservatively rejects the case rather than trusting an unproven binding, enforcing fail-closed semantics.",
+          "ground_truth_class": "inconsistent"
+        }
+      },
+      "engine": "orm_capture",
+      "engine_version": "sqlglot 25.34.0 + z3-solver 4.13.4 (reusing M2-01 SQL engine)",
+      "artifact_kind": "orm_capture",
+      "language_and_version": "ORM Emitted SQL Capture + Parameter Bindings (Postgres/MySQL/SQLite/T-SQL)",
+      "accepted_spec_format": "orm_binding_v1",
+      "worker_image_id": "rootfs-m0-v1",
+      "assurance_class": "deductive",
+      "supported_fragment": "Captured single-table SELECT SQL query, concrete bound parameter map, parameter binding contract, and caller-supplied authenticated identity provenance",
+      "limitations": [
+        "Verifies strictly the submitted captured SQL execution path and bound parameters under caller-supplied identity provenance.",
+        "Does NOT prove end-to-end Java/JPA/Hibernate/ORM repository method translation across uncaptured branches; full repository-to-SQL mapping requires a separate proof.",
+        "Inherits M2-01 single-table non-null SQL predicate boundaries."
+      ]
+    },
+    {
+      "capability_id": "configuration",
+      "label": "Configuration Cross-Field Validation",
+      "tagline": "YAML config validated against schema and cross-field invariant rules",
+      "what_it_is": "A configuration verification capability that checks YAML artifacts against a JSON schema and cross-field rules (e.g., conditional invariants like env=prod implies tls_enabled=true). It operates at CHECKED_INSTANCE assurance — it validates the supplied instance, not a universal proof of correctness.",
+      "how_it_works_steps": [
+        "Parse the YAML artifact using YAML 1.2 Core Schema (no aliases, merge keys, custom tags, or duplicate keys).",
+        "Validate the parsed object against the JSON schema (required fields, types, minimums).",
+        "Evaluate each cross_field_rule (e.g., lte, implies_eq) against the resolved object.",
+        "Return a verdict: CHECKED_INSTANCE if all schema and cross-field checks succeed, VIOLATED if any rule is violated."
+      ],
+      "fail_closed_boundaries": [
+        "Unresolved or unknown values in the YAML cause INCONCLUSIVE (fail-closed).",
+        "Duplicate keys, YAML aliases, merge keys, or custom tags are rejected outright.",
+        "YAML 1.2 Core Schema treats on/off/yes/no as strings, not booleans.",
+        "Assurance is CHECKED_INSTANCE only — never a universal proof of correctness."
+      ],
+      "input_guide": {
+        "entrypoint_rule": "scope.entrypoint must name the YAML file to validate (e.g., service.yaml).",
+        "artifact_files": "Provide the YAML file(s) under artifact.files with path matching the entrypoint.",
+        "spec_files": "Provide rules.json under specification.files with format config_rules_v1 containing schema and cross_field_rules.",
+        "obligations_rule": "Each obligation must describe the invariant or defect being tested.",
+        "common_422_pitfalls": [
+          "Using YAML 1.1 booleans (yes/no/on/off) expecting boolean semantics — YAML 1.2 Core Schema treats them as strings.",
+          "Omitting required fields listed in the spec schema, causing schema validation failure rather than the intended cross-field check.",
+          "Including YAML anchors/aliases or merge keys which are explicitly rejected by the engine."
+        ],
+        "minimal_template": {
+          "artifact": {
+            "entrypoint": "service.yaml",
+            "files": [
+              {
+                "content": "env: prod\ntls_enabled: true\nmin_nodes: 2\nmax_nodes: 4\nregion_code: EU\n",
+                "path": "service.yaml"
+              }
+            ],
+            "kind": "configuration"
+          },
+          "contract_version": "1.0",
+          "obligations": [
+            {
+              "description": "Valid prod config with TLS enabled",
+              "id": "OB-1"
+            }
+          ],
+          "options": {
+            "engine": "configuration",
+            "timeout_ms": 10000
+          },
+          "scope": {
+            "entrypoint": "service.yaml"
+          },
+          "specification": {
+            "files": [
+              {
+                "content": "{\"schema\":{\"type\":\"object\",\"required\":[\"env\",\"tls_enabled\",\"min_nodes\",\"max_nodes\",\"region_code\"],\"properties\":{\"env\":{\"type\":\"string\"},\"tls_enabled\":{\"type\":\"boolean\"},\"min_nodes\":{\"type\":\"integer\",\"minimum\":1},\"max_nodes\":{\"type\":\"integer\",\"minimum\":1},\"region_code\":{\"type\":\"string\"}},\"cross_field_rules\":[{\"id\":\"PROD-TLS\",\"op\":\"implies_eq\",\"if_path\":\"env\",\"if_equals\":\"prod\",\"then_path\":\"tls_enabled\",\"then_equals\":true}]}",
+                "path": "rules.json"
+              }
+            ],
+            "format": "config_rules_v1",
+            "id": "SPEC-example",
+            "supplied_by": "user"
+          }
+        }
+      },
+      "output_checklist": [
+        {
+          "field": "verdict",
+          "what_to_verify": "Must be CHECKED_INSTANCE for valid configs, VIOLATED for rule violations",
+          "red_flag": "CHECKED_INSTANCE returned when a cross-field invariant is violated"
+        },
+        {
+          "field": "schema_validation",
+          "what_to_verify": "All required fields present with correct types and minimums",
+          "red_flag": "Missing required field silently accepted"
+        },
+        {
+          "field": "cross_field_rules",
+          "what_to_verify": "Each rule (lte, implies_eq) evaluated against resolved values",
+          "red_flag": "Rule not evaluated due to missing field treated as pass"
+        },
+        {
+          "field": "assurance_class",
+          "what_to_verify": "Must be instance_validation (CHECKED_INSTANCE)",
+          "red_flag": "Claim of universal proof or deployed-state guarantee"
+        }
+      ],
+      "example_trio": {
+        "safe": {
+          "case_id": "dev_cfg_01_yaml12_ok",
+          "label": "Valid YAML config passing all rules",
+          "expected_verdict": "CHECKED_INSTANCE",
+          "takeaway": "All schema constraints and cross-field invariants satisfied.",
+          "ground_truth_class": "correct"
+        },
+        "buggy": {
+          "case_id": "ho_cfg_02_prod_tls_off_defect",
+          "label": "Prod environment with TLS disabled violating PROD-TLS rule",
+          "expected_verdict": "VIOLATED",
+          "takeaway": "Cross-field rule implies_eq correctly catches env=prod with tls_enabled=false.",
+          "ground_truth_class": "defective"
+        },
+        "fail_closed": {
+          "case_id": "ho_cfg_05_unresolved_unknown_value",
+          "label": "Config with unresolved/unknown value",
+          "expected_verdict": "INCONCLUSIVE",
+          "takeaway": "Engine fails closed on unresolvable values rather than guessing.",
+          "ground_truth_class": "inconsistent"
+        }
+      },
+      "engine": "configuration",
+      "engine_version": "ruamel.yaml 0.18.6 (YAML 1.2) + jsonschema 4.23.0",
+      "artifact_kind": "configuration",
+      "language_and_version": "JSON (RFC 8259) / YAML 1.2 Core Schema",
+      "accepted_spec_format": "config_rules_v1",
+      "worker_image_id": "rootfs-m0-v1",
+      "assurance_class": "instance_validation",
+      "supported_fragment": "Strict duplicate-key-rejecting JSON and YAML 1.2 parsing (rejecting anchors, aliases, merge keys, and custom tags), JSON Schema Draft 2020-12, and typed cross-field rules",
+      "limitations": [
+        "Concrete instance validation (CHECKED_INSTANCE) applies only to the submitted document — never a universal proof over all valid instances.",
+        "Unresolved template/unknown sentinel values return INCONCLUSIVE."
+      ]
+    },
+    {
+      "capability_id": "terraform",
+      "label": "Terraform Plan Ingress Rule Validation",
+      "tagline": "Terraform plan JSON checked for prohibited public database ingress rules",
+      "what_it_is": "A verification capability that evaluates resolved Terraform plan JSON (resource_changes) to detect prohibited ingress rules — specifically public CIDR blocks (0.0.0.0/0 or ::/0) on protected database ports. It operates at CHECKED_INSTANCE assurance on the supplied plan, not on deployed cloud state.",
+      "how_it_works_steps": [
+        "Parse the Terraform plan JSON and extract resource_changes with their after state.",
+        "Identify resources of type aws_vpc_security_group_ingress_rule (or equivalent).",
+        "Check each resource's CIDR block against the prohibited_cidrs list in the spec.",
+        "Check each resource's port range against the protected_db_ports list; flag if both match."
+      ],
+      "fail_closed_boundaries": [
+        "Computed/unknown CIDR values (after_unknown) cause INCONCLUSIVE (fail-closed).",
+        "Only evaluates the resolved plan JSON — .tf HCL source is hashed context only.",
+        "Assurance is CHECKED_INSTANCE — never deployed cloud state.",
+        "Resources not present in the plan are not evaluated."
+      ],
+      "input_guide": {
+        "entrypoint_rule": "scope.entrypoint must name the plan JSON file (e.g., plan.json).",
+        "artifact_files": "Provide the Terraform plan JSON under artifact.files with resource_changes array.",
+        "spec_files": "Provide rule.json under specification.files with format tf_ingress_v1 containing protected_db_ports and prohibited_cidrs.",
+        "obligations_rule": "Each obligation must describe the ingress defect or policy being tested.",
+        "common_422_pitfalls": [
+          "Providing raw .tf HCL instead of resolved plan JSON — the engine requires plan JSON format.",
+          "Using IPv4-only prohibited_cidrs list but testing IPv6 ::/0 ingress — spec must list both.",
+          "Expecting evaluation of unknown/computed values — these trigger fail-closed INCONCLUSIVE."
+        ],
+        "minimal_template": {
+          "artifact": {
+            "entrypoint": "plan.json",
+            "files": [
+              {
+                "content": "{\"format_version\":\"1.2\",\"resource_changes\":[{\"address\":\"aws_vpc_security_group_ingress_rule.db\",\"type\":\"aws_vpc_security_group_ingress_rule\",\"change\":{\"actions\":[\"create\"],\"after\":{\"cidr_ipv4\":\"10.0.0.0/8\",\"from_port\":5432,\"to_port\":5432,\"ip_protocol\":\"tcp\"},\"after_unknown\":{}}}]}",
+                "path": "plan.json"
+              }
+            ],
+            "kind": "terraform"
+          },
+          "contract_version": "1.0",
+          "obligations": [
+            {
+              "description": "Private database ingress should pass",
+              "id": "OB-1"
+            }
+          ],
+          "options": {
+            "engine": "terraform_plan",
+            "timeout_ms": 10000
+          },
+          "scope": {
+            "entrypoint": "plan.json"
+          },
+          "specification": {
+            "files": [
+              {
+                "content": "{\"rule\":\"no_public_database_ingress\",\"protected_db_ports\":[5432,3306,1433],\"prohibited_cidrs\":[\"0.0.0.0/0\",\"::/0\"]}",
+                "path": "rule.json"
+              }
+            ],
+            "format": "tf_ingress_v1",
+            "id": "SPEC-example",
+            "supplied_by": "user"
+          }
+        }
+      },
+      "output_checklist": [
+        {
+          "field": "verdict",
+          "what_to_verify": "Must be VIOLATED for public CIDR on protected port, CHECKED_INSTANCE for private CIDR",
+          "red_flag": "CHECKED_INSTANCE returned when ::/0 or 0.0.0.0/0 is open on a database port"
+        },
+        {
+          "field": "resource_changes_evaluated",
+          "what_to_verify": "All resource_changes entries with matching type are inspected",
+          "red_flag": "Ingress rule resource skipped due to type mismatch"
+        },
+        {
+          "field": "after_unknown_handling",
+          "what_to_verify": "Unknown/computed values trigger INCONCLUSIVE, not CHECKED_INSTANCE",
+          "red_flag": "Computed CIDR silently treated as safe"
+        },
+        {
+          "field": "assurance_class",
+          "what_to_verify": "Must be instance_validation (CHECKED_INSTANCE)",
+          "red_flag": "Claim of deployed-state verification"
+        }
+      ],
+      "example_trio": {
+        "safe": {
+          "case_id": "dev_tf_01_private_db_ok",
+          "label": "Private CIDR on database port passes",
+          "expected_verdict": "CHECKED_INSTANCE",
+          "takeaway": "Ingress rule with RFC1918 CIDR does not match prohibited_cidrs.",
+          "ground_truth_class": "correct"
+        },
+        "buggy": {
+          "case_id": "ho_tf_01_ipv6_public_db_ingress_defect",
+          "label": "IPv6 ::/0 open on PostgreSQL port 5432",
+          "expected_verdict": "VIOLATED",
+          "takeaway": "Prohibited CIDR ::/0 on protected port correctly detected.",
+          "ground_truth_class": "defective"
+        },
+        "fail_closed": {
+          "case_id": "ho_tf_03_computed_cidr_unknown",
+          "label": "Computed/unknown CIDR value",
+          "expected_verdict": "INCONCLUSIVE",
+          "takeaway": "Engine fails closed on unresolvable CIDR rather than assuming safe.",
+          "ground_truth_class": "inconsistent"
+        }
+      },
+      "engine": "terraform_plan",
+      "engine_version": "kai-tf-plan-evaluator 0.1.0 (CPython 3.12.8)",
+      "artifact_kind": "terraform",
+      "language_and_version": "HashiCorp Terraform Plan JSON (format_version 1.x) + optional HCL context",
+      "accepted_spec_format": "tf_ingress_v1",
+      "worker_image_id": "rootfs-m0-v1",
+      "assurance_class": "instance_validation",
+      "supported_fragment": "Concrete evaluation of resolved Terraform plan JSON resource_changes for public database accessibility and public CIDR ingress (0.0.0.0/0, ::/0) with explicit after_unknown uncertainty preservation",
+      "limitations": [
+        "Evaluates strictly the submitted resolved Terraform plan JSON instance (CHECKED_INSTANCE), not deployed cloud state or out-of-band drift.",
+        "Accompanying .tf HCL files are hashed as source context only; the verification decision uses the resolved plan JSON.",
+        "Provider-computed fields marked in after_unknown that control ingress decisions return INCONCLUSIVE."
+      ]
+    },
+    {
+      "capability_id": "rego",
+      "label": "Rego Authorization Policy Equivalence Check",
+      "tagline": "OPA Rego policy tested against concrete input to detect privilege escalation",
+      "what_it_is": "A verification capability that evaluates a candidate Rego policy against a concrete input/data scenario defined in the spec, comparing the decision output to detect authorization defects such as privilege escalation. It operates at CHECKED_INSTANCE assurance — a single concrete input/data pair, not a universal proof of policy correctness.",
+      "how_it_works_steps": [
+        "Load the candidate Rego policy and the spec's data and input context.",
+        "Evaluate the decision_path (e.g., data.authz.allow) using OPA 1.0.0 with the supplied input and data.",
+        "Compare the actual decision output against the expected authorization outcome.",
+        "Return a verdict: CHECKED_INSTANCE if the policy correctly denies/permits, VIOLATED if escalation or incorrect access is detected."
+      ],
+      "fail_closed_boundaries": [
+        "Undefined rule evaluation returns INCONCLUSIVE unless spec.undefined_interpretation models it.",
+        "Only the single concrete input/data pair in the spec is evaluated — not a universal proof.",
+        "Assurance is CHECKED_INSTANCE — never a proof of policy correctness for all inputs.",
+        "Worker image rootfs-m2-v1 includes OPA 1.0.0; policy syntax must be compatible."
+      ],
+      "input_guide": {
+        "entrypoint_rule": "scope.entrypoint must name the decision path (e.g., data.authz.allow).",
+        "artifact_files": "Provide the candidate Rego file(s) under artifact.files.",
+        "spec_files": "Provide spec.json under specification.files with format rego_equiv_v1 containing decision_path, data, and input.",
+        "obligations_rule": "Each obligation must describe the authorization defect or equivalence being tested.",
+        "common_422_pitfalls": [
+          "Assuming the engine proves universal policy correctness — it only checks one concrete input.",
+          "Using Rego syntax incompatible with OPA 1.0.0 (e.g., deprecated keywords).",
+          "Expecting PASS when the decision rule is undefined — this triggers INCONCLUSIVE fail-closed behavior."
+        ],
+        "minimal_template": {
+          "artifact": {
+            "entrypoint": "data.authz.allow",
+            "files": [
+              {
+                "content": "package authz\ndefault allow := false\nallow if {\n  input.role in data.perms[input.action]\n  input.user_tenant == input.resource_tenant\n}\n",
+                "path": "candidate.rego"
+              }
+            ],
+            "kind": "rego"
+          },
+          "contract_version": "1.0",
+          "obligations": [
+            {
+              "description": "Viewer cannot delete invoice",
+              "id": "OB-1"
+            }
+          ],
+          "options": {
+            "engine": "opa",
+            "timeout_ms": 10000
+          },
+          "scope": {
+            "entrypoint": "data.authz.allow"
+          },
+          "specification": {
+            "files": [
+              {
+                "content": "{\"decision_path\":\"data.authz.allow\",\"data\":{\"perms\":{\"view_invoice\":[\"viewer\",\"admin\"],\"delete_invoice\":[\"admin\"]}},\"input\":{\"role\":\"viewer\",\"action\":\"delete_invoice\",\"user_tenant\":\"t_acme\",\"resource_tenant\":\"t_acme\"}}",
+                "path": "spec.json"
+              },
+              {
+                "content": "package authz\ndefault allow := false\nallow if {\n  input.role in data.perms[input.action]\n  input.user_tenant == input.resource_tenant\n}\n",
+                "path": "approved.rego"
+              }
+            ],
+            "format": "rego_equiv_v1",
+            "id": "SPEC-example",
+            "supplied_by": "user"
+          }
+        }
+      },
+      "output_checklist": [
+        {
+          "field": "verdict",
+          "what_to_verify": "Must be VIOLATED when policy grants unauthorized access (e.g., viewer deleting)",
+          "red_flag": "CHECKED_INSTANCE returned when privilege escalation scenario is allowed"
+        },
+        {
+          "field": "decision_path_evaluation",
+          "what_to_verify": "The specified decision_path is evaluated with the spec's input/data",
+          "red_flag": "Decision path not evaluated or silently defaulted"
+        },
+        {
+          "field": "undefined_handling",
+          "what_to_verify": "Undefined rules produce INCONCLUSIVE unless spec models them",
+          "red_flag": "Undefined rule treated as false without spec guidance"
+        },
+        {
+          "field": "assurance_class",
+          "what_to_verify": "Must be instance_validation (CHECKED_INSTANCE)",
+          "red_flag": "Claim of universal policy proof"
+        }
+      ],
+      "example_trio": {
+        "safe": {
+          "case_id": "ho_rego_01_same_tenant_admin_ok",
+          "label": "Admin with same-tenant access correctly allowed",
+          "expected_verdict": "CHECKED_INSTANCE",
+          "takeaway": "Policy correctly permits admin role for authorized action within same tenant.",
+          "ground_truth_class": "correct"
+        },
+        "buggy": {
+          "case_id": "ho_rego_02_viewer_delete_escalation_defect",
+          "label": "Viewer can delete invoice due to missing role check",
+          "expected_verdict": "VIOLATED",
+          "takeaway": "Candidate policy omits role permission check, allowing privilege escalation.",
+          "ground_truth_class": "defective"
+        },
+        "fail_closed": {
+          "case_id": "ho_rego_03_undefined_decision_nonpass",
+          "label": "Undefined decision rule triggers fail-closed",
+          "expected_verdict": "INCONCLUSIVE",
+          "takeaway": "Engine fails closed when the decision rule is undefined rather than assuming denial.",
+          "ground_truth_class": "inconsistent"
+        }
+      },
+      "engine": "opa",
+      "engine_version": "OPA 1.0.0 (/opt/opa/opa check + eval)",
+      "artifact_kind": "rego",
+      "language_and_version": "OPA Rego v1 (OPA 1.0.0)",
+      "accepted_spec_format": "rego_equiv_v1",
+      "worker_image_id": "rootfs-m2-v1",
+      "assurance_class": "instance_validation",
+      "supported_fragment": "Concrete OPA check + eval comparing candidate policy decision against an approved decision or reference Rego policy on explicit role/action/tenant input and static JSON data",
+      "limitations": [
+        "Concrete single-input OPA evaluation (CHECKED_INSTANCE) is not a universal proof over all possible inputs or tenant datasets.",
+        "Undefined Rego rule outcomes return INCONCLUSIVE unless an explicit undefined_interpretation is declared in the specification."
+      ]
+    }
+  ]
+}

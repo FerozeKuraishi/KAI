@@ -141,6 +141,8 @@ async function check(browser) {
 
   // Ticket 1: inline validation and structured HTTP 422 mapping (server stays authoritative).
   await page.setViewportSize({ width: 1280, height: 800 });
+  // From here on, switching cases discards the previous step's edits on purpose.
+  page.on("dialog", dialog => dialog.accept());
   let mockEnvelope = null;
   await page.route("**/api/verify?**", route => route.fulfill({ json: mockEnvelope }));
 
@@ -189,14 +191,60 @@ async function check(browser) {
     report: { error: "validation_error", detail: [{ loc: ["artifact", "files", 0, "path"], msg: "Path traversal not allowed" }] }
   };
   await page.locator("#verify-btn").click();
-  await page.locator("#validation-summary").waitFor();
-  assert.match(await page.locator("#validation-summary").innerText(), /Invalid file path/i);
+  await page.locator("#validation-summary").filter({ hasText: /Invalid file path/i }).waitFor();
 
   // 5) 502 verifier unreachable still reports Verifier offline and keeps validation summary hidden.
   mockEnvelope = { http_status: 502, roundtrip_ms: 2, cache: "NONE", report: { error: "verifier_unreachable", detail: "Connection refused" } };
   await page.locator("#verify-btn").click();
   await output.filter({ hasText: "Verifier offline" }).waitFor();
   assert.equal(await page.locator("#validation-summary").isVisible(), false);
+
+  // 6) Several checks per request. Java checks each target a JML clause.
+  await page.locator("#all-cases-select").selectOption("dev_oj_02_auth_bad");
+  await page.locator("#guided-mode-btn").click();
+  assert.equal(await page.locator("#ob-count").innerText(), "1 check");
+  assert.match(await page.locator("#ob-fill").innerText(), /\(1\)/);
+  await page.locator("#ob-add").click();
+  let req = await page.evaluate(() => buildRequestFromForm());
+  assert.deepEqual(req.obligations[1], {
+    id: "OB-2", description: "assignable \\nothing;",
+    locator: { clause_kind: "assignable", file: "Authorization.jml", line: 4 }
+  });
+  assert.equal(await page.locator("#ob-fill").isDisabled(), true);
+  await page.locator("#ob-id-1").fill("OB-1");
+  assert.match(await page.locator("#ob-note-1").innerText(), /already used/);
+  assert.equal(await page.locator("#ob-id-1").getAttribute("aria-invalid"), "true");
+  await page.locator("#ob-id-1").fill("OB-2");
+  assert.equal(await page.locator("#ob-note-1").isVisible(), false);
+  // A 422 on one obligation points at that row, not at raw JSON.
+  mockEnvelope = {
+    http_status: 422, roundtrip_ms: 4, cache: "NONE",
+    report: { error: "validation_error", detail: [{ loc: ["obligations", 1, "id"], msg: "String should have at least 1 character" }] }
+  };
+  const sent = page.waitForRequest(r => r.url().includes("/api/verify?"));
+  await page.locator("#verify-btn").click();
+  assert.equal((await sent).postDataJSON().obligations.length, 2);
+  await page.locator("#validation-summary").filter({ hasText: /Check 2 ID/ }).waitFor();
+  await page.locator("#validation-summary .validation-link").first().click();
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "ob-id-1");
+  // Moving a check to another clause rewrites its locator.
+  await page.locator("#ob-loc-1").selectOption({ label: "Authorization.jml:3 · ensures \\result == (amount <= limit - reserved);" });
+  req = await page.evaluate(() => buildRequestFromForm());
+  assert.equal(req.obligations[1].locator.line, 3);
+  await page.locator("[aria-label='Remove check 2']").click();
+  req = await page.evaluate(() => buildRequestFromForm());
+  assert.equal(req.obligations.length, 1);
+  assert.equal(await page.locator("[aria-label='Remove check 1']").isDisabled(), true);
+
+  // Z3: a new check ID must name an assertion in spec.json.
+  await page.locator("#all-cases-select").selectOption("dev_z3_02_auth_bad");
+  await page.locator("#ob-add").click();
+  assert.match(await page.locator("#ob-note-1").innerText(), /no assertion named OB-2/);
+
+  // Whole-input engines give every check the same verdict, so adding is disabled.
+  await page.locator("#all-cases-select").selectOption("dev_sql_02_or_public_bypass");
+  assert.equal(await page.locator("#ob-add").isDisabled(), true);
+  assert.match(await page.locator("#ob-hint").innerText(), /same verdict/);
 
   assert.deepEqual(errors, []);
 }

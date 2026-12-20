@@ -1,0 +1,29 @@
+{
+  "id": "arch_controller_js",
+  "provider": "ollama",
+  "attempt_dir": "arch_controller_js/attempt-001",
+  "started_at": "2026-12-20T13:16:11+00:00",
+  "model": "qwen4:35b-a3b",
+  "model_digest": "2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd",
+  "options": {
+    "num_ctx": 16384,
+    "num_predict": 4608,
+    "temperature": 0.1
+  },
+  "think": false,
+  "system_prompt_sha256": "sha256:dc925e84d905cd7f2d78a703a798215ef2f0f6697b840ffb9d4ed38785037a15",
+  "dispatcher_sha256": "sha256:3795f1dfec6d0e3965636548a91e60743ef8a3088643c67d47b1706fc5b9cfca",
+  "state": "BLOCKED",
+  "input_hashes": {},
+  "prompt_sha256": "sha256:4af5cc9163ac986ced1fb91f1d7c8468e222873498466529c66ab760ea8f60d3",
+  "estimated_prompt_tokens": 1038,
+  "wall_seconds": 92.6,
+  "reply_model": "qwen4:35b-a3b",
+  "reply_sha256": "sha256:b47232569e1f2479a08959030e463511c981cc2dc313d559a41996fc81c497bc",
+  "prompt_eval_count": 887,
+  "eval_count": 4608,
+  "done": true,
+  "done_reason": "length",
+  "total_duration_s": 92.6,
+  "reason": "output budget reached; revise the packet or raise num_predict"
+}

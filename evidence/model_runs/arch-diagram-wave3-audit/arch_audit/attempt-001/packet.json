@@ -1,0 +1,17 @@
+{
+  "id": "arch_audit",
+  "model": "qwen4:35b-a3b",
+  "think": false,
+  "temperature": 0.1,
+  "num_ctx": 16384,
+  "num_predict": 1024,
+  "context_files": [
+    "tools/workbench/static/architecture.js",
+    "tools/workbench/static/architecture_data.json"
+  ],
+  "facts": [
+    "CHECKED_INSTANCE and BOUNDED_VERIFIED are never universal proofs.",
+    "Every dynamic string interpolated into innerHTML must pass through esc()."
+  ],
+  "task": "Audit architecture.js and architecture_data.json for: (1) any unescaped XSS sink, (2) any misleading assurance claim (e.g., calling CHECKED_INSTANCE or BOUNDED_VERIFIED a universal proof, or calling PASS/FAIL instead of KAI contract statuses), and (3) any keyboard accessibility defect. Output concise findings or state NO BLOCKING DEFECTS."
+}
